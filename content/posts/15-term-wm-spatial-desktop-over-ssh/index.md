@@ -173,7 +173,7 @@ Three steps, and that is the whole setup.
 
 ### Not much to memorize
 
-The design target was that you should never have to open a manual to get productive. There is exactly one chord, `Ctrl+A`, and pressing it twice sends that keystroke through to the app you are focused on, so it cannot trap you. Everything else is discovery inside the app:
+The design target was that you should never have to open a manual to get productive. There is exactly one chord, `Ctrl+A`, and pressing it twice sends the `Ctrl+A` to the currently focused window, so it cannot trap you. Everything else is discovery inside the app:
 
 * **Type English, not bindings.** The palette is fuzzy and searches command names: `monocle`, `tiling`, `new terminal`, `detach`, `stop gateway`. You do not learn an escape sequence, you start typing the thing you want.
 * **The screen tells you what is possible.** A bottom panel shows up to six keybinding hints for the current context, and the palette carries a `Help` entry for the full list.
