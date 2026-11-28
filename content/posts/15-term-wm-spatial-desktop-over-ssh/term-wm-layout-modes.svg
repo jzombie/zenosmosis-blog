@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" role="img">
+<title>Three layout modes over the same window tree: floating, BSP tiled, Monocle</title>
+<rect x="21" y="40" width="226" height="200" rx="6" fill="none" stroke="#3a4150" stroke-width="1.5"/>
+<rect x="35" y="60" width="120" height="90" rx="4" fill="#10141c" stroke="#3a4150" stroke-width="1.5"/>
+<rect x="35" y="60" width="120" height="14" rx="4" fill="#1c2534"/>
+<text x="43" y="71" font-size="10" fill="#9aa4b2" font-family="ui-monospace,monospace">vim</text>
+<rect x="85" y="110" width="130" height="100" rx="4" fill="#10141c" stroke="#35c163" stroke-width="1.5"/>
+<rect x="85" y="110" width="130" height="14" rx="4" fill="#1c2534"/>
+<text x="93" y="121" font-size="10" fill="#9aa4b2" font-family="ui-monospace,monospace">htop</text>
+<text x="134" y="270" font-size="13" font-weight="600" fill="#e6e9ee" text-anchor="middle" font-family="system-ui,sans-serif">Floating</text>
+<text x="134" y="288" font-size="11" fill="#9aa4b2" text-anchor="middle" font-family="system-ui,sans-serif">overlap, snap, shadows</text>
+<rect x="267" y="40" width="226" height="200" rx="6" fill="none" stroke="#3a4150" stroke-width="1.5"/>
+<line x1="377" y1="40" x2="377" y2="240" stroke="#3c8fe0" stroke-width="1.5"/>
+<line x1="377" y1="140" x2="493" y2="140" stroke="#3c8fe0" stroke-width="1.5"/>
+<text x="322" y="146" font-size="10" fill="#9aa4b2" text-anchor="middle" font-family="ui-monospace,monospace">editor</text>
+<text x="435" y="96" font-size="10" fill="#9aa4b2" text-anchor="middle" font-family="ui-monospace,monospace">term</text>
+<text x="435" y="196" font-size="10" fill="#9aa4b2" text-anchor="middle" font-family="ui-monospace,monospace">log</text>
+<text x="380" y="270" font-size="13" font-weight="600" fill="#e6e9ee" text-anchor="middle" font-family="system-ui,sans-serif">Tiled (BSP)</text>
+<text x="380" y="288" font-size="11" fill="#9aa4b2" text-anchor="middle" font-family="system-ui,sans-serif">splits rebalance</text>
+<rect x="513" y="40" width="226" height="200" rx="6" fill="#10141c" stroke="#35c163" stroke-width="1.5"/>
+<rect x="513" y="40" width="226" height="16" rx="4" fill="#1c2534"/>
+<text x="521" y="52" font-size="10" fill="#9aa4b2" font-family="ui-monospace,monospace">editor (Monocle)</text>
+<text x="731" y="52" font-size="10" fill="#9aa4b2" text-anchor="end" font-family="ui-monospace,monospace">+2 behind</text>
+<text x="626" y="146" font-size="11" fill="#9aa4b2" text-anchor="middle" font-family="system-ui,sans-serif">the rest stay open behind</text>
+<text x="626" y="270" font-size="13" font-weight="600" fill="#e6e9ee" text-anchor="middle" font-family="system-ui,sans-serif">Monocle</text>
+<text x="626" y="288" font-size="11" fill="#9aa4b2" text-anchor="middle" font-family="system-ui,sans-serif">auto on narrow viewports</text>
+</svg>
