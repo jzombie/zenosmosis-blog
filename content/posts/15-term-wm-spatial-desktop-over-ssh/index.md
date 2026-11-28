@@ -6,7 +6,7 @@ tags: ["rust", "systems-design", "terminal", "ssh", "tui", "window-manager", "te
 draft: true
 ---
 
-> _Written at v0.10.19-alpha. `term-wm` is early and moving fast; where a detail is version-specific I say so._
+> [term-wm](https://github.com/jzombie/term-wm) is the spatial terminal desktop environment for plain SSH. Written against v0.10.19-alpha, November 2026.
 
 Every remote engineer eventually hits the same wall.
 
@@ -169,7 +169,7 @@ That is the actual payoff of the architecture: the desktop is not on my laptop, 
 
 ## Current status and trade-offs
 
-Worth knowing before you commit to anything: this is an alpha (`0.10.19-alpha` at writing), and the library API is unsolidified and changes fast. Truecolor is strongly recommended for the shading and drop shadows, though it degrades to 256-color, 16-color, and raw Linux VTs. It needs UTF-8 and a font that draws box-drawing characters. It runs natively on Linux, macOS, and Windows, with the Unix testing caveat noted above. It is dual-licensed MIT / Apache-2.0.
+Worth knowing before you commit to anything: this is an alpha, and the library API is unsolidified and changes fast. Truecolor is strongly recommended for the shading and drop shadows, though it degrades to 256-color, 16-color, and raw Linux VTs. It needs UTF-8 and a font that draws box-drawing characters. It runs natively on Linux, macOS, and Windows, with the Unix testing caveat noted above. It is dual-licensed MIT / Apache-2.0.
 
 One behavior deserves a warning rather than a footnote: stopping the gateway is explicit and confirms with totals first, because it terminates every workspace's PTY processes.
 
