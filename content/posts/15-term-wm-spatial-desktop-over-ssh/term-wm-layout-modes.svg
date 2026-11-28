@@ -18,9 +18,10 @@
 <text x="380" y="270" font-size="13" font-weight="600" fill="#e6e9ee" text-anchor="middle" font-family="system-ui,sans-serif">Tiled (BSP)</text>
 <text x="380" y="288" font-size="11" fill="#9aa4b2" text-anchor="middle" font-family="system-ui,sans-serif">splits rebalance</text>
 <rect x="513" y="40" width="226" height="200" rx="6" fill="#10141c" stroke="#35c163" stroke-width="1.5"/>
-<rect x="531" y="40" width="64" height="16" rx="3" fill="#1c2534" stroke="#3a4150"/>
-<rect x="603" y="40" width="64" height="16" rx="3" fill="#1c2534" stroke="#3a4150"/>
-<text x="626" y="146" font-size="12" fill="#9aa4b2" text-anchor="middle" font-family="ui-monospace,monospace">one window fills the viewport</text>
+<rect x="513" y="40" width="226" height="16" rx="4" fill="#1c2534"/>
+<text x="521" y="52" font-size="10" fill="#9aa4b2" font-family="ui-monospace,monospace">editor (Monocle)</text>
+<text x="731" y="52" font-size="10" fill="#9aa4b2" text-anchor="end" font-family="ui-monospace,monospace">+2 behind</text>
+<text x="626" y="146" font-size="11" fill="#9aa4b2" text-anchor="middle" font-family="system-ui,sans-serif">the rest stay open behind</text>
 <text x="626" y="270" font-size="13" font-weight="600" fill="#e6e9ee" text-anchor="middle" font-family="system-ui,sans-serif">Monocle</text>
 <text x="626" y="288" font-size="11" fill="#9aa4b2" text-anchor="middle" font-family="system-ui,sans-serif">auto on narrow viewports</text>
 </svg>
