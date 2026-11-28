@@ -28,7 +28,7 @@ No X11. No Wayland. No VNC. Just a single headless daemon that keeps your worksp
 
 Two status quos dominate life over SSH, and both lose in a different way.
 
-**Terminal multiplexers** (tmux, GNU screen) are rock solid. They persist, they are everywhere, and they cost nothing to start. They also treat the character grid as a rigid planar matrix governed by memorized chords. Your work is a flat stack of splits. It has no depth, no overlap, no z-order. And the moment an application wants a mouse, the abstraction starts leaking: you learn which keys the multiplexer eats, which keys the app inside it eats, and which combination you are supposed to hold to escape.
+**Terminal multiplexers** (tmux, GNU screen) are rock solid. They persist, they are everywhere, and they cost nothing to start. They also treat the character grid as a rigid planar matrix governed by memorized chords. Your work is a flat stack of splits. It has no depth, no overlap, no z-order. And the moment an application wants a mouse, the abstraction starts leaking: you learn which keys the multiplexer eats, which keys the app inside it eats, and which combination you are supposed to hold to escape. Newer multiplexers have started adding floating windows. I have not tried them all, and from initial reviews none looked like the natural desktop experience I wanted, plus I wanted to build one.
 
 **Graphical remoting** (VNC, RDP, X11 forwarding) is spatial and intuitive, and it is also heavy, laggy, and frequently impossible on a minimal cloud box with no display server, no GPU, and a 30-megabit link.
 
