@@ -108,7 +108,7 @@ Honest rows, including where term-wm loses.
 
 ## Under the hood
 
-The workspace is split so that layout math, PTY I/O, rendering, and IPC never touch each other directly. Layout calculation, rendering, and PTY I/O are decoupled so the UI thread never blocks on I/O: async work runs on separate threads and Tokio tasks, funnelling into one `crossbeam-channel` `UnifiedEventSource` that a single-threaded loop drains each frame, with a pacer targeting 60 FPS and a power profile that drops frame rate when idle.
+Layout calculation, rendering, PTY I/O, and IPC are decoupled so the UI thread never blocks on I/O: async work runs on separate threads and Tokio tasks, funnelling into one `crossbeam-channel` `UnifiedEventSource` that a single-threaded loop drains each frame, with a pacer targeting 60 FPS and a power profile that drops frame rate when idle.
 
 ```text
 [ muxio / network IPC ] --(Tokio runtime)----+
@@ -191,5 +191,7 @@ The design target was that you should never have to open a manual to get product
 * **Nothing to set up first.** No config file, no daemon to start by hand, no workspace to register. The defaults are already the right ones: the launch folder becomes your workspace name, and a `.term-wm/tasks.json` in any parent directory shows up in the palette.
 
 The mental model is that you learn one key and then read the screen. Everything past that is optional depth.
+
+----
 
 Start with the [repository and quick start](https://github.com/jzombie/term-wm#quick-start). If you would rather inspect the internals before running anything, the [development guide](https://github.com/jzombie/term-wm/blob/main/docs/development.md) has the crate responsibility map, the [tasks file specification](https://github.com/jzombie/term-wm/blob/main/docs/tasks.md) has the full schema, and `term-wm-layout-engine` is small enough to read in one sitting. This is the loose tie to the [Magnet Vector](/posts/8-magnet-vector/) idea: one coordinate, dense enough that a skimming human and a summarizing agent both land in the same place and can route deeper from there.
