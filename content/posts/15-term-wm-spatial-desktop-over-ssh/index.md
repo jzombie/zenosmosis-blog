@@ -10,7 +10,7 @@ draft: true
 
 Every remote engineer eventually hits the same wall.
 
-You SSH into a headless Linux box to debug a failing build, tail a daemon log, and edit a config file at the same time. Suddenly you are forced into an ugly trade-off: either wrestle with 1980s-era multiplexer prefix chords (`Ctrl+B` gymnastics, mouse selection that silently breaks, scrollback that vanishes when a pane closes), or drag a laggy VNC or X11 tunnel across the wire just to get a spatial desktop.
+You SSH into a headless Linux box to debug a failing build, tail a daemon log, and edit a config file at the same time. If the machine is sitting across international borders (a few thousand miles and a handful of hops away), you hit an ugly trade-off immediately: either drag a sluggish VNC or X11 session over a high-latency link just to get a spatial desktop, or fall back to 1980s-era multiplexer prefix chords (`Ctrl+B` gymnastics, mouse selection that silently breaks, scrollback that vanishes when a pane closes).
 
 Remote environments should not feel like second-class citizens.
 
@@ -24,13 +24,13 @@ With Rust installed, it is one command away: `cargo install term-wm`, or `cargo 
 
 No X11. No Wayland. No VNC. Just a single headless daemon that keeps your workspaces and running tasks alive when your laptop lid closes, and hands them straight back to you when you reattach.
 
-## Between tmux and VNC
+## When VNC fails across borders
 
 Two status quos dominate life over SSH, and both lose in a different way.
 
-**Terminal multiplexers** (tmux, GNU screen) are rock solid. They persist, they are everywhere, and they cost nothing to start. They also treat the character grid as a rigid planar matrix governed by memorized chords. Your work is a flat stack of splits. It has no depth, no overlap, no z-order. And the moment an application wants a mouse, the abstraction starts leaking: you learn which keys the multiplexer eats, which keys the app inside it eats, and which combination you are supposed to hold to escape. Newer multiplexers have started adding floating windows. I have not tried them all, and from initial reviews none looked like the natural desktop experience I wanted, plus I wanted to build one.
+**Graphical remoting** (VNC, RDP, X11 forwarding) is spatial and intuitive on a local network. Push it across international borders and the illusion collapses fast: every window drag, scroll, and keystroke fights round-trip latency and pixel-frame bandwidth, assuming your minimal cloud box even has a display server or GPU to run it on. I got tired of waiting for a remote desktop to repaint across a 3,000-mile link just to move two terminal windows around.
 
-**Graphical remoting** (VNC, RDP, X11 forwarding) is spatial and intuitive, and it is also heavy, laggy, and frequently impossible on a minimal cloud box with no display server, no GPU, and a 30-megabit link.
+**Terminal multiplexers** (tmux, GNU screen) are rock solid. They persist, they are everywhere, and they cost nothing to start. They also treat the character grid as a rigid planar matrix governed by memorized chords. Your work is a flat stack of splits. It has no depth, no overlap, no z-order. And the moment an application wants a mouse, the abstraction starts leaking: you learn which keys the multiplexer eats, which keys the app inside it eats, and which combination you are supposed to hold to escape. Newer multiplexers have started adding floating windows. I have not tried them all, and from initial reviews none looked like the natural desktop experience I wanted, plus I wanted to build one.
 
 The day-to-day version of that is juggling: parallel builds, logs, editors, and shells, all on a machine you cannot put a window on. Manageable, until it is not.
 
@@ -145,7 +145,7 @@ A terminal is not a stream you append bytes to. It is a screen you keep in sync,
 
 The bug was a layer that quietly discarded all of that. The inner window manager emitted its ~20-byte diff correctly, and the session client one layer out repainted the entire viewport on every frame, driven by a 100 ms idle timer plus every PTY chunk that arrived. The arithmetic in [issue #400](https://github.com/jzombie/term-wm/issues/400) works out to a 50 KB/s floor with nothing changing and up to 2+ MB/s with a colored TUI on screen, and the write happened on the same thread that was draining input, so once the socket backed up, keystrokes queued behind the output backlog. What it looked like from the outside was three to five seconds between pressing a key and seeing it.
 
-What made it genuinely confusing is that it behaved like weather rather than like software. Some hours it was fine. Other hours it was unusable. I was watching from roughly 3,000 miles away, over a path whose capacity changed with the time of day, so the timing read like blame rather than cause.
+What made it genuinely confusing, a little ironic given that escaping VNC lag was the whole reason I built this, is that it behaved like weather rather than like software. Some hours it was fine. Other hours it was unusable. I was watching from roughly 3,000 miles away, over an international path whose capacity changed with the time of day, so the timing read like blame rather than cause.
 
 The same lag showed up identically in two different clients, which is how I knew the terminal emulator was not the variable. The blue block under the pointer made the volume worse than it had to be as well: [`render_cursor_overlay`](https://github.com/jzombie/term-wm/blob/main/crates/term-wm-console/src/draw_plan_renderer.rs) repainted the single cell under the mouse on every move, so each movement was another reason to repaint the whole viewport. The byte figures in that issue were derived from the code path with the formulas written out rather than measured live, because at the time I could not restart the running process; the fix went in as [PR #406](https://github.com/jzombie/term-wm/pull/406).
 
@@ -163,11 +163,11 @@ My sessions are heavy and always on, 24/7: terminals that output a lot of lines,
 
 The part that changed my habits is the second screen. I regularly connect to the same machine from a tablet, in bed, at night: flip between projects, check whether the overnight build or the agent run finished, and plan what a remote AI agent should do next while the machine is otherwise idle. A narrow viewport drops into Monocle automatically and the touch Floating Action Button appears, so the phone or tablet case is a designed path rather than a broken desktop. The terminal side of it stays up on my desktop the whole time, so nothing I start from the tablet is orphaned when I close it.
 
-That is the actual payoff of the architecture: the desktop is not on my laptop, it is on the machine, and any screen I happen to have becomes a window onto it.
+That is the actual payoff of the architecture: the desktop is not on my laptop, it is on the machine, and any screen I happen to have becomes a window onto it. Each project lives in its own complete, persistent workspace, and when I drop into it without waiting on pixel frames to cross a border, a computer 3,000 miles away stops feeling remote. It feels like it is sitting right on my desk.
 
 ## Who this is for
 
-**Built for** engineers who live over SSH and care about latency, want spatial organization and persistence without a display server, and would rather read a Rust workspace than a YAML spec.
+**Built for** engineers who live over SSH, especially across long-haul or international links where VNC turns to mud, who want spatial organization and persistence without a display server, and would rather read a Rust workspace than a YAML spec.
 
 **Not built for** someone who just needs one local shell tab, or someone who needs a pixel-accurate web browser over the wire. Buy a VNC session for that; it is the correct tool.
 
