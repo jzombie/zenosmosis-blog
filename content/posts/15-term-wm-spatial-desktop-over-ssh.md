@@ -1,0 +1,144 @@
+---
+title: "Why I Built a Spatial Desktop Compositor for Plain SSH (term-wm)"
+date: 2026-11-28T00:00:00Z
+description: "term-wm is a spatial terminal desktop in Rust: floating windows, BSP tiling, and persistent multi-viewer sessions over the plain SSH connection you already use."
+tags: ["rust", "systems-design", "terminal", "ssh", "tui", "window-manager", "term-wm", "magnet-vector"]
+draft: true
+---
+
+> _Written at v0.10.19-alpha. `term-wm` is early and moving fast; where a detail is version-specific I say so._
+
+Every remote engineer eventually hits the same wall.
+
+You SSH into a headless Linux box to debug a failing build, tail a daemon log, and edit a config file at the same time. Suddenly you are forced into an ugly trade-off: either wrestle with 1980s-era multiplexer prefix chords (`Ctrl+B` gymnastics, mouse selection that silently breaks, scrollback that vanishes when a pane closes), or drag a laggy VNC or X11 tunnel across the wire just to get a spatial desktop.
+
+Remote environments should not feel like second-class citizens.
+
+That is why I built [term-wm](https://github.com/jzombie/term-wm): a spatial terminal desktop environment written in Rust. It operates one level above tmux. It is a full desktop compositor for the ANSI/VT character-cell grid, and it gives you floating windows, BSP tiling, zero-prefix input routing, and persistent multi-viewer sessions over the exact same plain SSH connection you already use.
+
+<!-- HERO: 10-second loop. Floating window snaps into a BSP split, Ctrl+A opens the nucleo Command Palette, a .term-wm/tasks.json build launches, then the SSH client closes and reattaches. Until that lands: -->
+
+![term-wm on Linux, floating windows over a tiled background](https://github.com/jzombie/live-assets/blob/main/term-wm-0.9.28-alpha-linux.png?raw=true "term-wm v0.9.28-alpha on Linux")
+
+No X11. No Wayland. No VNC. Just a single headless daemon that keeps your workspaces and running tasks alive when your laptop lid closes, and hands them straight back to you when you reattach.
+
+## The false choice of remote work
+
+Two status quos dominate life over SSH, and both lose in a different way.
+
+**Terminal multiplexers** (tmux, GNU screen) are rock solid. They persist, they are everywhere, and they cost nothing to start. They also treat the character grid as a rigid planar matrix governed by memorized chords. Your work is a flat stack of splits. It has no depth, no overlap, no z-order. And the moment an application wants a mouse, the abstraction starts leaking: you learn which keys the multiplexer eats, which keys the app inside it eats, and which combination you are supposed to hold to escape.
+
+**Graphical remoting** (VNC, RDP, X11 forwarding) is spatial and intuitive, and it is also heavy, laggy, and frequently impossible on a minimal cloud box with no display server, no GPU, and a 30-megabit link.
+
+The external problem is management: parallel builds, logs, editors, and shells, all on a machine you cannot put a window on. The internal problem is the one that actually decides adoption. You feel clumsy and interrupted. Flow breaks every time an SSH pipe drops, a nested TUI app hijacks your mouse, or a build error scrolls off the top of a pane you already closed.
+
+The philosophical problem is simpler than either: remote headless environments should not be second-class. You should not have to give up spatial ergonomics just because your only wire is SSH.
+
+## One level above tmux: a compositor for the character grid
+
+The shift in the mental model is small and total. tmux asks, how do I divide this rectangle? term-wm asks, what does a desktop look like when its pixels are characters?
+
+That reframing buys four things, and each one exists to delete a specific frustration.
+
+### A layout engine that is pure math
+
+`term-wm-layout-engine` builds a tree over the workspace: BSP splits or N-ary nodes, plus a free-floating layer with overlapping windows, drop shadows, and depth shading, all rendered in box-drawing characters. Dragging a floating window to a screen edge shows a dashed ghost outline before it commits. Maximized and mobile-friendly Monocle modes come out of the same engine.
+
+Because the engine is a pure tree transformation with no I/O, its invariants are testable the boring way: property tests via `proptest`, with shrunk regression seeds committed so a failure in CI replays deterministically. Layout correctness is not a thing you eyeball.
+
+### Input routing with no prefix chord
+
+This is the part no other tool describes precisely, so it is worth being exact.
+
+`term-wm` continuously parses the PTY byte stream (through the forked `term-wm-vt100` parser) with a `PtyStateTracker`, and a `DirectInputTracker` turns that state into a routing decision. The decision is a snapshot with two independent dimensions:
+
+* **Keyboard direct.** When a child app requests the alternate screen buffer or defines custom scroll margins, every keystroke passes through unfiltered: zero delay, no buffering, no interception. `vim`, `emacs`, `htop` get exactly the input they asked for.
+* **Mouse capture.** Only when the app explicitly requests mouse tracking does `term-wm` yield the mouse.
+
+The two are granted separately, which is the detail that matters. `nano` sits on the alternate screen without requesting mouse tracking, so it keeps native click-and-drag selection and wheel scrolling. `htop` requests the mouse and gets raw forwarded events. A brief toast names the transition: `Direct Input Mode (keyboard and mouse) enabled for vim`. Different windows run different apps in different modes simultaneously. You never configure it, and you never learn a chord to escape it, because `Ctrl+A` still summons the Command Palette.
+
+Hold **Shift** (or **Option** on macOS) to force native selection even inside an app that captured the mouse.
+
+### A daemon that outlives your terminal
+
+One self-contained binary embeds both the window manager and a background session gateway. On first launch a detached copy of the same binary spawns itself. Your windows are drawn by the foreground process, but every workspace channel, PTY, and running task lives inside the daemon. Close the app, close the terminal, drop the SSH connection: the work keeps running.
+
+Reattach from another machine and your workspace is exactly where you left it. Multiple viewers can attach to one workspace channel over the same connection, each carrying a per-viewer connection ID through the `muxio` RPC pipeline, so **Detach Viewer** can remove one participant without killing a single process.
+
+Daemon endpoints are generation-scoped: the `<hash8>` suffix is a compile-time identity, so a freshly built binary can never cross-wire IPC against a daemon from an older build. Upgrade becomes a deliberate, safe operation instead of a slot machine.
+
+The three ways out are distinct, and picking the wrong one is the only real footgun:
+
+| Action | What ends | What survives |
+| :--- | :--- | :--- |
+| **Detach Viewer** | Only your viewing connection | Everything: the workspace runs headless with all windows and tasks alive; reattach anytime |
+| **Exit UI** | That workspace's window-manager process, with its windows and tasks | Your other workspaces and the gateway daemon |
+| **Stop Gateway Daemon** | Every workspace session, then the daemon | Nothing session-related; a fresh daemon auto-spawns next launch |
+
+### Tasks that fail loudly
+
+`.term-wm/tasks.json` files are discovered by walking up from the launch folder and surface as searchable entries in the `nucleo`-powered Command Palette. Each task runs in a dedicated PTY window that stays open with an explicit exit marker when it finishes, so a failed build never scrolls away or dies with its pane.
+
+The file is JSONC, so it takes comments. Fields cover `cwd`, `env`, platform and environment gating, and `background` runs with `expected_exit_codes`. The launch folder's own name becomes the workspace name, and the Command Palette lists every workspace with live counts of open windows and running tasks, so you know where work is active before you switch.
+
+## How it compares
+
+Honest rows, including where term-wm loses.
+
+| Capability | term-wm | tmux / GNU screen | VNC / RDP / X11 |
+| :--- | :--- | :--- | :--- |
+| Transport | Plain SSH, no display server | Plain SSH | Its own protocol; X11 forwarding over SSH |
+| Window model | BSP/N-ary tiling plus a free-floating layer with z-order, shadows, edge snapping | Flat grid of panes and windows | Pixel desktop with true overlap |
+| Input routing | Automatic, from PTY state: no prefix chords, keyboard and mouse decided independently | Manual prefix chords, `Ctrl+B` | OS-level mouse and keyboard, native by definition |
+| Persistence | Embedded gateway auto-spawns; sessions survive terminal restarts and drops | Persistent, manually managed | Requires a live display server or an always-on desktop |
+| Multi-viewer | Attributed per-viewer channels; evict one participant without killing PTYs | Shared sockets with permissive permissions or wrappers | One viewer per session in practice |
+| Tasks | `.term-wm/tasks.json`, fuzzy palette, exit markers | Shell scripts outside the tool | Whatever the desktop environment offers |
+| Dependencies | Single Rust binary, UTF-8, truecolor recommended | Almost always preinstalled | Display server, GPU or framebuffer, high bandwidth |
+| Where it loses | No pixel-parallel web browser over the wire | No floating, overlap, or z-order | Heavy on headless boxes; latency under typing load |
+
+## Under the hood
+
+The workspace is split so that layout math, PTY I/O, rendering, and IPC never touch each other directly. Layout calculation, rendering, and PTY I/O are decoupled so the UI thread never blocks on I/O: async work runs on separate threads and Tokio tasks, funnelling into one `crossbeam-channel` `UnifiedEventSource` that a single-threaded loop drains each frame, with a pacer targeting 60 FPS and a power profile that drops frame rate when idle.
+
+```text
+[ muxio / network IPC ] --(Tokio runtime)----+
+                                             +--> [ UnifiedEventSource ] --> [ UI loop ]
+[ PTYs & keyboard input ] --(OS threads)------+        (crossbeam channel)     (single &mut)
+```
+
+* **`term-wm-core`**: state engine, generational `WindowKey` slotmaps where a closed key is never reused, command palette, `Reaper` thread.
+* **`term-wm-layout-engine`**: BSP and N-ary tree layout, aspect-ratio rebalancing.
+* **`term-wm-pty-engine`**: dedicated PTY reader threads, drain-sync resize, direct-input detection.
+* **`term-wm-console` / `term-wm-render` / `term-wm-events`**: Crossterm backend, `DrawPlanRenderer`, screen-space `HitboxRegistry` that routes mouse hits to the right component, input translation.
+* **`term-session*` plus `muxio`**: detachable client/server session protocol, workspaces, sizing.
+* **`term-clipboard` / `term-sys-io`**: cross-platform clipboard over `arboard` and OSC 52.
+
+Hardening is where the credibility comes from. Components render into in-memory buffers with test doubles, so layout and PTY scroll sync are verified without a terminal, including property tests for scroll sync. The test determinism policy treats flakiness as a product bug: no blind sleeps, virtual clocks for every timer, RAII drop guards on spawned daemons and PTY children, unique gateway names per run, and captured diagnostics that CI archives on failure. Coverage runs through `cargo-llvm-cov` and reports to Coveralls.
+
+## Getting started
+
+Three steps, and none of them is a configuration file.
+
+1. **Install.** `cargo install term-wm`, or clone and `cargo run --release`. Rust 1.85+, edition 2024, no extra toolchain.
+2. **Launch over SSH.** `term-wm` opens a `default` workspace with two windows and auto-spawns its gateway. Pass commands as arguments: `term-wm -n 4 -r "vim -l" -r "htop"`. Hit `Ctrl+A` for the Command Palette.
+3. **Detach and come back.** Close the laptop. Drop the connection. Reattach from anywhere, pick the workspace out of the palette, and everything is still running.
+
+### The agreement
+
+What the post will not pretend: this is an alpha (`0.10.19-alpha` at writing), the library API is unsolidified and changes fast, and truecolor is strongly recommended for the shading and drop shadows, though it degrades to 256-color, 16-color, and raw Linux VTs. It needs UTF-8 and a font that draws box-drawing characters. It is dual-licensed MIT / Apache-2.0. Stopping the daemon is explicit and warns you with totals first, because it terminates every workspace's PTY processes.
+
+### Who this is for
+
+**Built for** engineers who live over SSH and care about latency, want spatial organization and persistence without a display server, and would rather read a Rust workspace than a YAML spec.
+
+**Not built for** someone who just needs one local shell tab, or someone who needs a pixel-accurate web browser over the wire. Buy a VNC session for that; it is the correct tool.
+
+## Where it lands
+
+Before: six SSH tabs, forgotten tmux bindings, mouse capture fights in vim and nano, running processes lost the moment the connection drops.
+
+After: one calm spatial ANSI/VT desktop over plain SSH. Floating and BSP-tiled windows, a fuzzy command palette, a persistent multi-viewer daemon, and input routing that gets out of your way by itself.
+
+The one-liner, if you want it: most remote engineers are stuck choosing between cryptic multiplexers and laggy remote desktops. [term-wm](https://github.com/jzombie/term-wm) is a spatial terminal desktop environment in Rust that gives you floating windows, BSP tiling, and persistent multi-viewer sessions over plain SSH, so your remote workspace finally feels like home.
+
+Start with the [repository and quick start](https://github.com/jzombie/term-wm#quick-start). If you would rather inspect the internals before running anything, the [development guide](https://github.com/jzombie/term-wm/blob/main/docs/development.md) has the crate responsibility map, the [tasks file specification](https://github.com/jzombie/term-wm/blob/main/docs/tasks.md) has the full schema, and `term-wm-layout-engine` is small enough to read in one sitting. This is the loose tie to the [Magnet Vector](/posts/8-magnet-vector/) idea: one coordinate, dense enough that a skimming human and a summarizing agent both land in the same place and can route deeper from there.
