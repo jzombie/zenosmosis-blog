@@ -75,7 +75,7 @@ One self-contained binary embeds both the window manager and a background sessio
 
 Reattach from another machine and your workspace is exactly where you left it. Multiple viewers can attach to one workspace channel over the same connection, each carrying a per-viewer connection ID through the [`muxio`](https://github.com/jzombie/rust-muxio) RPC pipeline, so **Detach Viewer** can remove one participant without killing a single process.
 
-Daemon endpoints are [generation-scoped](https://github.com/jzombie/term-wm/blob/main/crates/term-session-muxio-service-definitions/src/channel.rs): the `<hash8>` suffix is a compile-time identity, so a freshly built binary can never cross-wire IPC against a daemon from an older build. Upgrade becomes a deliberate, safe operation instead of a slot machine.
+Daemon endpoints are [generation-scoped](https://github.com/jzombie/term-wm/blob/main/crates/term-session-muxio-service-definitions/src/channel.rs): the `<hash8>` suffix keeps one build generation from cross-wiring IPC against another. In practice a newly installed binary will not talk to the old daemon at all, it orphans it and spawns its own, so shut the old gateway down first with Stop Gateway Daemon (it confirms with totals) before upgrading.
 
 The three ways out are distinct, and picking the wrong one is the only real footgun:
 
