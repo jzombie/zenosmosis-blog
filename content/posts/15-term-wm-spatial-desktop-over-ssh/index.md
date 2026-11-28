@@ -20,7 +20,7 @@ It is one command away: `cargo install term-wm`, or `cargo run --release` from a
 
 <!-- HERO: 10-second loop. Floating window snaps into a BSP split, Ctrl+A opens the nucleo Command Palette, a .term-wm/tasks.json build launches, then the SSH client closes and reattaches. Until that lands: -->
 
-![term-wm on Linux, floating windows over a tiled background](https://github.com/jzombie/live-assets/blob/main/term-wm-0.9.28-alpha-linux.png?raw=true "term-wm v0.9.28-alpha on Linux")
+![term-wm on Linux, floating windows over a tiled background](term-wm-0.9.28-alpha-linux.png "term-wm v0.9.28-alpha on Linux")
 
 No X11. No Wayland. No VNC. Just a single headless daemon that keeps your workspaces and running tasks alive when your laptop lid closes, and hands them straight back to you when you reattach.
 
