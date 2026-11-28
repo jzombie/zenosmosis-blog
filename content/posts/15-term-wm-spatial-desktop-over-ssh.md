@@ -1,8 +1,8 @@
 ---
 title: "Why I Built a Spatial Desktop Compositor for Plain SSH (term-wm)"
 date: 2026-11-28T00:00:00Z
-description: "term-wm is a spatial terminal desktop in Rust: floating windows, BSP tiling, and persistent multi-viewer sessions over the plain SSH connection you already use."
-tags: ["rust", "systems-design", "terminal", "ssh", "tui", "window-manager", "term-wm", "magnet-vector"]
+description: "term-wm is a cross-platform spatial terminal desktop in Rust: floating, tiled, and monocle layouts plus persistent multi-viewer sessions over the plain SSH connection you already use."
+tags: ["rust", "systems-design", "terminal", "ssh", "tui", "window-manager", "term-wm", "cross-platform", "magnet-vector"]
 draft: true
 ---
 
@@ -14,7 +14,7 @@ You SSH into a headless Linux box to debug a failing build, tail a daemon log, a
 
 Remote environments should not feel like second-class citizens.
 
-That is why I built [term-wm](https://github.com/jzombie/term-wm): a spatial terminal desktop environment written in Rust. It operates one level above tmux. It is a full desktop compositor for the ANSI/VT character-cell grid, and it gives you floating windows, BSP tiling, zero-prefix input routing, and persistent multi-viewer sessions over the exact same plain SSH connection you already use.
+That is why I built [term-wm](https://github.com/jzombie/term-wm): a spatial terminal desktop environment written in Rust, running natively on Linux, macOS, and Windows. It operates one level above tmux. It is a full desktop compositor for the ANSI/VT character-cell grid, and it gives you floating windows, BSP tiling, zero-prefix input routing, and persistent multi-viewer sessions over the exact same plain SSH connection you already use.
 
 <!-- HERO: 10-second loop. Floating window snaps into a BSP split, Ctrl+A opens the nucleo Command Palette, a .term-wm/tasks.json build launches, then the SSH client closes and reattaches. Until that lands: -->
 
@@ -40,9 +40,15 @@ The shift in the mental model is small and total. tmux asks, how do I divide thi
 
 That reframing buys four things, and each one exists to delete a specific frustration.
 
-### A layout engine that is pure math
+### Three layout modes, one engine
 
-`term-wm-layout-engine` builds a tree over the workspace: BSP splits or N-ary nodes, plus a free-floating layer with overlapping windows, drop shadows, and depth shading, all rendered in box-drawing characters. Dragging a floating window to a screen edge shows a dashed ghost outline before it commits. Maximized and mobile-friendly Monocle modes come out of the same engine.
+There are exactly three ways to arrange windows, and they sit one fuzzy search apart in the Command Palette as `Toggle Tiling` and `Toggle Monocle Mode`.
+
+* **Floating.** Free overlap. Drag a window by its title bar, hover an edge or a corner, and a dashed ghost outline shows where it will land before you commit. Overlapping windows carry drop shadows and depth shading, all drawn in box-drawing characters.
+* **Tiled.** The BSP/N-ary tree from `term-wm-layout-engine`: mathematically precise splits, balanced leaf areas, aspect-ratio rebalancing when the viewport changes shape.
+* **Monocle.** One window fills the viewport while everything else stays open behind it. On a narrow viewport this engages automatically, with a touch Floating Action Button that dodges content, which is how a tablet gets a usable desktop instead of a squashed grid.
+
+All three run on the same window tree, so switching modes rearranges the windows you already have instead of tearing the session down.
 
 Because the engine is a pure tree transformation with no I/O, its invariants are testable the boring way: property tests via `proptest`, with shrunk regression seeds committed so a failure in CI replays deterministically. Layout correctness is not a thing you eyeball.
 
@@ -88,12 +94,12 @@ Honest rows, including where term-wm loses.
 | Capability | term-wm | tmux / GNU screen | VNC / RDP / X11 |
 | :--- | :--- | :--- | :--- |
 | Transport | Plain SSH, no display server | Plain SSH | Its own protocol; X11 forwarding over SSH |
-| Window model | BSP/N-ary tiling plus a free-floating layer with z-order, shadows, edge snapping | Flat grid of panes and windows | Pixel desktop with true overlap |
+| Window model | Floating, tiled (BSP/N-ary), and Monocle in one tree; z-order, shadows, edge snapping | Flat grid of panes and windows | Pixel desktop with true overlap |
 | Input routing | Automatic, from PTY state: no prefix chords, keyboard and mouse decided independently | Manual prefix chords, `Ctrl+B` | OS-level mouse and keyboard, native by definition |
 | Persistence | Embedded gateway auto-spawns; sessions survive terminal restarts and drops | Persistent, manually managed | Requires a live display server or an always-on desktop |
 | Multi-viewer | Attributed per-viewer channels; evict one participant without killing PTYs | Shared sockets with permissive permissions or wrappers | One viewer per session in practice |
 | Tasks | `.term-wm/tasks.json`, fuzzy palette, exit markers | Shell scripts outside the tool | Whatever the desktop environment offers |
-| Dependencies | Single Rust binary, UTF-8, truecolor recommended | Almost always preinstalled | Display server, GPU or framebuffer, high bandwidth |
+| Dependencies | Single Rust binary on Linux, macOS, or Windows; UTF-8, truecolor recommended | Almost always preinstalled, Unix-centric on Windows | Display server, GPU or framebuffer, high bandwidth |
 | Where it loses | No pixel-parallel web browser over the wire | No floating, overlap, or z-order | Heavy on headless boxes; latency under typing load |
 
 ## Under the hood
@@ -115,6 +121,18 @@ The workspace is split so that layout math, PTY I/O, rendering, and IPC never to
 
 Hardening is where the credibility comes from. Components render into in-memory buffers with test doubles, so layout and PTY scroll sync are verified without a terminal, including property tests for scroll sync. The test determinism policy treats flakiness as a product bug: no blind sleeps, virtual clocks for every timer, RAII drop guards on spawned daemons and PTY children, unique gateway names per run, and captured diagnostics that CI archives on failure. Coverage runs through `cargo-llvm-cov` and reports to Coveralls.
 
+Cross-platform, stated honestly. The test matrix and Clippy run on Ubuntu, macOS, and Windows runners, so all three targets are built and exercised on every push, and the platform-specific plumbing is real rather than incidental: on Windows the gateway detaches with `CREATE_NEW_PROCESS_GROUP | DETACHED_PROCESS` and PTY children are held in a Win32 Job Object so killing a session takes the whole process tree with it, while on Unix it is plain `setsid()`. The caveat I would want stated before reading it: the nightly soak job (7 channels, 6 workloads, a 15-minute run at 02:00 UTC) covers only Ubuntu and macOS. Unix has historically been tested harder than Windows, and Windows gets the same correctness tests but fewer overnight hours.
+
+## How I actually use it
+
+I want to be clear that this is not a tool I built and abandoned in a demo folder. It is the environment I work in.
+
+The typical shape is many editor windows open at once on one remote machine, each one a different project, floating where I want them and tiled where I do not want to think about them. Because the launch folder names the workspace, `~/src/api-server` and `~/src/ledger-worker` are separate workspaces on the same daemon, each with its own windows, its own running tasks, and its own count visible in the palette before I switch. I do not reconstruct context when I change projects; I pick a name out of a fuzzy list.
+
+The part that changed my habits is the second screen. I regularly connect to the same machine from a tablet, in bed, at night: flip between projects, check whether the overnight build or the agent run finished, and plan what a remote AI agent should do next while the machine is otherwise idle. A narrow viewport drops into Monocle automatically and the touch Floating Action Button appears, so the phone or tablet case is a designed path rather than a broken desktop. The terminal side of it stays up on my desktop the whole time, so nothing I start from the tablet is orphaned when I close it.
+
+That is the actual payoff of the architecture: the desktop is not on my laptop, it is on the machine, and any screen I happen to have becomes a window onto it.
+
 ## Getting started
 
 Three steps, and none of them is a configuration file.
@@ -123,9 +141,20 @@ Three steps, and none of them is a configuration file.
 2. **Launch over SSH.** `term-wm` opens a `default` workspace with two windows and auto-spawns its gateway. Pass commands as arguments: `term-wm -n 4 -r "vim -l" -r "htop"`. Hit `Ctrl+A` for the Command Palette.
 3. **Detach and come back.** Close the laptop. Drop the connection. Reattach from anywhere, pick the workspace out of the palette, and everything is still running.
 
+### Nothing to memorize
+
+The design target was that you should never have to open a manual to get productive. There is exactly one chord, `Ctrl+A`, and pressing it twice sends that keystroke through to the app you are focused on, so it cannot trap you. Everything else is discovery inside the app:
+
+* **Type English, not bindings.** The palette is fuzzy and searches command names: `monocle`, `tiling`, `new terminal`, `detach`, `stop gateway`. You do not learn an escape sequence, you start typing the thing you want.
+* **The screen tells you what is possible.** A bottom panel shows up to six keybinding hints for the current context, and the palette carries a `Help` entry for the full list.
+* **Mode changes announce themselves.** A toast reports `Direct Input Mode (keyboard) enabled for nano` as it happens, coalescing rapid shifts into one message, so you are never guessing which layer has your keyboard.
+* **The first run is already correct.** Two windows, a gateway spawned for you, the folder name as your workspace, any `.term-wm/tasks.json` found by walking upward from where you launched. There is no config file you are expected to write before the thing is useful.
+
+The mental model is that you learn one key and then read the screen. Everything past that is optional depth.
+
 ### The agreement
 
-What the post will not pretend: this is an alpha (`0.10.19-alpha` at writing), the library API is unsolidified and changes fast, and truecolor is strongly recommended for the shading and drop shadows, though it degrades to 256-color, 16-color, and raw Linux VTs. It needs UTF-8 and a font that draws box-drawing characters. It is dual-licensed MIT / Apache-2.0. Stopping the daemon is explicit and warns you with totals first, because it terminates every workspace's PTY processes.
+What the post will not pretend: this is an alpha (`0.10.19-alpha` at writing), the library API is unsolidified and changes fast, and truecolor is strongly recommended for the shading and drop shadows, though it degrades to 256-color, 16-color, and raw Linux VTs. It needs UTF-8 and a font that draws box-drawing characters. It runs natively on Linux, macOS, and Windows, with the Unix testing caveat noted above. It is dual-licensed MIT / Apache-2.0. Stopping the daemon is explicit and warns you with totals first, because it terminates every workspace's PTY processes.
 
 ### Who this is for
 
@@ -137,7 +166,7 @@ What the post will not pretend: this is an alpha (`0.10.19-alpha` at writing), t
 
 Before: six SSH tabs, forgotten tmux bindings, mouse capture fights in vim and nano, running processes lost the moment the connection drops.
 
-After: one calm spatial ANSI/VT desktop over plain SSH. Floating and BSP-tiled windows, a fuzzy command palette, a persistent multi-viewer daemon, and input routing that gets out of your way by itself.
+After: one calm spatial ANSI/VT desktop over plain SSH. Floating, tiled, and Monocle layouts in one tree, a fuzzy command palette, a persistent multi-viewer daemon, and input routing that gets out of your way by itself.
 
 The one-liner, if you want it: most remote engineers are stuck choosing between cryptic multiplexers and laggy remote desktops. [term-wm](https://github.com/jzombie/term-wm) is a spatial terminal desktop environment in Rust that gives you floating windows, BSP tiling, and persistent multi-viewer sessions over plain SSH, so your remote workspace finally feels like home.
 
