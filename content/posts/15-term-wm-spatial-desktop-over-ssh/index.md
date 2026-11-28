@@ -24,7 +24,7 @@ With Rust installed, it is one command away: `cargo install term-wm`, or `cargo 
 
 No X11. No Wayland. No VNC. Just a single headless daemon that keeps your workspaces and running tasks alive when your laptop lid closes, and hands them straight back to you when you reattach.
 
-## The false choice of remote work
+## Between tmux and VNC
 
 Two status quos dominate life over SSH, and both lose in a different way.
 
