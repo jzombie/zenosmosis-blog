@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" role="img">
 <title>Histogram of term-wm per-process memory: 27 of 31 processes under 30 MB</title>
-<text x="60" y="42" font-size="22" font-weight="600" fill="#e6e9ee" font-family="system-ui,sans-serif">Workspace processes by memory (31 total)</text>
+<text x="60" y="42" font-size="22" font-weight="600" fill="#e6e9ee" font-family="system-ui,sans-serif">term-wm processes by memory (31 total)</text>
 <text x="60" y="68" font-size="14" fill="#9aa4b2" font-family="system-ui,sans-serif">macOS ps RSS, November 2026, MB per process</text>
 <rect x="60" y="86" width="12" height="12" rx="2" fill="#3c8fe0"/>
 <text x="78" y="96" font-size="12" fill="#9aa4b2" font-family="system-ui,sans-serif">under 30 MB (27 processes)</text>
