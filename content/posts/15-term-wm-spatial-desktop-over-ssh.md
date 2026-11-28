@@ -16,7 +16,7 @@ Remote environments should not feel like second-class citizens.
 
 That is why I built [term-wm](https://github.com/jzombie/term-wm): a spatial terminal desktop environment written in Rust, running natively on Linux, macOS, and Windows. It operates one level above tmux. It is a full desktop compositor for the [ANSI/VT character-cell grid](https://github.com/jzombie/term-wm-vt100), and it gives you floating windows, BSP tiling, zero-prefix input routing, and persistent multi-viewer sessions over the exact same plain SSH connection you already use.
 
-It is one command away, and the first launch is already configured: `cargo install term-wm`, or `cargo run --release` from a clone. You get two windows and a background gateway without writing anything.
+It is one command away: `cargo install term-wm`, or `cargo run --release` from a clone. Nothing to configure first.
 
 <!-- HERO: 10-second loop. Floating window snaps into a BSP split, Ctrl+A opens the nucleo Command Palette, a .term-wm/tasks.json build launches, then the SSH client closes and reattaches. Until that lands: -->
 
@@ -32,9 +32,11 @@ Two status quos dominate life over SSH, and both lose in a different way.
 
 **Graphical remoting** (VNC, RDP, X11 forwarding) is spatial and intuitive, and it is also heavy, laggy, and frequently impossible on a minimal cloud box with no display server, no GPU, and a 30-megabit link.
 
-The external problem is management: parallel builds, logs, editors, and shells, all on a machine you cannot put a window on. The internal problem is the one that actually decides adoption. You feel clumsy and interrupted. Flow breaks every time an SSH pipe drops, a nested TUI app hijacks your mouse, or a build error scrolls off the top of a pane you already closed.
+The day-to-day version of that is juggling: parallel builds, logs, editors, and shells, all on a machine you cannot put a window on. Manageable, until it is not.
 
-The philosophical problem is simpler than either: remote headless environments should not be second-class. You should not have to give up spatial ergonomics just because your only wire is SSH.
+What actually breaks is rhythm. Flow stops every time an SSH pipe drops, a nested TUI app takes your mouse and hands it back wrong, or a build error scrolls off the top of a pane you already closed. None of that is a hard technical problem. It is the friction of doing real work through a screen that will not hold still.
+
+And none of it should be necessary. Remote headless boxes are where most of the work happens, and you should not have to give up spatial ergonomics just because your only wire is SSH.
 
 ## One level above tmux: a compositor for the character grid
 
@@ -102,7 +104,7 @@ Honest rows, including where term-wm loses.
 | Multi-viewer | Attributed per-viewer channels; evict one participant without killing PTYs | Shared sockets with permissive permissions or wrappers | One viewer per session in practice |
 | Tasks | `.term-wm/tasks.json`, fuzzy palette, exit markers | Shell scripts outside the tool | Whatever the desktop environment offers |
 | Dependencies | Single Rust binary on Linux, macOS, or Windows; UTF-8, truecolor recommended | Almost always preinstalled, Unix-centric on Windows | Display server, GPU or framebuffer, high bandwidth |
-| Where it loses | No pixel-parallel web browser over the wire | No floating, overlap, or z-order | Heavy on headless boxes; latency under typing load |
+| Where it loses | No pixel-accurate web browser over the wire | No floating, overlap, or z-order | Heavy on headless boxes; latency under typing load |
 
 ## Under the hood
 
@@ -143,7 +145,9 @@ A terminal is not a stream you append bytes to. It is a screen you keep in sync,
 
 The bug was a layer that quietly discarded all of that. The inner window manager emitted its ~20-byte diff correctly, and the session client one layer out repainted the entire viewport on every frame, driven by a 100 ms idle timer plus every PTY chunk that arrived. The arithmetic in [issue #400](https://github.com/jzombie/term-wm/issues/400) works out to a 50 KB/s floor with nothing changing and up to 2+ MB/s with a colored TUI on screen, and the write happened on the same thread that was draining input, so once the socket backed up, keystrokes queued behind the output backlog. What it looked like from the outside was three to five seconds between pressing a key and seeing it.
 
-What made it genuinely confusing is that it behaved like weather rather than like software. Fine some hours, unusable at others, watched from roughly 3,000 miles away over a path whose capacity changed with the time of day, and showing up identically in two different clients, which is how I knew the terminal emulator was not the variable. The blue block under the pointer made the volume worse than it had to be as well: [`render_cursor_overlay`](https://github.com/jzombie/term-wm/blob/main/crates/term-wm-console/src/draw_plan_renderer.rs) repainted the single cell under the mouse on every move, so each movement was another reason to repaint the whole viewport. The byte figures in that issue were derived from the code path with the formulas written out rather than measured live, because at the time I could not restart the running process; the fix went in as [PR #406](https://github.com/jzombie/term-wm/pull/406).
+What made it genuinely confusing is that it behaved like weather rather than like software. Some hours it was fine. Other hours it was unusable. I was watching from roughly 3,000 miles away, over a path whose capacity changed with the time of day, so the timing read like blame rather than cause.
+
+The same lag showed up identically in two different clients, which is how I knew the terminal emulator was not the variable. The blue block under the pointer made the volume worse than it had to be as well: [`render_cursor_overlay`](https://github.com/jzombie/term-wm/blob/main/crates/term-wm-console/src/draw_plan_renderer.rs) repainted the single cell under the mouse on every move, so each movement was another reason to repaint the whole viewport. The byte figures in that issue were derived from the code path with the formulas written out rather than measured live, because at the time I could not restart the running process; the fix went in as [PR #406](https://github.com/jzombie/term-wm/pull/406).
 
 The fix was small and the lesson was not. A diff is only worth what every downstream layer does with it, and rendering correctly is not the same as transmitting correctly.
 
@@ -157,12 +161,24 @@ The part that changed my habits is the second screen. I regularly connect to the
 
 That is the actual payoff of the architecture: the desktop is not on my laptop, it is on the machine, and any screen I happen to have becomes a window onto it.
 
+## Who this is for
+
+**Built for** engineers who live over SSH and care about latency, want spatial organization and persistence without a display server, and would rather read a Rust workspace than a YAML spec.
+
+**Not built for** someone who just needs one local shell tab, or someone who needs a pixel-accurate web browser over the wire. Buy a VNC session for that; it is the correct tool.
+
+## Current status and trade-offs
+
+Worth knowing before you commit to anything: this is an alpha (`0.10.19-alpha` at writing), and the library API is unsolidified and changes fast. Truecolor is strongly recommended for the shading and drop shadows, though it degrades to 256-color, 16-color, and raw Linux VTs. It needs UTF-8 and a font that draws box-drawing characters. It runs natively on Linux, macOS, and Windows, with the Unix testing caveat noted above. It is dual-licensed MIT / Apache-2.0.
+
+One behavior deserves a warning rather than a footnote: stopping the gateway is explicit and confirms with totals first, because it terminates every workspace's PTY processes.
+
 ## Getting started
 
-Three steps, and none of them is a configuration file.
+Three steps, and that is the whole setup.
 
 1. **Install.** `cargo install term-wm`, or clone and `cargo run --release`. Rust 1.85+, edition 2024, no extra toolchain.
-2. **Launch over SSH.** `term-wm` opens a `default` workspace with two windows and auto-spawns its gateway. Pass commands as arguments: `term-wm -n 4 -r "vim -l" -r "htop"`. Hit `Ctrl+A` for the Command Palette.
+2. **Launch over SSH.** Pass commands as arguments to see the shape of it: `term-wm -n 4 -r "vim README.md" -r "htop"` opens four windows, the first two already running what you named. `Ctrl+A` opens the Command Palette.
 3. **Detach and come back.** Close the laptop. Drop the connection. Reattach from anywhere, pick the workspace out of the palette, and everything is still running.
 
 ### Nothing to memorize
@@ -172,26 +188,8 @@ The design target was that you should never have to open a manual to get product
 * **Type English, not bindings.** The palette is fuzzy and searches command names: `monocle`, `tiling`, `new terminal`, `detach`, `stop gateway`. You do not learn an escape sequence, you start typing the thing you want.
 * **The screen tells you what is possible.** A bottom panel shows up to six keybinding hints for the current context, and the palette carries a `Help` entry for the full list.
 * **Mode changes announce themselves.** A toast reports `Direct Input Mode (keyboard) enabled for nano` as it happens, coalescing rapid shifts into one message, so you are never guessing which layer has your keyboard.
-* **The first run is already correct.** Two windows, a gateway spawned for you, the folder name as your workspace, any `.term-wm/tasks.json` found by walking upward from where you launched. There is no config file you are expected to write before the thing is useful.
+* **Nothing to set up first.** No config file, no daemon to start by hand, no workspace to register. The defaults are already the right ones: the launch folder becomes your workspace name, and a `.term-wm/tasks.json` in any parent directory shows up in the palette.
 
 The mental model is that you learn one key and then read the screen. Everything past that is optional depth.
-
-### The agreement
-
-What the post will not pretend: this is an alpha (`0.10.19-alpha` at writing), the library API is unsolidified and changes fast, and truecolor is strongly recommended for the shading and drop shadows, though it degrades to 256-color, 16-color, and raw Linux VTs. It needs UTF-8 and a font that draws box-drawing characters. It runs natively on Linux, macOS, and Windows, with the Unix testing caveat noted above. It is dual-licensed MIT / Apache-2.0. Stopping the daemon is explicit and warns you with totals first, because it terminates every workspace's PTY processes.
-
-### Who this is for
-
-**Built for** engineers who live over SSH and care about latency, want spatial organization and persistence without a display server, and would rather read a Rust workspace than a YAML spec.
-
-**Not built for** someone who just needs one local shell tab, or someone who needs a pixel-accurate web browser over the wire. Buy a VNC session for that; it is the correct tool.
-
-## Where it lands
-
-Before: six SSH tabs, forgotten tmux bindings, mouse capture fights in vim and nano, running processes lost the moment the connection drops.
-
-After: one calm spatial ANSI/VT desktop over plain SSH. Floating, tiled, and Monocle layouts in one tree, a fuzzy command palette, a persistent multi-viewer daemon, and input routing that gets out of your way by itself.
-
-The one-liner, if you want it: most remote engineers are stuck choosing between cryptic multiplexers and laggy remote desktops. [term-wm](https://github.com/jzombie/term-wm) is a spatial terminal desktop environment in Rust that gives you floating windows, BSP tiling, and persistent multi-viewer sessions over plain SSH, so your remote workspace finally feels like home.
 
 Start with the [repository and quick start](https://github.com/jzombie/term-wm#quick-start). If you would rather inspect the internals before running anything, the [development guide](https://github.com/jzombie/term-wm/blob/main/docs/development.md) has the crate responsibility map, the [tasks file specification](https://github.com/jzombie/term-wm/blob/main/docs/tasks.md) has the full schema, and `term-wm-layout-engine` is small enough to read in one sitting. This is the loose tie to the [Magnet Vector](/posts/8-magnet-vector/) idea: one coordinate, dense enough that a skimming human and a summarizing agent both land in the same place and can route deeper from there.
