@@ -902,7 +902,7 @@ a:hover {
 }
 
 .toc li > ul > li::before,
-.toc li > ul > li::after {
+.toc li > ul > li:has(> a)::after {
 	content: "";
 	position: absolute;
 	pointer-events: none;
@@ -918,12 +918,16 @@ a:hover {
 .toc li > ul > li:has(> a)::after {
 	left: calc(-1 * var(--toc-tree-indent) + 1px);
 	top: var(--toc-tree-branch-y);
-	width: calc(0.7rem - 1px);
+	width: calc(var(--toc-tree-indent) - 0.3rem - 1px);
 	border-top: 1px solid var(--toc-tree-color);
 }
 
-.toc li > ul > li:last-child::before {
+.toc li > ul > li:last-child:has(> a)::before {
 	height: calc(var(--toc-tree-branch-y) + 1px);
+}
+
+.toc li > ul > li:last-child:not(:has(> a))::before {
+	display: none;
 }
 
 .toc__has-children > ul[hidden] {
