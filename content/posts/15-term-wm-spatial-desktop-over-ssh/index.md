@@ -169,7 +169,7 @@ That is the actual payoff of the architecture: the desktop is not on my laptop, 
 
 ## Current status and trade-offs
 
-Worth knowing before you commit to anything: this is an alpha, but a remarkably stable one in daily use. The library API is unsolidified and changes fast. Truecolor is strongly recommended for the shading and drop shadows, though it degrades to 256-color, 16-color, and raw Linux VTs. It needs UTF-8 and a font that draws box-drawing characters. It runs natively on Linux, macOS, and Windows, with the Unix testing caveat noted above. It is dual-licensed MIT / Apache-2.0.
+Worth knowing before you commit to anything: this is an alpha, but a remarkably stable one in daily use. The library API is unsolidified and changes fast. Truecolor is strongly recommended for the shading and drop shadows, though it degrades to 256-color, 16-color, and raw Linux VTs. It needs UTF-8 and a font that draws box-drawing characters. That is a deliberate constraint: modern terminal features are avoided where possible so stock terminals keep working, including Terminal.app, the stock Ubuntu terminal, Command Prompt, and PowerShell. It runs natively on Linux, macOS, and Windows, with the Unix testing caveat noted above. It is dual-licensed MIT / Apache-2.0.
 
 One behavior deserves a warning rather than a footnote: stopping the gateway is explicit and confirms with totals first, because it terminates every workspace's PTY processes.
 
