@@ -125,6 +125,28 @@ Hardening is where the credibility comes from. Components render into in-memory 
 
 Cross-platform, stated honestly. The test matrix and Clippy run on Ubuntu, macOS, and Windows runners, so all three targets are built and exercised on every push, and the platform-specific plumbing is real rather than incidental: on Windows the gateway detaches with `CREATE_NEW_PROCESS_GROUP | DETACHED_PROCESS` and PTY children are held in a Win32 Job Object so killing a session takes the whole process tree with it, while on Unix it is plain `setsid()`. The caveat I would want stated before reading it: the nightly soak job (7 channels, 6 workloads, a 15-minute run at 02:00 UTC) covers only Ubuntu and macOS. Unix has historically been tested harder than Windows, and Windows gets the same correctness tests but fewer overnight hours.
 
+## What building it taught me
+
+Two lessons expensive enough to be worth writing down.
+
+### Terminal interfaces are hard, even on top of good libraries
+
+[Ratatui](https://docs.rs/ratatui), Crossterm, and the vt100 parser do the genuinely hard mechanics: escape-sequence parsing, cell diffing, layout, backend plumbing. Getting all of that for free is a large head start, and it is still not the product.
+
+What sits on top is the part nobody hands you: a z-ordered draw plan, a screen-space hitbox registry so a click at column 40 resolves to the component underneath it, frame pacing with a power profile that backs off when idle, scrollback synchronized to the PTY, line reflow on resize, drag and snap gestures expressed in character cells, a clipboard that behaves differently on every host, and an input-routing state machine that has to guess what a child app is about to ask for. Customizing beyond the library's defaults means owning essentially all of it. The embedding API I expose is still unsolidified on purpose: I would rather ship an honest alpha than freeze a shape I have not finished thinking about.
+
+### Terminals are not just text
+
+This one cost more than anything else here, so it is worth being precise.
+
+A terminal is not a stream you append bytes to. It is a screen you keep in sync, and the libraries understand the difference. [`Terminal::flush`](https://docs.rs/ratatui) diffs the previous `Buffer` against the current one and hands the backend only what changed: `(col, row, cell)` triples, where a cell compares on symbol, foreground, background, modifiers, and underline color. That is cell-level, not byte-level and not strictly row-level, though contiguous changed cells on a row collapse into one cursor move and one run of characters, so on the wire it looks row-wise. The point is the ratio: changing a single character on screen costs something like twenty bytes.
+
+The bug was a layer that quietly discarded all of that. The inner window manager emitted its ~20-byte diff correctly, and the session client one layer out repainted the entire viewport on every frame, driven by a 100 ms idle timer plus every PTY chunk that arrived. The arithmetic in [issue #400](https://github.com/jzombie/term-wm/issues/400) works out to a 50 KB/s floor with nothing changing and up to 2+ MB/s with a colored TUI on screen, and the write happened on the same thread that was draining input, so once the socket backed up, keystrokes queued behind the output backlog. What it looked like from the outside was three to five seconds between pressing a key and seeing it.
+
+What made it genuinely confusing is that it behaved like weather rather than like software. Fine some hours, unusable at others, watched from roughly 3,000 miles away over a path whose capacity changed with the time of day, and showing up identically in two different clients, which is how I knew the terminal emulator was not the variable. The blue block under the pointer made the volume worse than it had to be as well: [`render_cursor_overlay`](https://github.com/jzombie/term-wm/blob/main/crates/term-wm-console/src/draw_plan_renderer.rs) repainted the single cell under the mouse on every move, so each movement was another reason to repaint the whole viewport. The byte figures in that issue were derived from the code path with the formulas written out rather than measured live, because at the time I could not restart the running process; the fix went in as [PR #406](https://github.com/jzombie/term-wm/pull/406).
+
+The fix was small and the lesson was not. A diff is only worth what every downstream layer does with it, and rendering correctly is not the same as transmitting correctly.
+
 ## How I actually use it
 
 I want to be clear that this is not a tool I built and abandoned in a demo folder. It is the environment I work in.
