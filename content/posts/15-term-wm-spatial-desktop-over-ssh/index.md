@@ -71,7 +71,7 @@ The three ways out are distinct, and picking the wrong one is the only real foot
 | **Exit UI** | That workspace's window-manager process, with its windows and tasks | Your other workspaces and the gateway daemon |
 | **Stop Gateway Daemon** | Every workspace session, then the daemon | Nothing session-related; a fresh daemon auto-spawns next launch |
 
-### Configurable Quick Launch tasks
+### Configurable quick-launch tasks
 
 `.term-wm/tasks.json` files act as an IDE quick-access list for the terminal. Discovered by walking up from the launch folder, they pin to the top of the `nucleo`-powered Command Palette so any build, test run, or watcher is a fuzzy search away instead of a remembered shell line. Each task runs in a dedicated PTY window that stays open with an explicit exit marker when it finishes, so a failed build never scrolls away or dies with its pane.
 
@@ -107,9 +107,9 @@ I want to be clear that this is not a tool I built and abandoned in a demo folde
 
 The typical shape is many editor windows open at once on one remote machine, each one a different project, floating where I want them and tiled where I do not want to think about them. Because the launch folder names the workspace, `~/src/api-server` and `~/src/ledger-worker` are separate workspaces on the same daemon, each with its own windows, its own running tasks, and its own count visible in the palette before I switch. I do not reconstruct context when I change projects; I pick a name out of a fuzzy list.
 
-My sessions are heavy and always on, 24/7: terminals that output a lot of lines, left running for weeks between my own upgrades. As I write this I have 19 workspaces open, each with at least two windows, one with nine, around 50 windows running in total. Most workspace processes sit at 0% CPU and under 30 MB while the system idles near 90%, with hours of accumulated CPU time behind them; the few large outliers are scrollback from the highest-output terminals. Left alone, I expect it would run for months or years.
+My sessions are heavy and always on, 24/7: terminals that output a lot of lines, left running for weeks between my own upgrades. As I write this I have 19 workspaces open, each with at least two windows, one with nine, around 50 windows running in total. Those show up as 31 `term-wm` processes in `ps` (workspace clients and servers plus the gateway). Most workspace processes sit at 0% CPU and under 30 MB while the system idles near 90%, with hours of accumulated CPU time behind them; the few large outliers are scrollback from the highest-output terminals. Left alone, I expect it would run for months or years.
 
-![Histogram of term-wm per-process memory](term-wm-process-memory.svg "All 31 workspace processes by memory (macOS ps RSS, November 2026): 27 of 31 sit under 30 MB, tailing to 51 MB of scrollback-heavy output. Nearly all idle at 0% CPU.")
+![Histogram of term-wm per-process memory](term-wm-process-memory.svg "All 31 term-wm processes across those 19 workspaces by memory (macOS ps RSS, November 2026): 27 of 31 sit under 30 MB, tailing to 51 MB of scrollback-heavy output. Nearly all idle at 0% CPU.")
 
 The part that changed my habits is the second screen. I regularly connect to the same machine from a tablet, in bed, at night: flip between projects, check whether the overnight build or the agent run finished, and plan what a remote AI agent should do next while the machine is otherwise idle. A narrow viewport drops into Monocle automatically and the touch Floating Action Button appears, so the phone or tablet case is a designed path rather than a broken desktop. The terminal side of it stays up on my desktop the whole time, so nothing I start from the tablet is orphaned when I close it.
 
