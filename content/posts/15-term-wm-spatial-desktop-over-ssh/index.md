@@ -30,7 +30,7 @@ Two status quos dominate life over SSH, and both lose in a different way.
 
 **Graphical remoting** (VNC, RDP, X11 forwarding) is spatial and intuitive on a local network. Push it across international borders and the illusion collapses fast: every window drag, scroll, and keystroke fights round-trip latency and pixel-frame bandwidth, assuming your minimal cloud box even has a display server or GPU to run it on. I got tired of waiting for a remote desktop to repaint across a 3,000-mile link just to move two terminal windows around.
 
-**Terminal multiplexers** (tmux, GNU screen) are rock solid. They persist, they are everywhere, and they cost nothing to start. They also treat the character grid as a rigid planar matrix governed by memorized chords. Your work is a flat stack of splits. It has no depth, no overlap, no z-order. And the moment an application wants a mouse, the abstraction starts leaking: you learn which keys the multiplexer eats, which keys the app inside it eats, and which combination you are supposed to hold to escape. Newer multiplexers have started adding floating windows. I have not tried them all, and from initial reviews none looked like the natural desktop experience I wanted, plus I wanted to build one.
+**Terminal multiplexers** (tmux, GNU screen) are rock solid. They persist, they are everywhere, and they cost nothing to start. They also treat the character grid as a rigid planar matrix governed by memorized chords. Your work is a flat stack of splits. It has no depth, no overlap, no z-order. And the moment an application wants a mouse, the abstraction starts leaking: you learn which keys the multiplexer eats, which keys the app inside it eats, and which combination you are supposed to hold to escape. Newer multiplexers have started adding floating windows; I have not surveyed them all, and I wanted to build one.
 
 The day-to-day version of that is juggling: parallel builds, logs, editors, and shells, all on a machine you cannot put a window on. Manageable, until it is not.
 
@@ -75,7 +75,7 @@ One self-contained binary embeds both the window manager and a background sessio
 
 Reattach from another machine and your workspace is exactly where you left it. Multiple viewers can attach to one workspace channel over the same connection, each carrying a per-viewer connection ID through the [`muxio`](https://github.com/jzombie/rust-muxio) RPC pipeline, so **Detach Viewer** can remove one participant without killing a single process.
 
-Daemon endpoints are [generation-scoped](https://github.com/jzombie/term-wm/blob/main/crates/term-session-muxio-service-definitions/src/channel.rs): the `<hash8>` suffix keeps one build generation from cross-wiring IPC against another. In practice a newly installed binary will not talk to the old daemon at all, it orphans it and spawns its own, so shut the old gateway down first with Stop Gateway Daemon (it confirms with totals) before upgrading. That upgrade path should get smoother once there is an actual binary installer to manage the handoff. For a long run that must survive a local term-wm upgrade, run it under screen or tmux inside the window. Nested term-wm inside term-wm is designed with the same idea in mind, with one tradeoff: the inner instance cannot share the outer backend daemon, so it must point at a different gateway or run with `--no-session-persistence`.
+Daemon endpoints are [generation-scoped](https://github.com/jzombie/term-wm/blob/main/crates/term-session-muxio-service-definitions/src/channel.rs): the `<hash8>` suffix keeps one build generation from cross-wiring IPC against another.
 
 The three ways out are distinct, and picking the wrong one is the only real footgun:
 
@@ -176,6 +176,12 @@ That is the actual payoff of the architecture: the desktop is not on my laptop, 
 Worth knowing before you commit to anything: this is an alpha, but a remarkably stable one in daily use. The library API is unsolidified and changes fast. Truecolor is strongly recommended for the shading and drop shadows, though it degrades to 256-color, 16-color, and raw Linux VTs. It needs UTF-8 and a font that draws box-drawing characters. That is a deliberate constraint: modern terminal features are avoided where possible so stock terminals keep working, including Terminal.app, the stock Ubuntu terminal, Command Prompt, and PowerShell. It runs natively on Linux, macOS, and Windows, with the Unix testing caveat noted above. It is dual-licensed MIT / Apache-2.0.
 
 One behavior deserves a warning rather than a footnote: stopping the gateway is explicit and confirms with totals first, because it terminates every workspace's PTY processes.
+
+Operational notes, all in one place:
+
+* **Upgrading orphans the old daemon.** A newly installed binary lands on its own endpoint and spawns its own gateway, so shut the old one down first with Stop Gateway Daemon. A smoother handoff should come with the binary installer once that lands.
+* **Long runs across an upgrade** live under screen or tmux inside the window.
+* **Nesting** term-wm inside term-wm needs a different gateway or `--no-session-persistence`; same-daemon nesting is refused.
 
 ## Getting started
 
