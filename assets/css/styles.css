@@ -886,10 +886,44 @@ a:hover {
 	padding-left: 1.2rem;
 }
 
-.toc__has-children > ul {
-	margin-left: 0.35rem;
-	padding-left: 1rem;
-	border-left: 1px solid rgba(255, 255, 255, 0.12);
+.toc li > ul {
+	--toc-tree-color: var(--border);
+	--toc-tree-indent: 1rem;
+	--toc-tree-branch-y: calc(0.15rem + 0.7em);
+	margin: 0.3rem 0 0.5rem 0.35rem;
+	padding: 0 0 0 var(--toc-tree-indent);
+	border: none;
+}
+
+.toc li > ul > li {
+	position: relative;
+	margin: 0;
+	padding: 0.15rem 0;
+}
+
+.toc li > ul > li::before,
+.toc li > ul > li::after {
+	content: "";
+	position: absolute;
+	pointer-events: none;
+}
+
+.toc li > ul > li::before {
+	left: calc(-1 * var(--toc-tree-indent));
+	top: 0;
+	height: 100%;
+	border-left: 1px solid var(--toc-tree-color);
+}
+
+.toc li > ul > li:has(> a)::after {
+	left: calc(-1 * var(--toc-tree-indent) + 1px);
+	top: var(--toc-tree-branch-y);
+	width: calc(0.7rem - 1px);
+	border-top: 1px solid var(--toc-tree-color);
+}
+
+.toc li > ul > li:last-child::before {
+	height: calc(var(--toc-tree-branch-y) + 1px);
 }
 
 .toc__has-children > ul[hidden] {
