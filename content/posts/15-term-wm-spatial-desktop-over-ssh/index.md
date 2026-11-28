@@ -36,7 +36,7 @@ There are exactly three ways to arrange windows, and they sit one fuzzy search a
 
 * **Floating.** Free overlap. Drag a window by its title bar, hover an edge or a corner, and a dashed ghost outline shows where it will land before you commit. Overlapping windows carry drop shadows and depth shading, all drawn in box-drawing characters.
 * **Tiled.** The BSP/N-ary tree from [`term-wm-layout-engine`](https://github.com/jzombie/term-wm/tree/main/crates/term-wm-layout-engine): mathematically precise splits, balanced leaf areas, aspect-ratio rebalancing when the viewport changes shape.
-* **Monocle.** One window fills the viewport while everything else stays open behind it. On a narrow viewport this engages automatically, with a touch Floating Action Button that dodges content, which is how a tablet gets a usable desktop instead of a squashed grid.
+* **Monocle.** One window fills the viewport while everything else stays open behind it. On a narrow viewport this engages automatically, with a touch Floating Action Button, which is how a tablet gets a usable desktop instead of a squashed grid.
 
 All three run on the same window tree, so switching modes rearranges the windows you already have instead of tearing the session down.
 
