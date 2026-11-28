@@ -1,7 +1,7 @@
 ---
-title: "Why I Built a Spatial Desktop Compositor for Plain SSH (term-wm)"
+title: "A Real Desktop Over Plain SSH (term-wm)"
 date: 2026-11-28T00:00:00Z
-description: "term-wm is a cross-platform spatial terminal desktop in Rust: floating, tiled, and monocle layouts plus persistent multi-viewer sessions over the plain SSH connection you already use."
+description: "Floating windows, BSP tiling, and persistent sessions over plain SSH. Built in Rust for Linux, macOS, and Windows: no X11, no VNC, no tmux prefix chords."
 tags: ["rust", "systems-design", "terminal", "ssh", "tui", "window-manager", "term-wm", "cross-platform"]
 draft: true
 ---
