@@ -35,10 +35,10 @@ That reframing buys four things, and each one exists to delete a specific frustr
 There are exactly three ways to arrange windows, and they sit one fuzzy search apart in the Command Palette as `Toggle Tiling` and `Toggle Monocle Mode`.
 
 - **Floating.** Free overlap. Drag a window by its title bar toward an edge or corner and a solid green outline previews where it snaps, keeping windows reachable instead of stranding them off-screen. Overlapping windows carry drop shadows and depth shading in box-drawing characters.
-- **Tiled.** The BSP/N-ary tree from [`term-wm-layout-engine`](https://github.com/jzombie/term-wm/tree/main/crates/term-wm-layout-engine): mathematically precise splits, balanced leaf areas, aspect-ratio rebalancing when the viewport changes shape. Minimizing a tiled window pulls it out of the tree so the remaining panes rebalance, then restores it on demand.
+- **Tiled.** The BSP/N-ary tree from [`term-wm-layout-engine`](https://github.com/jzombie/term-wm/tree/main/crates/term-wm-layout-engine): mathematically precise splits, balanced leaf areas, aspect-ratio rebalancing when the viewport changes shape. Minimizing a tiled window pulls it out of the tree so the remaining panes rebalance, and restoring it brings it back into the layout.
 - **Monocle.** One window fills the viewport while everything else stays open behind it. On a narrow viewport this engages automatically, a responsive switch with a touch Floating Action Button, which is how a tablet gets a usable desktop instead of a squashed grid.
 
-All three run on the same window tree, so switching modes rearranges the windows you already have instead of tearing the session down, and terminal resizes clamp windows inside the viewport so every window stays reachable.
+All three run on the same window tree, so switching modes rearranges the windows you already have instead of tearing the session down, and terminal resizes clamp windows inside the viewport so nothing is lost outside the frame.
 
 Because the engine is a pure tree transformation with no I/O, its invariants are testable the boring way: property tests via `proptest`, with shrunk regression seeds committed so a failure in CI replays deterministically. Layout correctness is not a thing you eyeball.
 
