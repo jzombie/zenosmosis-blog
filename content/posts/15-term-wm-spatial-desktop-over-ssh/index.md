@@ -71,9 +71,9 @@ The three ways out are distinct, and picking the wrong one is the only real foot
 | **Exit UI** | That workspace's window-manager process, with its windows and tasks | Your other workspaces and the gateway daemon |
 | **Stop Gateway Daemon** | Every workspace session, then the daemon | Nothing session-related; a fresh daemon auto-spawns next launch |
 
-### Tasks that fail loudly
+### Configurable Quick Launch tasks
 
-`.term-wm/tasks.json` files are discovered by walking up from the launch folder and surface as searchable entries in the `nucleo`-powered Command Palette. Each task runs in a dedicated PTY window that stays open with an explicit exit marker when it finishes, so a failed build never scrolls away or dies with its pane.
+`.term-wm/tasks.json` files act as an IDE quick-access list for the terminal. Discovered by walking up from the launch folder, they pin to the top of the `nucleo`-powered Command Palette so any build, test run, or watcher is a fuzzy search away instead of a remembered shell line. Each task runs in a dedicated PTY window that stays open with an explicit exit marker when it finishes, so a failed build never scrolls away or dies with its pane.
 
 The file is JSONC, so it takes comments. Fields cover `cwd`, `env`, platform and environment gating, and `background` runs with `expected_exit_codes`. The launch folder's own name becomes the workspace name, and the Command Palette lists every workspace with live counts of open windows and running tasks, so you know where work is active before you switch.
 
@@ -85,7 +85,7 @@ Two lessons expensive enough to be worth writing down.
 
 [Ratatui](https://github.com/ratatui/ratatui), [Crossterm](https://github.com/crossterm-rs/crossterm), and the [vt100](https://github.com/doy/vt100-rust) parser (forked as [`term-wm-vt100`](https://github.com/jzombie/term-wm-vt100)) do the genuinely hard mechanics: escape-sequence parsing, cell diffing, layout, backend plumbing. Getting all of that for free is a large head start, and it is still not the product.
 
-What sits on top is the part nobody hands you: a z-ordered draw plan, a screen-space hitbox registry so a click at column 40 resolves to the component underneath it, frame pacing with a power profile that backs off when idle, scrollback synchronized to the PTY, line reflow on resize, drag and snap gestures expressed in character cells, a clipboard that behaves differently on every host, and an input-routing state machine that has to guess what a child app is about to ask for. Customizing beyond the library's defaults means owning essentially all of it. The embedding API I expose is still unsolidified on purpose: I would rather ship an honest alpha than freeze a shape I have not finished thinking about.
+What sits on top is the part nobody hands you: a z-ordered draw plan, a screen-space hitbox registry so a click at column 40 resolves to the component underneath it, frame pacing with a power profile that backs off when idle, scrollback synchronized to the PTY, line reflow on resize, drag and snap gestures expressed in character cells, a clipboard that behaves differently on every host, and an input-routing state machine that has to guess what a child app is about to ask for. Two cases make it concrete: copy and paste bridges three clipboards over OSC 52 and diverges over SSH, and a styled write to the final column must erase against the default background or it smears across the margin ([issue #115](https://github.com/jzombie/term-wm/issues/115)). Customizing beyond the library's defaults means owning essentially all of it. The embedding API I expose is still unsolidified on purpose: I would rather ship an honest alpha than freeze a shape I have not finished thinking about.
 
 ### Terminals are not just text
 
