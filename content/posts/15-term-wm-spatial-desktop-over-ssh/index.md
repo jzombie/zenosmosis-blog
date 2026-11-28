@@ -58,7 +58,7 @@ Because the engine is a pure tree transformation with no I/O, its invariants are
 
 ### Input routing with no prefix chord
 
-This is the part no other tool describes precisely, so it is worth being exact.
+The routing deserves precision, so here is exactly how it works.
 
 `term-wm` continuously parses the PTY byte stream (through the forked [`term-wm-vt100`](https://github.com/jzombie/term-wm-vt100) parser) with a `PtyStateTracker`, and a `DirectInputTracker` turns that state into a routing decision; both live in [`term-wm-pty-engine/src/pty_state_tracker.rs`](https://github.com/jzombie/term-wm/blob/main/crates/term-wm-pty-engine/src/pty_state_tracker.rs). The decision is a snapshot with two independent dimensions:
 
