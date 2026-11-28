@@ -167,7 +167,7 @@ One behavior deserves a warning rather than a footnote: stopping the gateway is 
 
 Three steps, and that is the whole setup.
 
-1. **Install (source only for now).** There are no prebuilt binaries yet; downloadable binaries for each platform are planned. For now you need a [modern Rust toolchain](https://rustup.rs/) (Rust 1.85+ for edition 2024), then `cargo install term-wm`, or clone and `cargo run --release`.
+1. **Install ([source only](https://github.com/jzombie/term-wm) for now).** There are no prebuilt binaries yet; downloadable binaries for each platform are planned. For now you need a [modern Rust toolchain](https://rustup.rs/) (Rust 1.85+ for edition 2024), then [`cargo install term-wm`](https://crates.io/crates/term-wm), or clone and `cargo run --release`.
 2. **Launch over SSH.** Pass commands as arguments to see the shape of it: `term-wm -n 4 -r "vim README.md" -r "htop"` opens four windows, the first two already running what you named. `Ctrl+A` opens the Command Palette.
 3. **Detach and come back.** Close the laptop. Drop the connection. Reattach from anywhere, pick the workspace out of the palette, and everything is still running.
 
