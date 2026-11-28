@@ -14,7 +14,9 @@ You SSH into a headless Linux box to debug a failing build, tail a daemon log, a
 
 Remote environments should not feel like second-class citizens.
 
-That is why I built [term-wm](https://github.com/jzombie/term-wm): a spatial terminal desktop environment written in Rust, running natively on Linux, macOS, and Windows. It operates one level above tmux. It is a full desktop compositor for the ANSI/VT character-cell grid, and it gives you floating windows, BSP tiling, zero-prefix input routing, and persistent multi-viewer sessions over the exact same plain SSH connection you already use.
+That is why I built [term-wm](https://github.com/jzombie/term-wm): a spatial terminal desktop environment written in Rust, running natively on Linux, macOS, and Windows. It operates one level above tmux. It is a full desktop compositor for the [ANSI/VT character-cell grid](https://github.com/jzombie/term-wm-vt100), and it gives you floating windows, BSP tiling, zero-prefix input routing, and persistent multi-viewer sessions over the exact same plain SSH connection you already use.
+
+It is one command away, and the first launch is already configured: `cargo install term-wm`, or `cargo run --release` from a clone. You get two windows and a background gateway without writing anything.
 
 <!-- HERO: 10-second loop. Floating window snaps into a BSP split, Ctrl+A opens the nucleo Command Palette, a .term-wm/tasks.json build launches, then the SSH client closes and reattaches. Until that lands: -->
 
@@ -45,7 +47,7 @@ That reframing buys four things, and each one exists to delete a specific frustr
 There are exactly three ways to arrange windows, and they sit one fuzzy search apart in the Command Palette as `Toggle Tiling` and `Toggle Monocle Mode`.
 
 * **Floating.** Free overlap. Drag a window by its title bar, hover an edge or a corner, and a dashed ghost outline shows where it will land before you commit. Overlapping windows carry drop shadows and depth shading, all drawn in box-drawing characters.
-* **Tiled.** The BSP/N-ary tree from `term-wm-layout-engine`: mathematically precise splits, balanced leaf areas, aspect-ratio rebalancing when the viewport changes shape.
+* **Tiled.** The BSP/N-ary tree from [`term-wm-layout-engine`](https://github.com/jzombie/term-wm/tree/main/crates/term-wm-layout-engine): mathematically precise splits, balanced leaf areas, aspect-ratio rebalancing when the viewport changes shape.
 * **Monocle.** One window fills the viewport while everything else stays open behind it. On a narrow viewport this engages automatically, with a touch Floating Action Button that dodges content, which is how a tablet gets a usable desktop instead of a squashed grid.
 
 All three run on the same window tree, so switching modes rearranges the windows you already have instead of tearing the session down.
@@ -56,7 +58,7 @@ Because the engine is a pure tree transformation with no I/O, its invariants are
 
 This is the part no other tool describes precisely, so it is worth being exact.
 
-`term-wm` continuously parses the PTY byte stream (through the forked `term-wm-vt100` parser) with a `PtyStateTracker`, and a `DirectInputTracker` turns that state into a routing decision. The decision is a snapshot with two independent dimensions:
+`term-wm` continuously parses the PTY byte stream (through the forked [`term-wm-vt100`](https://github.com/jzombie/term-wm-vt100) parser) with a `PtyStateTracker`, and a `DirectInputTracker` turns that state into a routing decision; both live in [`term-wm-pty-engine/src/pty_state_tracker.rs`](https://github.com/jzombie/term-wm/blob/main/crates/term-wm-pty-engine/src/pty_state_tracker.rs). The decision is a snapshot with two independent dimensions:
 
 * **Keyboard direct.** When a child app requests the alternate screen buffer or defines custom scroll margins, every keystroke passes through unfiltered: zero delay, no buffering, no interception. `vim`, `emacs`, `htop` get exactly the input they asked for.
 * **Mouse capture.** Only when the app explicitly requests mouse tracking does `term-wm` yield the mouse.
@@ -69,9 +71,9 @@ Hold **Shift** (or **Option** on macOS) to force native selection even inside an
 
 One self-contained binary embeds both the window manager and a background session gateway. On first launch a detached copy of the same binary spawns itself. Your windows are drawn by the foreground process, but every workspace channel, PTY, and running task lives inside the daemon. Close the app, close the terminal, drop the SSH connection: the work keeps running.
 
-Reattach from another machine and your workspace is exactly where you left it. Multiple viewers can attach to one workspace channel over the same connection, each carrying a per-viewer connection ID through the `muxio` RPC pipeline, so **Detach Viewer** can remove one participant without killing a single process.
+Reattach from another machine and your workspace is exactly where you left it. Multiple viewers can attach to one workspace channel over the same connection, each carrying a per-viewer connection ID through the [`muxio`](https://github.com/jzombie/rust-muxio) RPC pipeline, so **Detach Viewer** can remove one participant without killing a single process.
 
-Daemon endpoints are generation-scoped: the `<hash8>` suffix is a compile-time identity, so a freshly built binary can never cross-wire IPC against a daemon from an older build. Upgrade becomes a deliberate, safe operation instead of a slot machine.
+Daemon endpoints are [generation-scoped](https://github.com/jzombie/term-wm/blob/main/crates/term-session-muxio-service-definitions/src/channel.rs): the `<hash8>` suffix is a compile-time identity, so a freshly built binary can never cross-wire IPC against a daemon from an older build. Upgrade becomes a deliberate, safe operation instead of a slot machine.
 
 The three ways out are distinct, and picking the wrong one is the only real footgun:
 
@@ -112,12 +114,12 @@ The workspace is split so that layout math, PTY I/O, rendering, and IPC never to
 [ PTYs & keyboard input ] --(OS threads)------+        (crossbeam channel)     (single &mut)
 ```
 
-* **`term-wm-core`**: state engine, generational `WindowKey` slotmaps where a closed key is never reused, command palette, `Reaper` thread.
-* **`term-wm-layout-engine`**: BSP and N-ary tree layout, aspect-ratio rebalancing.
-* **`term-wm-pty-engine`**: dedicated PTY reader threads, drain-sync resize, direct-input detection.
-* **`term-wm-console` / `term-wm-render` / `term-wm-events`**: Crossterm backend, `DrawPlanRenderer`, screen-space `HitboxRegistry` that routes mouse hits to the right component, input translation.
-* **`term-session*` plus `muxio`**: detachable client/server session protocol, workspaces, sizing.
-* **`term-clipboard` / `term-sys-io`**: cross-platform clipboard over `arboard` and OSC 52.
+* [`term-wm-core`](https://github.com/jzombie/term-wm/tree/main/crates/term-wm-core): state engine, generational `WindowKey` slotmaps where a closed key is never reused, command palette, `Reaper` thread.
+* [`term-wm-layout-engine`](https://github.com/jzombie/term-wm/tree/main/crates/term-wm-layout-engine): BSP and N-ary tree layout, aspect-ratio rebalancing.
+* [`term-wm-pty-engine`](https://github.com/jzombie/term-wm/tree/main/crates/term-wm-pty-engine): dedicated PTY reader threads, drain-sync resize, direct-input detection.
+* [`term-wm-console`](https://github.com/jzombie/term-wm/tree/main/crates/term-wm-console) / [`term-wm-render`](https://github.com/jzombie/term-wm/tree/main/crates/term-wm-render) / [`term-wm-events`](https://github.com/jzombie/term-wm/tree/main/crates/term-wm-events): Crossterm backend, `DrawPlanRenderer`, screen-space `HitboxRegistry` that routes mouse hits to the right component, input translation.
+* [`term-session`](https://github.com/jzombie/term-wm/tree/main/crates/term-session) plus [`muxio`](https://github.com/jzombie/rust-muxio): detachable client/server session protocol, workspaces, sizing.
+* [`term-clipboard`](https://github.com/jzombie/term-wm/tree/main/crates/term-clipboard) / [`term-sys-io`](https://github.com/jzombie/term-wm/tree/main/crates/term-sys-io): cross-platform clipboard over `arboard` and OSC 52.
 
 Hardening is where the credibility comes from. Components render into in-memory buffers with test doubles, so layout and PTY scroll sync are verified without a terminal, including property tests for scroll sync. The test determinism policy treats flakiness as a product bug: no blind sleeps, virtual clocks for every timer, RAII drop guards on spawned daemons and PTY children, unique gateway names per run, and captured diagnostics that CI archives on failure. Coverage runs through `cargo-llvm-cov` and reports to Coveralls.
 
