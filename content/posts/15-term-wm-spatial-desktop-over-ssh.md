@@ -131,7 +131,7 @@ Two lessons expensive enough to be worth writing down.
 
 ### Terminal interfaces are hard, even on top of good libraries
 
-[Ratatui](https://docs.rs/ratatui), Crossterm, and the vt100 parser do the genuinely hard mechanics: escape-sequence parsing, cell diffing, layout, backend plumbing. Getting all of that for free is a large head start, and it is still not the product.
+[Ratatui](https://github.com/ratatui/ratatui), [Crossterm](https://github.com/crossterm-rs/crossterm), and the [vt100](https://github.com/doy/vt100-rust) parser (forked as [`term-wm-vt100`](https://github.com/jzombie/term-wm-vt100)) do the genuinely hard mechanics: escape-sequence parsing, cell diffing, layout, backend plumbing. Getting all of that for free is a large head start, and it is still not the product.
 
 What sits on top is the part nobody hands you: a z-ordered draw plan, a screen-space hitbox registry so a click at column 40 resolves to the component underneath it, frame pacing with a power profile that backs off when idle, scrollback synchronized to the PTY, line reflow on resize, drag and snap gestures expressed in character cells, a clipboard that behaves differently on every host, and an input-routing state machine that has to guess what a child app is about to ask for. Customizing beyond the library's defaults means owning essentially all of it. The embedding API I expose is still unsolidified on purpose: I would rather ship an honest alpha than freeze a shape I have not finished thinking about.
 
