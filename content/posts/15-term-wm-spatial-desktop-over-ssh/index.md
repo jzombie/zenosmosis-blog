@@ -14,7 +14,7 @@ You SSH into a headless Linux box to debug a failing build, tail a daemon log, a
 
 Remote environments should not feel like second-class citizens.
 
-That is why I built [term-wm](https://github.com/jzombie/term-wm): a spatial terminal desktop environment written in Rust, running natively on Linux, macOS, and Windows. Where tmux multiplexes panes, term-wm is a full desktop compositor for the [ANSI/VT character-cell grid](https://github.com/jzombie/term-wm-vt100), and it gives you floating windows, BSP tiling, zero-prefix input routing, and persistent multi-viewer sessions over the exact same plain SSH connection you already use.
+That is why I built [term-wm](https://github.com/jzombie/term-wm): a spatial terminal desktop environment written in Rust, running natively on Linux, macOS, and Windows. Where tmux multiplexes panes, term-wm is a full desktop compositor for the [ANSI/VT character-cell grid](https://github.com/jzombie/term-wm-vt100), and it gives you floating windows, BSP tiling, automatic input routing, and persistent multi-viewer sessions over the exact same plain SSH connection you already use.
 
 With Rust installed, it is one command away: `cargo install term-wm`, or `cargo run --release` from a clone. Nothing to configure first.
 
@@ -42,7 +42,7 @@ All three run on the same window tree, so switching modes rearranges the windows
 
 Because the engine is a pure tree transformation with no I/O, its invariants are testable the boring way: property tests via `proptest`, with shrunk regression seeds committed so a failure in CI replays deterministically. Layout correctness is not a thing you eyeball.
 
-### Input routing with no prefix chord
+### Automatic input routing
 
 The routing deserves precision, so here is exactly how it works.
 
@@ -123,7 +123,7 @@ Honest rows, including where term-wm loses.
 | :--- | :--- | :--- | :--- |
 | Transport | Plain SSH, no display server | Plain SSH | Its own protocol; X11 forwarding over SSH |
 | Window model | Floating, tiled (BSP/N-ary), and Monocle in one tree; z-order, shadows, edge snapping | Flat grid of panes and windows | Pixel desktop with true overlap |
-| Input routing | Automatic, from PTY state: no prefix chords, keyboard and mouse decided independently | Manual prefix chords, `Ctrl+B` | OS-level mouse and keyboard, native by definition |
+| Input routing | Automatic, from PTY state, keyboard and mouse decided independently; one hotkey (`Ctrl+A`) for the palette | Manual prefix chords, `Ctrl+B` | OS-level mouse and keyboard, native by definition |
 | Persistence | Embedded gateway auto-spawns; sessions survive terminal restarts and drops | Persistent, manually managed | Requires a live display server or an always-on desktop |
 | Multi-viewer | Per-viewer connection IDs; evict one participant without killing PTYs | Shared sockets with permissive permissions or wrappers | One viewer per session in practice |
 | Tasks | `.term-wm/tasks.json`, fuzzy palette, exit markers | Shell scripts outside the tool | Whatever the desktop environment offers |
