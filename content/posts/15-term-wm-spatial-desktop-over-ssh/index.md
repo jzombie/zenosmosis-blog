@@ -10,7 +10,7 @@ draft: true
 
 Every remote engineer eventually hits the same wall.
 
-You SSH into a headless Linux box to debug a failing build, tail a daemon log, and edit a config file at the same time. If the machine is sitting across international borders (a few thousand miles and a handful of hops away), you hit an ugly trade-off immediately: either drag a sluggish VNC or X11 session over a high-latency link just to get a spatial desktop, or fall back to 1980s-era multiplexer prefix chords (`Ctrl+B` gymnastics, mouse selection that silently breaks, scrollback that vanishes when a pane closes).
+You SSH into a headless Linux box to debug a failing build, tail a daemon log, and edit a config file at the same time. If the machine sits 3,000 miles away across international borders (or you are on hotel Wi-Fi or tethered over LTE), you hit an ugly trade-off immediately: either drag a sluggish VNC or X11 session over a high-latency link just to get a spatial desktop, or fall back to 1980s-era multiplexer prefix chords (`Ctrl+B` gymnastics, mouse selection that silently breaks, scrollback that vanishes when a pane closes).
 
 Remote environments should not feel like second-class citizens.
 
@@ -23,20 +23,6 @@ With Rust installed, it is one command away: `cargo install term-wm`, or `cargo 
 ![term-wm on Linux, floating windows over a tiled background](term-wm-0.9.28-alpha-linux.png "term-wm v0.9.28-alpha on Linux")
 
 No X11. No Wayland. No VNC. Just a single headless daemon that keeps your workspaces and running tasks alive when your laptop lid closes, and hands them straight back to you when you reattach.
-
-## When VNC fails across borders
-
-Two status quos dominate life over SSH, and both lose in a different way.
-
-**Graphical remoting** (VNC, RDP, X11 forwarding) is spatial and intuitive on a local network. Push it across international borders and the illusion collapses fast: every window drag, scroll, and keystroke fights round-trip latency and pixel-frame bandwidth, assuming your minimal cloud box even has a display server or GPU to run it on. I got tired of waiting for a remote desktop to repaint across a 3,000-mile link just to move two terminal windows around.
-
-**Terminal multiplexers** (tmux, GNU screen) are rock solid. They persist, they are everywhere, and they cost nothing to start. They also treat the character grid as a rigid planar matrix governed by memorized chords. Your work is a flat stack of splits. It has no depth, no overlap, no z-order. And the moment an application wants a mouse, the abstraction starts leaking: you learn which keys the multiplexer eats, which keys the app inside it eats, and which combination you are supposed to hold to escape. Newer multiplexers have started adding floating windows; I have not surveyed them all, and I wanted to build one.
-
-The day-to-day version of that is juggling: parallel builds, logs, editors, and shells, all on a machine you cannot put a window on. Manageable, until it is not.
-
-What actually breaks is rhythm. Flow stops every time an SSH pipe drops, a nested TUI app takes your mouse and hands it back wrong, or a build error scrolls off the top of a pane you already closed. None of that is a hard technical problem. It is the friction of doing real work through a screen that will not hold still.
-
-And none of it should be necessary. Remote headless boxes are where most of the work happens, and you should not have to give up spatial ergonomics just because your only wire is SSH.
 
 ## One level above tmux: a compositor for the character grid
 
@@ -73,9 +59,9 @@ Hold **Shift** (or **Option** on macOS) to force native selection even inside an
 
 One self-contained binary embeds both the window manager and a background session gateway. On first launch a detached copy of the same binary spawns itself. Your windows are drawn by the foreground process, but every workspace channel, PTY, and running task lives inside the daemon. Close the app, close the terminal, drop the SSH connection: the work keeps running.
 
-Reattach from another machine and your workspace is exactly where you left it. Multiple viewers can attach to one workspace channel over the same connection, each carrying a per-viewer connection ID through the [`muxio`](https://github.com/jzombie/rust-muxio) RPC pipeline, so **Detach Viewer** can remove one participant without killing a single process.
+Reattach from another machine and your workspace is exactly where you left it. Multiple viewers can attach to one workspace channel over the same connection, each carrying a per-viewer connection ID through the [`muxio`](https://github.com/jzombie/rust-muxio) RPC pipeline, so **Detach Viewer** can remove one participant without killing a single process. That same channel makes pair sessions practical: two clients can share one workspace, the PTY clamps to the smallest geometry across connected clients, and every client carries input, with per-client input attribution still being built out.
 
-Daemon endpoints are [generation-scoped](https://github.com/jzombie/term-wm/blob/main/crates/term-session-muxio-service-definitions/src/channel.rs): the `<hash8>` suffix keeps one build generation from cross-wiring IPC against another.
+Daemon endpoints are [generation-scoped](https://github.com/jzombie/term-wm/blob/main/crates/term-session-muxio-service-definitions/src/channel.rs): the `<hash8>` suffix keeps one build generation from cross-wiring IPC against another, which is why a fresh install starts its own gateway instead of talking to the old one.
 
 The three ways out are distinct, and picking the wrong one is the only real footgun:
 
@@ -90,42 +76,6 @@ The three ways out are distinct, and picking the wrong one is the only real foot
 `.term-wm/tasks.json` files are discovered by walking up from the launch folder and surface as searchable entries in the `nucleo`-powered Command Palette. Each task runs in a dedicated PTY window that stays open with an explicit exit marker when it finishes, so a failed build never scrolls away or dies with its pane.
 
 The file is JSONC, so it takes comments. Fields cover `cwd`, `env`, platform and environment gating, and `background` runs with `expected_exit_codes`. The launch folder's own name becomes the workspace name, and the Command Palette lists every workspace with live counts of open windows and running tasks, so you know where work is active before you switch.
-
-## How it compares
-
-Honest rows, including where term-wm loses.
-
-| Capability | term-wm | tmux / GNU screen | VNC / RDP / X11 |
-| :--- | :--- | :--- | :--- |
-| Transport | Plain SSH, no display server | Plain SSH | Its own protocol; X11 forwarding over SSH |
-| Window model | Floating, tiled (BSP/N-ary), and Monocle in one tree; z-order, shadows, edge snapping | Flat grid of panes and windows | Pixel desktop with true overlap |
-| Input routing | Automatic, from PTY state: no prefix chords, keyboard and mouse decided independently | Manual prefix chords, `Ctrl+B` | OS-level mouse and keyboard, native by definition |
-| Persistence | Embedded gateway auto-spawns; sessions survive terminal restarts and drops | Persistent, manually managed | Requires a live display server or an always-on desktop |
-| Multi-viewer | Attributed per-viewer channels; evict one participant without killing PTYs | Shared sockets with permissive permissions or wrappers | One viewer per session in practice |
-| Tasks | `.term-wm/tasks.json`, fuzzy palette, exit markers | Shell scripts outside the tool | Whatever the desktop environment offers |
-| Dependencies | Single Rust binary on Linux, macOS, or Windows; UTF-8, truecolor recommended | Almost always preinstalled, Unix-centric on Windows | Display server, GPU or framebuffer, high bandwidth |
-| Where it loses | No pixel-accurate web browser over the wire | No floating, overlap, or z-order | Heavy on headless boxes; latency under typing load |
-
-## Under the hood
-
-Layout calculation, rendering, PTY I/O, and IPC are decoupled so the UI thread never blocks on I/O: async work runs on separate threads and Tokio tasks, funnelling into one `crossbeam-channel` `UnifiedEventSource` that a single-threaded loop drains each frame, with a pacer targeting 60 FPS and a power profile that drops frame rate when idle.
-
-```text
-[ muxio / network IPC ] --(Tokio runtime)----+
-                                             +--> [ UnifiedEventSource ] --> [ UI loop ]
-[ PTYs & keyboard input ] --(OS threads)------+        (crossbeam channel)     (single &mut)
-```
-
-* [`term-wm-core`](https://github.com/jzombie/term-wm/tree/main/crates/term-wm-core): state engine, generational `WindowKey` slotmaps where a closed key is never reused, command palette, `Reaper` thread.
-* [`term-wm-layout-engine`](https://github.com/jzombie/term-wm/tree/main/crates/term-wm-layout-engine): BSP and N-ary tree layout, aspect-ratio rebalancing.
-* [`term-wm-pty-engine`](https://github.com/jzombie/term-wm/tree/main/crates/term-wm-pty-engine): dedicated PTY reader threads, drain-sync resize, direct-input detection.
-* [`term-wm-console`](https://github.com/jzombie/term-wm/tree/main/crates/term-wm-console) / [`term-wm-render`](https://github.com/jzombie/term-wm/tree/main/crates/term-wm-render) / [`term-wm-events`](https://github.com/jzombie/term-wm/tree/main/crates/term-wm-events): Crossterm backend, `DrawPlanRenderer`, screen-space `HitboxRegistry` that routes mouse hits to the right component, input translation.
-* [`term-session`](https://github.com/jzombie/term-wm/tree/main/crates/term-session) plus [`muxio`](https://github.com/jzombie/rust-muxio): detachable client/server session protocol, workspaces, sizing.
-* [`term-clipboard`](https://github.com/jzombie/term-wm/tree/main/crates/term-clipboard) / [`term-sys-io`](https://github.com/jzombie/term-wm/tree/main/crates/term-sys-io): cross-platform clipboard over `arboard` and OSC 52.
-
-Hardening is where the credibility comes from. Components render into in-memory buffers with test doubles, so layout and PTY scroll sync are verified without a terminal, including property tests for scroll sync. The test determinism policy treats flakiness as a product bug: no blind sleeps, virtual clocks for every timer, RAII drop guards on spawned daemons and PTY children, unique gateway names per run, and captured diagnostics that CI archives on failure. Coverage runs through `cargo-llvm-cov` and reports to Coveralls.
-
-Cross-platform, stated honestly. The test matrix and Clippy run on Ubuntu, macOS, and Windows runners, so all three targets are built and exercised on every push, and the platform-specific plumbing is real rather than incidental: on Windows the gateway detaches with `CREATE_NEW_PROCESS_GROUP | DETACHED_PROCESS` and PTY children are held in a Win32 Job Object so killing a session takes the whole process tree with it, while on Unix it is plain `setsid()`. The caveat I would want stated before reading it: the nightly soak job (7 channels, 6 workloads, a 15-minute run at 02:00 UTC) covers only Ubuntu and macOS. Unix has historically been tested harder than Windows, and Windows gets the same correctness tests but fewer overnight hours.
 
 ## What building it taught me
 
@@ -165,6 +115,42 @@ The part that changed my habits is the second screen. I regularly connect to the
 
 That is the actual payoff of the architecture: the desktop is not on my laptop, it is on the machine, and any screen I happen to have becomes a window onto it. Each project lives in its own complete, persistent workspace, and when I drop into it without waiting on pixel frames to cross a border, a computer 3,000 miles away stops feeling remote. It feels like it is sitting right on my desk.
 
+## How it compares
+
+Honest rows, including where term-wm loses.
+
+| Capability | term-wm | tmux / GNU screen | VNC / RDP / X11 |
+| :--- | :--- | :--- | :--- |
+| Transport | Plain SSH, no display server | Plain SSH | Its own protocol; X11 forwarding over SSH |
+| Window model | Floating, tiled (BSP/N-ary), and Monocle in one tree; z-order, shadows, edge snapping | Flat grid of panes and windows | Pixel desktop with true overlap |
+| Input routing | Automatic, from PTY state: no prefix chords, keyboard and mouse decided independently | Manual prefix chords, `Ctrl+B` | OS-level mouse and keyboard, native by definition |
+| Persistence | Embedded gateway auto-spawns; sessions survive terminal restarts and drops | Persistent, manually managed | Requires a live display server or an always-on desktop |
+| Multi-viewer | Per-viewer connection IDs; evict one participant without killing PTYs | Shared sockets with permissive permissions or wrappers | One viewer per session in practice |
+| Tasks | `.term-wm/tasks.json`, fuzzy palette, exit markers | Shell scripts outside the tool | Whatever the desktop environment offers |
+| Dependencies | Single Rust binary on Linux, macOS, or Windows; UTF-8, truecolor recommended | Almost always preinstalled, Unix-centric on Windows | Display server, GPU or framebuffer, high bandwidth |
+| Where it loses | No pixel-accurate web browser over the wire | No floating, overlap, or z-order | Heavy on headless boxes; latency under typing load |
+
+## Under the hood
+
+Layout calculation, rendering, PTY I/O, and IPC are decoupled so the UI thread never blocks on I/O: async work runs on separate threads and Tokio tasks, funneling into one `crossbeam-channel` `UnifiedEventSource` that a single-threaded loop drains each frame, with a pacer targeting 60 FPS and a power profile that drops frame rate when idle.
+
+```text
+[ muxio / network IPC ] --(Tokio runtime)----+
+                                             +--> [ UnifiedEventSource ] --> [ UI loop ]
+[ PTYs & keyboard input ] --(OS threads)-----+        (crossbeam channel)     (single &mut)
+```
+
+* [`term-wm-core`](https://github.com/jzombie/term-wm/tree/main/crates/term-wm-core): state engine, generational `WindowKey` slotmaps where a closed key is never reused, command palette, `Reaper` thread.
+* [`term-wm-layout-engine`](https://github.com/jzombie/term-wm/tree/main/crates/term-wm-layout-engine): BSP and N-ary tree layout, aspect-ratio rebalancing.
+* [`term-wm-pty-engine`](https://github.com/jzombie/term-wm/tree/main/crates/term-wm-pty-engine): dedicated PTY reader threads, drain-sync resize, direct-input detection.
+* [`term-wm-console`](https://github.com/jzombie/term-wm/tree/main/crates/term-wm-console) / [`term-wm-render`](https://github.com/jzombie/term-wm/tree/main/crates/term-wm-render) / [`term-wm-events`](https://github.com/jzombie/term-wm/tree/main/crates/term-wm-events): Crossterm backend, `DrawPlanRenderer`, screen-space `HitboxRegistry` that routes mouse hits to the right component, input translation.
+* [`term-session`](https://github.com/jzombie/term-wm/tree/main/crates/term-session) plus [`muxio`](https://github.com/jzombie/rust-muxio): detachable client/server session protocol, workspaces, sizing.
+* [`term-clipboard`](https://github.com/jzombie/term-wm/tree/main/crates/term-clipboard) / [`term-sys-io`](https://github.com/jzombie/term-wm/tree/main/crates/term-sys-io): cross-platform clipboard over `arboard` and OSC 52.
+
+Hardening is where the credibility comes from. Components render into in-memory buffers with test doubles, so layout and PTY scroll sync are verified without a terminal, including property tests for scroll sync. The test determinism policy treats flakiness as a product bug: no blind sleeps, virtual clocks for every timer, RAII drop guards on spawned daemons and PTY children, unique gateway names per run, and captured diagnostics that CI archives on failure. Coverage runs through `cargo-llvm-cov` and reports to Coveralls.
+
+Cross-platform, stated honestly. The test matrix and Clippy run on Ubuntu, macOS, and Windows runners, so all three targets are built and exercised on every push, and the platform-specific plumbing is real rather than incidental: on Windows the gateway detaches with `CREATE_NEW_PROCESS_GROUP | DETACHED_PROCESS` and PTY children are held in a Win32 Job Object so killing a session takes the whole process tree with it, while on Unix it is plain `setsid()`. The caveat I would want stated before reading it: the nightly soak job (7 channels, 6 workloads, a 15-minute run at 02:00 UTC) covers only Ubuntu and macOS. Unix has historically been tested harder than Windows, and Windows gets the same correctness tests but fewer overnight hours.
+
 ## Who this is for
 
 **Built for** engineers who live over SSH, especially across long-haul or international links where VNC turns to mud, who want spatial organization and persistence without a display server, and would rather read a Rust workspace than a YAML spec.
@@ -175,13 +161,7 @@ That is the actual payoff of the architecture: the desktop is not on my laptop, 
 
 Worth knowing before you commit to anything: this is an alpha, but a remarkably stable one in daily use. The library API is unsolidified and changes fast. Truecolor is strongly recommended for the shading and drop shadows, though it degrades to 256-color, 16-color, and raw Linux VTs. It needs UTF-8 and a font that draws box-drawing characters. That is a deliberate constraint: modern terminal features are avoided where possible so stock terminals keep working, including Terminal.app, the stock Ubuntu terminal, Command Prompt, and PowerShell. It runs natively on Linux, macOS, and Windows, with the Unix testing caveat noted above. It is dual-licensed MIT / Apache-2.0.
 
-One behavior deserves a warning rather than a footnote: stopping the gateway is explicit and confirms with totals first, because it terminates every workspace's PTY processes.
-
-Operational notes, all in one place:
-
-* **Upgrading orphans the old daemon.** A newly installed binary lands on its own endpoint and spawns its own gateway, so shut the old one down first with Stop Gateway Daemon. A smoother handoff should come with the binary installer once that lands.
-* **Long runs across an upgrade** live under screen or tmux inside the window.
-* **Nesting** term-wm inside term-wm needs a different gateway or `--no-session-persistence`; same-daemon nesting is refused.
+One behavior deserves a warning rather than a footnote: stopping the gateway is explicit and confirms with totals first, because it terminates every workspace's PTY processes. Upgrade and nesting edge cases live in the [README](https://github.com/jzombie/term-wm#readme).
 
 ## Getting started
 
