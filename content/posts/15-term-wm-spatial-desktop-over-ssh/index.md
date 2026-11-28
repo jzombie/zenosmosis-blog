@@ -6,7 +6,7 @@ tags: ["rust", "systems-design", "terminal", "ssh", "tui", "window-manager", "te
 draft: true
 ---
 
-> [term-wm](https://github.com/jzombie/term-wm) is the spatial terminal desktop environment for plain SSH. Written against v0.10.19-alpha, November 2026.
+> _[term-wm](https://github.com/jzombie/term-wm) is the spatial terminal desktop environment for plain SSH. Written against v0.10.19-alpha, November 2026._
 
 Every remote engineer eventually hits the same wall.
 
