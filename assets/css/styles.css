@@ -649,7 +649,8 @@ a:hover {
 	width: 100%;
 	max-width: 100%;
 	margin: 1.5rem 0;
-	border-collapse: collapse;
+	border-collapse: separate;
+	border-spacing: 0;
 	table-layout: fixed;
 	font-size: 0.95rem;
 	line-height: 1.5;
@@ -658,6 +659,8 @@ a:hover {
 .post__body th,
 .post__body td {
 	border: 1px solid rgba(255, 255, 255, 0.15);
+	border-left-width: 0;
+	border-top-width: 0;
 	padding: 0.6rem 0.8rem;
 	text-align: left;
 	vertical-align: top;
@@ -667,9 +670,29 @@ a:hover {
 	word-break: break-word;
 }
 
+.post__body th:first-child,
+.post__body td:first-child {
+	border-left-width: 1px;
+}
+
+.post__body thead tr:first-child th,
+.post__body thead tr:first-child td,
+.post__body table > tbody:first-child > tr:first-child th,
+.post__body table > tbody:first-child > tr:first-child td,
+.post__body table > tr:first-child th,
+.post__body table > tr:first-child td {
+	border-top-width: 1px;
+}
+
 .post__body th {
-	background: rgba(255, 255, 255, 0.06);
 	font-weight: 600;
+}
+
+.post__body thead th {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	background: var(--bg-alt);
 }
 
 .post__body tr:nth-child(even) td {
@@ -683,7 +706,7 @@ a:hover {
 @media (max-width: 640px) {
 	.post,
 	.post__body {
-		overflow-x: hidden;
+		overflow-x: clip;
 	}
 	.post__body table {
 		display: table;
