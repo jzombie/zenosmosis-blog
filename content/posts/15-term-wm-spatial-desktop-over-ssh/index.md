@@ -75,7 +75,7 @@ One self-contained binary embeds both the window manager and a background sessio
 
 Reattach from another machine and your workspace is exactly where you left it. Multiple viewers can attach to one workspace channel over the same connection, each carrying a per-viewer connection ID through the [`muxio`](https://github.com/jzombie/rust-muxio) RPC pipeline, so **Detach Viewer** can remove one participant without killing a single process.
 
-Daemon endpoints are [generation-scoped](https://github.com/jzombie/term-wm/blob/main/crates/term-session-muxio-service-definitions/src/channel.rs): the `<hash8>` suffix keeps one build generation from cross-wiring IPC against another. In practice a newly installed binary will not talk to the old daemon at all, it orphans it and spawns its own, so shut the old gateway down first with Stop Gateway Daemon (it confirms with totals) before upgrading. That upgrade path should get smoother once there is an actual binary installer to manage the handoff.
+Daemon endpoints are [generation-scoped](https://github.com/jzombie/term-wm/blob/main/crates/term-session-muxio-service-definitions/src/channel.rs): the `<hash8>` suffix keeps one build generation from cross-wiring IPC against another. In practice a newly installed binary will not talk to the old daemon at all, it orphans it and spawns its own, so shut the old gateway down first with Stop Gateway Daemon (it confirms with totals) before upgrading. That upgrade path should get smoother once there is an actual binary installer to manage the handoff. For a long run that must survive a local term-wm upgrade, run it under screen or tmux inside the window. Nested term-wm inside term-wm is designed with the same idea in mind, with one tradeoff: the inner instance cannot share the outer backend daemon, so it must point at a different gateway or run with `--no-session-persistence`.
 
 The three ways out are distinct, and picking the wrong one is the only real footgun:
 
@@ -181,7 +181,7 @@ Three steps, and that is the whole setup.
 2. **Launch over SSH.** Pass commands as arguments to see the shape of it: `term-wm -n 4 -r "vim README.md" -r "htop"` opens four windows, the first two already running what you named. `Ctrl+A` opens the Command Palette.
 3. **Detach and come back.** Close the laptop. Drop the connection. Reattach from anywhere, pick the workspace out of the palette, and everything is still running.
 
-### Nothing to memorize
+### Not much to memorize
 
 The design target was that you should never have to open a manual to get productive. There is exactly one chord, `Ctrl+A`, and pressing it twice sends that keystroke through to the app you are focused on, so it cannot trap you. Everything else is discovery inside the app:
 
