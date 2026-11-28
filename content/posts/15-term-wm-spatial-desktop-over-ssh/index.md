@@ -16,7 +16,7 @@ Remote environments should not feel like second-class citizens.
 
 That is why I built [term-wm](https://github.com/jzombie/term-wm): a spatial terminal desktop environment written in Rust, running natively on Linux, macOS, and Windows. It operates one level above tmux. It is a full desktop compositor for the [ANSI/VT character-cell grid](https://github.com/jzombie/term-wm-vt100), and it gives you floating windows, BSP tiling, zero-prefix input routing, and persistent multi-viewer sessions over the exact same plain SSH connection you already use.
 
-It is one command away: `cargo install term-wm`, or `cargo run --release` from a clone. Nothing to configure first.
+With Rust installed, it is one command away: `cargo install term-wm`, or `cargo run --release` from a clone. Nothing to configure first.
 
 <!-- HERO: 10-second loop. Floating window snaps into a BSP split, Ctrl+A opens the nucleo Command Palette, a .term-wm/tasks.json build launches, then the SSH client closes and reattaches. Until that lands: -->
 
@@ -177,7 +177,7 @@ One behavior deserves a warning rather than a footnote: stopping the gateway is 
 
 Three steps, and that is the whole setup.
 
-1. **Install.** `cargo install term-wm`, or clone and `cargo run --release`. Rust 1.85+, edition 2024, no extra toolchain.
+1. **Install (source only for now).** There are no prebuilt binaries yet; downloadable binaries for each platform are planned. For now you need a [modern Rust toolchain](https://rustup.rs/) (Rust 1.85+ for edition 2024), then `cargo install term-wm`, or clone and `cargo run --release`.
 2. **Launch over SSH.** Pass commands as arguments to see the shape of it: `term-wm -n 4 -r "vim README.md" -r "htop"` opens four windows, the first two already running what you named. `Ctrl+A` opens the Command Palette.
 3. **Detach and come back.** Close the laptop. Drop the connection. Reattach from anywhere, pick the workspace out of the palette, and everything is still running.
 
