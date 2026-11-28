@@ -14,7 +14,7 @@ You SSH into a headless Linux box to debug a failing build, tail a daemon log, a
 
 Remote environments should not feel like second-class citizens.
 
-That is why I built [term-wm](https://github.com/jzombie/term-wm): a spatial terminal desktop environment written in Rust, running natively on Linux, macOS, and Windows. It operates one level above tmux. It is a full desktop compositor for the [ANSI/VT character-cell grid](https://github.com/jzombie/term-wm-vt100), and it gives you floating windows, BSP tiling, zero-prefix input routing, and persistent multi-viewer sessions over the exact same plain SSH connection you already use.
+That is why I built [term-wm](https://github.com/jzombie/term-wm): a spatial terminal desktop environment written in Rust, running natively on Linux, macOS, and Windows. Where tmux multiplexes panes, term-wm is a full desktop compositor for the [ANSI/VT character-cell grid](https://github.com/jzombie/term-wm-vt100), and it gives you floating windows, BSP tiling, zero-prefix input routing, and persistent multi-viewer sessions over the exact same plain SSH connection you already use.
 
 With Rust installed, it is one command away: `cargo install term-wm`, or `cargo run --release` from a clone. Nothing to configure first.
 
@@ -24,7 +24,7 @@ With Rust installed, it is one command away: `cargo install term-wm`, or `cargo 
 
 No X11. No Wayland. No VNC. Just a single headless daemon that keeps your workspaces and running tasks alive when your laptop lid closes, and hands them straight back to you when you reattach.
 
-## One level above tmux: a compositor for the character grid
+## Beyond tmux: a compositor for the character grid
 
 The shift in the mental model is small and total. tmux asks, how do I divide this rectangle? term-wm asks, what does a desktop look like when its pixels are characters?
 
