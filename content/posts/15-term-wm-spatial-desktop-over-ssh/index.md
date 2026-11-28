@@ -134,11 +134,7 @@ Honest rows, including where term-wm loses.
 
 Layout calculation, rendering, PTY I/O, and IPC are decoupled so the UI thread never blocks on I/O: async work runs on separate threads and Tokio tasks, funneling into one `crossbeam-channel` `UnifiedEventSource` that a single-threaded loop drains each frame, with a pacer targeting 60 FPS and a power profile that drops frame rate when idle.
 
-```text
-[ muxio / network IPC ] --(Tokio runtime)----+
-                                             +--> [ UnifiedEventSource ] --> [ UI loop ]
-[ PTYs & keyboard input ] --(OS threads)-----+        (crossbeam channel)     (single &mut)
-```
+![Event flow from Tokio tasks and OS threads into UnifiedEventSource, drained by the single-threaded UI loop](term-wm-event-flow.svg "Async work on Tokio tasks and separate threads funnels into one crossbeam-channel UnifiedEventSource that a single-threaded UI loop drains each frame (single &mut).")
 
 * [`term-wm-core`](https://github.com/jzombie/term-wm/tree/main/crates/term-wm-core): state engine, generational `WindowKey` slotmaps where a closed key is never reused, command palette, `Reaper` thread.
 * [`term-wm-layout-engine`](https://github.com/jzombie/term-wm/tree/main/crates/term-wm-layout-engine): BSP and N-ary tree layout, aspect-ratio rebalancing.
