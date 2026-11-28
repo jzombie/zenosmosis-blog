@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" role="img">
+<title>Issue 400: full-viewport repaints per second versus one diffed cell per frame</title>
+<text x="24" y="86" font-size="12" fill="#9aa4b2" font-family="system-ui,sans-serif">idle floor, full repaint</text>
+<rect x="250" y="60" width="303" height="34" rx="4" fill="#e05c5c"/>
+<text x="561" y="83" font-size="12" fill="#9aa4b2" font-family="ui-monospace,monospace">50 KB/s</text>
+<text x="24" y="166" font-size="12" fill="#9aa4b2" font-family="system-ui,sans-serif">colored TUI, full repaint</text>
+<rect x="250" y="140" width="435" height="34" rx="4" fill="#e05c5c"/>
+<text x="693" y="163" font-size="12" fill="#9aa4b2" font-family="ui-monospace,monospace">2+ MB/s</text>
+<text x="24" y="246" font-size="12" fill="#9aa4b2" font-family="system-ui,sans-serif">one changed cell, diffed</text>
+<rect x="250" y="220" width="25" height="34" rx="4" fill="#35c163"/>
+<text x="283" y="243" font-size="12" fill="#9aa4b2" font-family="ui-monospace,monospace">about 20 bytes</text>
+<text x="24" y="306" font-size="12" fill="#9aa4b2" font-family="system-ui,sans-serif">Every 100 ms tick and PTY chunk repainted the viewport; PR #406 keeps the diff end to end.</text>
+</svg>

@@ -40,6 +40,8 @@ There are exactly three ways to arrange windows, and they sit one fuzzy search a
 
 All three run on the same window tree, so switching modes rearranges the windows you already have instead of tearing the session down, and terminal resizes clamp windows inside the viewport so nothing is lost outside the frame.
 
+![Three layout modes on the same window tree: floating overlap, BSP tiling, and Monocle](term-wm-layout-modes.svg "Floating, BSP tiled, and Monocle views of the same three windows.")
+
 Because the engine is a pure tree transformation with no I/O, its invariants are testable the boring way: property tests via `proptest`, with shrunk regression seeds committed so a failure in CI replays deterministically. Layout correctness is not a thing you eyeball.
 
 ### Automatic input routing
@@ -54,6 +56,8 @@ The routing deserves precision, so here is exactly how it works.
 The two are granted separately, which is the detail that matters. `nano` sits on the alternate screen without requesting mouse tracking, so it keeps native click-and-drag selection and wheel scrolling. `htop` requests the mouse and gets raw forwarded events. A brief toast names the transition: `Direct Input Mode (keyboard and mouse) enabled for vim`. Different windows run different apps in different modes simultaneously. You never configure it, and you never learn a chord to escape it, because `Ctrl+A` still summons the Command Palette.
 
 Hold **Shift** (or **Option** on macOS) to force native selection even inside an app that captured the mouse.
+
+![Input routing as two independent dimensions: alternate screen and mouse tracking](term-wm-input-routing.svg "Keyboard directness and mouse capture are decided separately, so nano, vim, and htop each get what they asked for.")
 
 ### A daemon that outlives your terminal
 
@@ -70,6 +74,8 @@ The three ways out are distinct, and picking the wrong one is the only real foot
 | **Detach Viewer** | Only your viewing connection | Everything: the workspace runs headless with all windows and tasks alive; reattach anytime |
 | **Exit UI** | That workspace's window-manager process, with its windows and tasks | Your other workspaces and the gateway daemon |
 | **Stop Gateway Daemon** | Every workspace session, then the daemon | Nothing session-related; a fresh daemon auto-spawns next launch |
+
+![Detach, exit, and gateway stop as three nested scopes over clients, workspace, and daemon](term-wm-daemon-topology.svg "Detach Viewer cuts one client link, Exit UI ends one workspace, and Stop Gateway ends every session.")
 
 ### Configurable quick-launch tasks
 
@@ -98,6 +104,8 @@ The bug was a layer that quietly discarded all of that. The inner window manager
 What made it genuinely confusing, a little ironic given that escaping VNC lag was the whole reason I built this, is that it behaved like weather rather than like software. Some hours it was fine. Other hours it was unusable. I was watching from roughly 3,000 miles away, over an international path whose capacity changed with the time of day, so the timing read like blame rather than cause.
 
 The same lag showed up identically in two different clients, which is how I knew the terminal emulator was not the variable. The blue block under the pointer made the volume worse than it had to be as well: [`render_cursor_overlay`](https://github.com/jzombie/term-wm/blob/main/crates/term-wm-console/src/draw_plan_renderer.rs) repainted the single cell under the mouse on every move, so each movement was another reason to repaint the whole viewport. The byte figures in that issue were derived from the code path with the formulas written out rather than measured live, because at the time I could not restart the running process; the fix went in as [PR #406](https://github.com/jzombie/term-wm/pull/406).
+
+![Bytes per second before the fix versus bytes per diffed frame after](term-wm-issue-400.svg "Full-viewport repaints cost 50 KB/s idle and 2 MB/s or more under load; one changed cell costs about 20 bytes.")
 
 The fix was small and the lesson was not. A diff is only worth what every downstream layer does with it, and rendering correctly is not the same as transmitting correctly.
 
