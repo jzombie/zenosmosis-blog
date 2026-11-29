@@ -10,7 +10,7 @@ draft: false
 
 You want your remote machine to feel like it is sitting on your desk, or in your lap, or in your hands.
 
-If you switch devices throughout the day, your workspace should adapt to whichever screen you pick up.  Most of your real work happens in a shell over connections that are not always fast (high-latency links, hotel Wi-Fi, tethered LTE, international border hops), where graphical remove desktops turn to mud, yet flat terminal splits still leave you wanting a real window manager.
+If you switch devices throughout the day, your workspace should adapt to whichever screen you pick up.  Most of your real work happens in a shell over connections that are not always fast (high-latency links, hotel Wi-Fi, tethered LTE, international border hops), where graphical remote desktops turn to mud, yet flat terminal splits still leave you wanting a real window manager.
 
 Remote environments should not feel like second-class citizens.
 
