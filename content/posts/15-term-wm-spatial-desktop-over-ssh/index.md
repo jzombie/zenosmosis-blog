@@ -34,6 +34,8 @@ One binary embeds a background session gateway. Closing the terminal or dropping
 
 ## Running it
 
+Install is from source for now (prebuilt binaries are planned), so it needs a [modern Rust toolchain](https://rustup.rs/) (1.85+ for edition 2024).
+
 ```sh
 cargo install term-wm
 term-wm            # two terminals by default; Ctrl+A for everything else
@@ -47,6 +49,8 @@ Close the laptop. Drop the connection. Reattach from anywhere, pick the workspac
 
 ## Status and caveats
 
-This is an alpha, stable in daily use. Install is from source for now (prebuilt binaries are planned), so it needs a [modern Rust toolchain](https://rustup.rs/) (1.85+ for edition 2024). It wants UTF-8 and a font that draws box-drawing characters; truecolor is recommended for the shading. It runs on Linux, macOS, and Windows, with the caveat that overnight soak testing covers Ubuntu and macOS only. Dual-licensed MIT / Apache-2.0.
+This is an alpha, stable in daily use. 
+
+Upgrading takes care: each build generation gets its own daemon endpoint, so a new binary cannot see the old daemon's sessions. Stop the old daemon first (`term-wm --stop-daemon -f`, or Stop Gateway Daemon from the palette), then switch builds, or live sessions get orphaned. It wants UTF-8 and a font that draws box-drawing characters; truecolor is recommended for the shading. It runs on Linux, macOS, and Windows, with the caveat that overnight soak testing covers Ubuntu and macOS only. Dual-licensed MIT / Apache-2.0.
 
 Start with the [repository and quick start](https://github.com/jzombie/term-wm#quick-start). The [development guide](https://github.com/jzombie/term-wm/blob/main/docs/development.md) has the crate map, and the [tasks file specification](https://github.com/jzombie/term-wm/blob/main/docs/tasks.md) has the full schema.
