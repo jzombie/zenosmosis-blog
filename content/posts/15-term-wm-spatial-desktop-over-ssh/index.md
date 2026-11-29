@@ -28,7 +28,7 @@ Fullscreen apps expect direct keyboard input, and mouse apps expect mouse events
 
 ![Input routing as two independent dimensions: alternate screen and mouse tracking](term-wm-input-routing.svg "Keyboard directness and mouse capture are decided separately, so nano, vim, and htop each get what they asked for.")
 
-One binary embeds a background session gateway. Closing the terminal or dropping the SSH connection leaves every workspace running, and reattaching restores it exactly. The three ways out do what they say: Detach Viewer cuts one viewing connection, Exit UI ends one workspace, and Stop Gateway ends every session (it confirms with totals first, because that one kills PTYs).
+One binary embeds a background session gateway. Closing the terminal or dropping the SSH connection leaves every workspace running, and reattaching restores it exactly. Whatever directory you launch from becomes the workspace name, and launching from anywhere else lists every workspace you have running, so you pick one out of the palette instead of rebuilding context. The three ways out do what they say: `Detach Viewer` cuts one viewing connection, `Exit UI` ends one workspace, and `Stop Gateway` ends every session (it confirms with totals first, because that one kills PTYs).
 
 `.term-wm/tasks.json` files act as a quick-access list: any build, test run, or watcher in a parent directory pins to the top of the palette, and each task runs in its own PTY window with an exit marker so a failed build stays visible instead of scrolling away.
 
