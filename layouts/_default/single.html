@@ -20,12 +20,15 @@
       <section class="toc">
         <details open>
           <summary>On this page</summary>
+          <ul class="toc__intro">
+            <li><a href="#intro">Intro</a></li>
+          </ul>
           {{ $toc }}
         </details>
       </section>
     {{ end }}
 
-    <div class="post__body">
+    <div class="post__body" id="intro">
       {{ .Content }}
     </div>
   </article>
