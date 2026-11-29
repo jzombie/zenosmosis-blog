@@ -8,9 +8,11 @@ draft: false
 
 > _[term-wm](https://github.com/jzombie/term-wm) is the spatial terminal desktop environment for plain SSH. Written against v0.10.19-alpha, November 2026._
 
-Every remote engineer eventually hits the same wall.
+You want your remote machine to feel like it is sitting on your desk, or in your lap, or in your hands.
 
-You SSH into a headless Linux box to debug a failing build, tail a daemon log, and edit a config file at the same time. If the machine sits 3,000 miles away across international borders (or you are on hotel Wi-Fi or tethered over LTE), you hit an ugly trade-off immediately: either drag a sluggish VNC or X11 session over a high-latency link just to get a spatial desktop, or fall back to 1980s-era multiplexer prefix chords (`Ctrl+B` gymnastics, mouse selection that silently breaks, scrollback that vanishes when a pane closes).
+Maybe you often change devices throughout the day, and you want that workflow to adapt to whatever device you are choosing to access it from at any particular period of time.
+
+Perhaps during the day your connection to the remote machine is not always optimium latency, and you do most of your work in a shell, but you think that a window manager would be an easier workflow.
 
 Remote environments should not feel like second-class citizens.
 
