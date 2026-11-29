@@ -56,7 +56,7 @@ Closing the terminal or dropping the SSH connection leaves every workspace runni
 
 ## Running it
 
-Install is from source for now (prebuilt binaries are planned), so it needs a [modern Rust toolchain](https://rustup.rs/) (1.85+ for edition 2024).
+Install is from [source](https://github.com/jzombie/term-wm) for now (prebuilt binaries are planned), so it needs a [modern Rust toolchain](https://rustup.rs/) (1.85+ for edition 2024).
 
 ```sh
 cargo install term-wm
