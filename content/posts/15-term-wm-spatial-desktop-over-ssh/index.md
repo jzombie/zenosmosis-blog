@@ -27,22 +27,22 @@ Terminal multiplexers exist, and a pixel desktop over VNC works until the link g
 Three modes share one window tree.
 
 - **Floating windows** drag by their headers, snap to edges with a solid green preview, carry drop shadows drawn in box-drawing characters, and offer close, maximize, minimize, and direct-mode controls in the header.
-- **Tiled mode** splits the same tree with BSP layout that rebalances when the viewport changes shape.
-- **Monocle mode** fills the viewport with one window and engages automatically on narrow screens, which is how a tablet gets a usable desktop.
+- **Tiled Mode** splits the same tree with BSP layout that rebalances when the viewport changes shape.
+- **Monocle Mode** fills the viewport with one window and engages automatically on narrow screens, which is how a tablet gets a usable desktop.
 
-The transition between modes is typically automatic, and overridable.  Dragging a window while in tiled mode will float it, and moving to a small screen will automatically switch to Monocle mode.
+The transition between modes is typically automatic, and overridable.  Dragging a window while in Tiled Mode will float it, and moving to a small screen will automatically switch to Monocle Mode.
 
-> _The switches are workspace independent, so certain workspaces you may have a workflow where you want to force Monocle mode to stay active regardless of the screen size, and you can easily configure that by opening the Command Palette, typing "Mon" and toggling the current Monocle mode setting._
+> _The switches are workspace independent, so certain workspaces you may have a workflow where you want to force Monocle Mode to stay active regardless of the screen size, and you can easily configure that by opening the Command Palette, typing "Mon" and toggling the current Monocle Mode setting._
 
 ![Three layout modes on the same window tree: floating overlap, BSP tiling, and Monocle](term-wm-layout-modes.svg "Floating, BSP tiled, and Monocle views of the same three windows.")
 
-Fullscreen apps expect direct keyboard input, and mouse apps expect mouse events. term-wm watches PTY state (alternate screen, scroll margins, mouse tracking) and routes keyboard and mouse independently per window, so vim gets raw keys while nano keeps native click-and-drag selection. You never configure it. One hotkey, `Ctrl+A`, opens a command palette resembling an OS menu, with every window and command a fuzzy search away; pressing it twice passes it through to the focused window, so it cannot trap you.
+Fullscreen apps expect direct keyboard input, and mouse apps expect mouse events. term-wm watches PTY state (alternate screen, scroll margins, mouse tracking) and routes keyboard and mouse independently per window, so vim gets raw keys while nano keeps native click-and-drag selection. You never configure it. One hotkey, `Ctrl+A`, opens a Command Palette resembling an OS menu, with every window and command a fuzzy search away; pressing it twice passes it through to the focused window, so it cannot trap you.
 
 ![Input routing as two independent dimensions: alternate screen and mouse tracking](term-wm-input-routing.svg "Keyboard directness and mouse capture are decided separately, so nano, vim, and htop each get what they asked for.")
 
-One binary embeds a background session gateway. Closing the terminal or dropping the SSH connection leaves every workspace running, and reattaching restores it exactly. Whatever directory you launch from becomes the workspace name, and launching from anywhere else lists every workspace you have running, so you pick one out of the palette instead of rebuilding context. The three ways out do what they say: `Detach Viewer` cuts one viewing connection, `Exit UI` ends one workspace, and `Stop Gateway` ends every session (it confirms with totals first, because that one kills PTYs).
+One binary embeds a background session gateway. Closing the terminal or dropping the SSH connection leaves every workspace running, and reattaching restores it exactly. Whatever directory you launch from becomes the workspace name, and launching from anywhere else lists every workspace you have running, so you pick one out of the Command Palette instead of rebuilding context. The three ways out do what they say: `Detach Viewer` cuts one viewing connection, `Exit UI` ends one workspace, and `Stop Gateway` ends every session (it confirms with totals first, because that one kills PTYs).
 
-`.term-wm/tasks.json` files act as a quick-access list: any build, test run, or watcher in a parent directory pins to the top of the palette, and each task runs in its own PTY window with an exit marker so a failed build stays visible instead of scrolling away.
+`.term-wm/tasks.json` files act as a quick-access list: any build, test run, or watcher in a parent directory pins to the top of the Command Palette, and each task runs in its own PTY window with an exit marker so a failed build stays visible instead of scrolling away.
 
 ## Running it
 
@@ -57,7 +57,7 @@ term-wm --no-session-persistence   # no daemon: closing the terminal ends the se
 term-wm -n 4 -r "vim README.md" -r "htop"
 ```
 
-Close the laptop. Drop the connection. Reattach from anywhere, pick the workspace out of the palette, and everything is still running.
+Close the laptop. Drop the connection. Reattach from anywhere, pick the workspace out of the Command Palette, and everything is still running.
 
 ## Status and caveats
 
@@ -65,7 +65,7 @@ This is an alpha, stable in daily use (I leave it running 24/7 and typically run
 
 It runs on Linux, macOS, and Windows, with the caveat that overnight soak testing covers Ubuntu and macOS only. Dual-licensed MIT / Apache-2.0.
 
-Upgrading takes care: each build generation gets its own daemon endpoint, so a new binary cannot see the old daemon's sessions. Stop the old daemon first (`term-wm --stop-daemon -f`, or Stop Gateway Daemon from the palette), then switch builds, or live sessions get orphaned.
+Upgrading takes care: each build generation gets its own daemon endpoint, so a new binary cannot see the old daemon's sessions. Stop the old daemon first (`term-wm --stop-daemon -f`, or Stop Gateway Daemon from the Command Palette), then switch builds, or live sessions get orphaned.
 
 It wants UTF-8 and a font that draws box-drawing characters, with truecolor recommended for the shading. From a GUI terminal that is usually covered by your platform; it only matters on minimal terminals like the raw Linux console.
 
