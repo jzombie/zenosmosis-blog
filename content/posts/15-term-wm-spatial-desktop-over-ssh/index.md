@@ -20,13 +20,13 @@ Run it on a headless box or inside a container and it feels like a GUI, with no 
 
 ## Why build this?
 
-Terminal multiplexers exist, and a pixel desktop over VNC works until the link gets slow. I wanted neither a new workflow to learn nor a display server to feed: the graphical desktop I already know, floating windows and all, inside the terminal I already live in. `term-wm` draws overlapping windows in the character-cell grid itself, so it works over plain SSH. No X11. No Wayland. No VNC.
+Terminal multiplexers exist, and a pixel desktop over VNC works until the link gets slow. I wanted neither a new workflow to learn nor a display server to feed: the desktop concepts I already know, floating windows and all, inside the terminal I already live in. `term-wm` draws overlapping windows in the character-cell grid itself, so it works over plain SSH. No X11. No Wayland. No VNC.
 
 ## How it works
 
 Three modes share one window tree.
 
-- **Floating windows** drag, snap to edges with a solid green preview, and carry drop shadows drawn in box-drawing characters.
+- **Floating windows** drag by their headers, snap to edges with a solid green preview, carry drop shadows drawn in box-drawing characters, and offer close, maximize, minimize, and direct-mode controls in the header.
 - **Tiled mode** splits the same tree with BSP layout that rebalances when the viewport changes shape.
 - **Monocle mode** fills the viewport with one window and engages automatically on narrow screens, which is how a tablet gets a usable desktop.
 
@@ -36,7 +36,7 @@ The transition between modes is typically automatic, and overridable.  Dragging 
 
 ![Three layout modes on the same window tree: floating overlap, BSP tiling, and Monocle](term-wm-layout-modes.svg "Floating, BSP tiled, and Monocle views of the same three windows.")
 
-Fullscreen apps expect direct keyboard input, and mouse apps expect mouse events. term-wm watches PTY state (alternate screen, scroll margins, mouse tracking) and routes keyboard and mouse independently per window, so vim gets raw keys while nano keeps native click-and-drag selection. You never configure it. One hotkey, `Ctrl+A`, opens the palette; pressing it twice passes it through to the focused window, so it cannot trap you.
+Fullscreen apps expect direct keyboard input, and mouse apps expect mouse events. term-wm watches PTY state (alternate screen, scroll margins, mouse tracking) and routes keyboard and mouse independently per window, so vim gets raw keys while nano keeps native click-and-drag selection. You never configure it. One hotkey, `Ctrl+A`, opens a command palette resembling an OS menu, with every window and command a fuzzy search away; pressing it twice passes it through to the focused window, so it cannot trap you.
 
 ![Input routing as two independent dimensions: alternate screen and mouse tracking](term-wm-input-routing.svg "Keyboard directness and mouse capture are decided separately, so nano, vim, and htop each get what they asked for.")
 
