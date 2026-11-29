@@ -20,13 +20,17 @@ Run it on a headless box or inside a container and it feels like a GUI, with no 
 
 ## Why build this?
 
-Terminal multiplexers exist, and a pixel desktop over VNC works until the link gets slow. I wanted neither a new workflow to learn nor a display server to feed: the desktop concepts I already know, floating windows and all, inside the terminal I already live in. `term-wm` draws overlapping windows in the character-cell grid itself, so it works over plain SSH. No X11. No Wayland. No VNC.
+Terminal multiplexers exist, and a pixel desktop over VNC works until the link gets slow.
+
+I wanted neither a new workflow to learn nor a display server to feed.
+
+The desktop concepts I already know, floating windows and all, inside the terminal I already live in. `term-wm` draws overlapping windows in the character-cell grid itself, so it works over plain SSH. No X11. No Wayland. No VNC.
 
 ## How it works
 
 Three modes share one window tree.
 
-- **Floating windows** drag by their headers, snap to edges with a solid green preview, carry drop shadows drawn in box-drawing characters, and offer close, maximize, minimize, and direct-mode controls in the header.
+- **Floating windows** drag by their headers, snap to edges with a solid green preview, carry drop shadows drawn in box-drawing characters, and offer close, maximize, and minimize controls in the header.
 - **Tiled Mode** splits the same tree with BSP layout that rebalances when the viewport changes shape.
 - **Monocle Mode** fills the viewport with one window and engages automatically on narrow screens, which is how a tablet gets a usable desktop.
 
