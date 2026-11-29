@@ -40,7 +40,11 @@ The transition between modes is typically automatic, and overridable.  Dragging 
 
 ![Three layout modes on the same window tree: floating overlap, BSP tiling, and Monocle](term-wm-layout-modes.svg "Floating, BSP tiled, and Monocle views of the same three windows.")
 
-Fullscreen apps expect direct keyboard input, and mouse apps expect mouse events. term-wm watches PTY state (alternate screen, scroll margins, mouse tracking) and routes keyboard and mouse independently per window, so vim gets raw keys while nano keeps native click-and-drag selection. You never configure it. One hotkey, `Ctrl+A`, opens a Command Palette resembling an OS menu, with every window and command a fuzzy search away; pressing it twice passes it through to the focused window, so it cannot trap you.
+Each window is its own PTY sized to the window, so the app thinks it owns a fullscreen terminal, down to `term-wm` answering its cursor-position probes itself.
+
+Fullscreen apps then ask for direct keyboard input and mouse apps ask for mouse events, and term-wm grants each independently per window by watching what the app requests (alternate screen, scroll margins, mouse tracking), so `vim` gets raw keys while `nano` keeps native click-and-drag selection. You never configure it.
+
+One hotkey, `Ctrl+A`, opens a Command Palette resembling an OS menu, with every window and command a fuzzy search away; pressing it twice passes it through to the focused window, so it cannot trap you.
 
 ![Input routing as two independent dimensions: alternate screen and mouse tracking](term-wm-input-routing.svg "Keyboard directness and mouse capture are decided separately, so nano, vim, and htop each get what they asked for.")
 
