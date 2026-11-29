@@ -10,7 +10,9 @@ draft: false
 
 You want your remote machine to feel like it is sitting on your desk.
 
-If you work over SSH all day, you want floating windows, tiling, and sessions that survive a dropped connection, without running VNC or X11. I built [term-wm](https://github.com/jzombie/term-wm) for exactly that: a terminal desktop compositor written in Rust, running natively on Linux, macOS, and Windows, over the same SSH connection you already use.
+If you work over SSH all day, you want floating windows, tiling, and sessions that survive a dropped connection, without running VNC or X11. I built [term-wm](https://github.com/jzombie/term-wm) for exactly that: a terminal desktop compositor written in Rust, running natively on Linux, macOS, and Windows, over the same SSH connection you already use, in your terminal of choice.
+
+I actively test it using Terminal.app (macOS), Command Prompt & PowerShell (Windows), and xfce4-terminal (Linux).
 
 ![term-wm on Linux, floating windows over a tiled background](term-wm-0.9.28-alpha-linux.png "term-wm v0.9.28-alpha on Linux")
 
