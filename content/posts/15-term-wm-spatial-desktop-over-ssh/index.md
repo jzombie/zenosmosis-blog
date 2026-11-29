@@ -12,13 +12,13 @@ You want your remote machine to feel like it is sitting on your desk.
 
 If you work over SSH all day, you want floating windows, tiling, and sessions that survive a dropped connection, without running VNC or X11. I built [term-wm](https://github.com/jzombie/term-wm) for exactly that: a terminal desktop compositor written in Rust, running natively on Linux, macOS, and Windows, over the same SSH connection you already use, in your terminal of choice.
 
-I actively test it using Terminal.app (macOS), Command Prompt & PowerShell (Windows), and xfce4-terminal (Linux).
+I actively use it on Terminal.app (macOS), Command Prompt & PowerShell (Windows), and xfce4-terminal (Linux), and it also works great inside of Visual Studio Code and Zed IDEs in their own terminal environments.
 
 ![term-wm on Linux, floating windows over a tiled background](term-wm-0.9.28-alpha-linux.png "term-wm v0.9.28-alpha on Linux")
 
 ## Why build this?
 
-Terminal multiplexers exist, and a pixel desktop over VNC works until the link gets slow. I wanted neither a new workflow to learn nor a display server to feed: the graphical desktop I already know, floating windows and all, inside the terminal I already live in. term-wm draws overlapping windows in the character-cell grid itself, so it works over plain SSH. No X11. No Wayland. No VNC.
+Terminal multiplexers exist, and a pixel desktop over VNC works until the link gets slow. I wanted neither a new workflow to learn nor a display server to feed: the graphical desktop I already know, floating windows and all, inside the terminal I already live in. `term-wm` draws overlapping windows in the character-cell grid itself, so it works over plain SSH. No X11. No Wayland. No VNC.
 
 ## How it works
 
