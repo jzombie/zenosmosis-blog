@@ -67,6 +67,6 @@ It runs on Linux, macOS, and Windows, with the caveat that overnight soak testin
 
 Upgrading takes care: each build generation gets its own daemon endpoint, so a new binary cannot see the old daemon's sessions. Stop the old daemon first (`term-wm --stop-daemon -f`, or Stop Gateway Daemon from the palette), then switch builds, or live sessions get orphaned.
 
-It wants UTF-8 and a font that draws box-drawing characters; truecolor is recommended for the shading.
+It wants UTF-8 and a font that draws box-drawing characters, with truecolor recommended for the shading. From a GUI terminal that is usually covered by your platform; it only matters on minimal terminals like the raw Linux console.
 
 Start with the [repository and quick start](https://github.com/jzombie/term-wm#quick-start). The [development guide](https://github.com/jzombie/term-wm/blob/main/docs/development.md) has the crate map, and the [tasks file specification](https://github.com/jzombie/term-wm/blob/main/docs/tasks.md) has the full schema.
