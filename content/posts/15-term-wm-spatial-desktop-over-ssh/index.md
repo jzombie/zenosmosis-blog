@@ -20,7 +20,15 @@ Terminal multiplexers exist, and a pixel desktop over VNC works until the link g
 
 ## How it works
 
-Three modes share one window tree. Floating windows drag, snap to edges with a solid green preview, and carry drop shadows drawn in box-drawing characters. Tiled mode splits the same tree with BSP layout that rebalances when the viewport changes shape. Monocle fills the viewport with one window and engages automatically on narrow screens, which is how a tablet gets a usable desktop. `Toggle Tiling` and `Toggle Monocle Mode` sit one fuzzy search apart in the Command Palette.
+Three modes share one window tree.
+
+- **Floating windows** drag, snap to edges with a solid green preview, and carry drop shadows drawn in box-drawing characters.
+- **Tiled mode** splits the same tree with BSP layout that rebalances when the viewport changes shape.
+- **Monocle mode** fills the viewport with one window and engages automatically on narrow screens, which is how a tablet gets a usable desktop.
+
+The transition between modes is typically automatic, and overridable.  Dragging a window while in tiled mode will float it, and moving to a small screen will automatically switch to Monocle mode.
+
+> _The switches are workspace independent, so certain workspaces you may have a workflow where you want to force Monocle mode to stay active regardless of the screen size, and you can easily configure that by opening the Command Palette, typing "Mon" and toggling the current Monocle mode setting._
 
 ![Three layout modes on the same window tree: floating overlap, BSP tiling, and Monocle](term-wm-layout-modes.svg "Floating, BSP tiled, and Monocle views of the same three windows.")
 
