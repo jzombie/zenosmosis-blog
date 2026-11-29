@@ -42,7 +42,7 @@ The transition between modes is typically automatic, and overridable.  Dragging 
 
 Each window is its own PTY sized to the window, so the app thinks it owns a fullscreen terminal, down to `term-wm` answering its cursor-position probes itself.
 
-Fullscreen apps then ask for direct keyboard input and mouse apps ask for mouse events, and term-wm grants each independently per window by watching what the app requests (alternate screen, scroll margins, mouse tracking), so `vim`, `nano`, and `edit` (Windows) get raw keys, with `nano` keeping native click-and-drag selection, and `htop` gets raw mouse events. You never configure it.
+Fullscreen apps then ask for direct keyboard input and mouse apps ask for mouse events, and term-wm grants each independently per window by watching what the app requests (alternate screen, scroll margins, mouse tracking), so `vim`, `nano`, and `edit` (Windows) get raw keys in keyboard-direct mode, with `nano` and `edit` keeping native click-and-drag selection, and `htop` gets raw mouse events. You never configure it.
 
 One hotkey, `Ctrl+A`, opens a Command Palette resembling an OS menu, with every window and command a fuzzy search away; pressing it twice passes it through to the focused window, so it cannot trap you.
 
