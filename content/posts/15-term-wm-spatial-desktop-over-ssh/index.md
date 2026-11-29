@@ -14,6 +14,8 @@ If you work over SSH all day, you want floating windows, tiling, and sessions th
 
 I actively use it on Terminal.app (macOS), Command Prompt & PowerShell (Windows), and xfce4-terminal (Linux), and it also works great inside of Visual Studio Code and Zed IDEs in their own terminal environments.
 
+Run it on a headless box or inside a container and it feels like a GUI, with no display server on the remote end. On your end, a terminal with mouse support gets you the most out of it.
+
 ![term-wm on Linux, floating windows over a tiled background](term-wm-0.9.28-alpha-linux.png "term-wm v0.9.28-alpha on Linux")
 
 ## Why build this?
