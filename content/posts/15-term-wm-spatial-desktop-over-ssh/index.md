@@ -10,9 +10,7 @@ draft: false
 
 You want your remote machine to feel like it is sitting on your desk, or in your lap, or in your hands.
 
-Maybe you often change devices throughout the day, and you want that workflow to adapt to whatever device you are choosing to access it from at any particular period of time.
-
-Perhaps during the day your connection to the remote machine is not always optimium latency, and you do most of your work in a shell, but you think that a window manager would be an easier workflow.
+If you switch devices throughout the day, your workspace should adapt to whichever screen you pick up.  Most of your real work happens in a shell over connections that are not always fast (high-latency links, hotel Wi-Fi, tethered LTE, international border hops), where graphical remove desktops turn to mud, yet flat terminal splits still leave you wanting a real window manager.
 
 Remote environments should not feel like second-class citizens.
 
