@@ -75,7 +75,7 @@ This is an alpha, stable in daily use (I leave it running 24/7 and typically run
 
 It runs on Linux, macOS, and Windows, with the caveat that overnight soak testing covers Ubuntu and macOS only. Dual-licensed MIT / Apache-2.0.
 
-Upgrading takes care: each build generation gets its own daemon endpoint, so a new binary cannot see the old daemon's sessions. Stop the old daemon first (`term-wm --stop-daemon -f`, or Stop Gateway Daemon from the Command Palette), then switch builds, or live sessions get orphaned.
+Upgrading it currently takes care: each build generation gets its own daemon endpoint, so a new binary cannot see the old daemon's sessions. Stop the old daemon first (`term-wm --stop-daemon -f`, or Stop Gateway Daemon from the Command Palette), then switch builds, or live sessions get orphaned. _This should be more automatic once a proper installer is written for it._
 
 It wants UTF-8 and a font that draws box-drawing characters, with truecolor recommended for the shading. From a GUI terminal that is usually covered by your platform; it only matters on minimal terminals like the raw Linux console.
 
