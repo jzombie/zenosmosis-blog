@@ -14,9 +14,9 @@ If you work over SSH all day, you want floating windows, tiling, and sessions th
 
 ![term-wm on Linux, floating windows over a tiled background](term-wm-0.9.28-alpha-linux.png "term-wm v0.9.28-alpha on Linux")
 
-## Why not VNC?
+## Why build this?
 
-VNC gives you a pixel desktop but needs a display server and turns to mud on slow links. term-wm draws overlapping windows in the character-cell grid itself, so it works over plain SSH with no display server. No X11. No Wayland. No VNC.
+Terminal multiplexers exist, and a pixel desktop over VNC works until the link gets slow. I wanted neither a new workflow to learn nor a display server to feed: the graphical desktop I already know, floating windows and all, inside the terminal I already live in. term-wm draws overlapping windows in the character-cell grid itself, so it works over plain SSH. No X11. No Wayland. No VNC.
 
 ## How it works
 
