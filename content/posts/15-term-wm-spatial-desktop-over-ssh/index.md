@@ -37,6 +37,9 @@ One binary embeds a background session gateway. Closing the terminal or dropping
 ```sh
 cargo install term-wm
 term-wm            # two terminals by default; Ctrl+A for everything else
+term-wm --no-session-persistence   # no daemon: closing the terminal ends the session
+
+# four windows, the first two already running vim and htop:
 term-wm -n 4 -r "vim README.md" -r "htop"
 ```
 
