@@ -6,7 +6,8 @@
     "title": {{ $p.Title | jsonify }},
     "description": {{ (or $p.Params.description ($p.Summary | plainify)) | jsonify }},
     "url": {{ $p.RelPermalink | jsonify }},
-    "date": {{ $p.Date.Format "2006-01-02" | jsonify }},
+    "date": {{ if not $p.Date.IsZero }}{{ $p.Date.UTC.Format "2006-01-02" | jsonify }}{{ else }}null{{ end }},
+    "lastmod": {{ if not $p.Lastmod.IsZero }}{{ $p.Lastmod.UTC.Format "2006-01-02" | jsonify }}{{ else }}null{{ end }},
     "readingTime": {{ printf "%d" $p.ReadingTime }},
     "tags": {{ $p.Params.tags | default (slice) | jsonify }}
   }

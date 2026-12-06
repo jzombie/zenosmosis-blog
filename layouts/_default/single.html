@@ -4,7 +4,10 @@
       <p class="eyebrow eyebrow--link"><a href="{{ printf "/%s/" .Section | relURL }}">← {{ humanize .Section }}</a></p>
       <h1>{{ .Title }}</h1>
       {{ with .Description }}<p class="post__dek">{{ . }}</p>{{ end }}
-      <p class="post__meta">Published {{ .Date.Format "02 Jan 2006" }} · {{ .ReadingTime }} min read</p>
+      {{ $pub := .Date.UTC.Format "2006-01-02" }}
+      {{ $mod := .Lastmod.UTC.Format "2006-01-02" }}
+      {{ $showUpdated := and (not .Date.IsZero) (.Lastmod.After .Date) (ne $pub $mod) }}
+      <p class="post__meta">Published {{ .Date.UTC.Format "02 Jan 2006" }}{{ if $showUpdated }} · Updated {{ .Lastmod.UTC.Format "02 Jan 2006" }}{{ end }} · {{ .ReadingTime }} min read</p>
       {{ with .Params.tags }}
         <div class="post__tags">
           {{ range . }}
