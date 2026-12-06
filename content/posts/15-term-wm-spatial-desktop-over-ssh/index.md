@@ -13,18 +13,18 @@ The goal is to maximize the productivity and management that can be achieved ove
 
 Working over SSH all day calls for floating windows, tiling, Monocle Mode, and sessions that survive a dropped connection and transfer across devices, adapting to different screen sizes and paradigms. I built [term-wm](https://github.com/jzombie/term-wm) for exactly that: a single headless Rust binary delivering a mouse-capable, multi-viewer floating desktop, running natively on Linux, macOS, and Windows, over the same SSH connection you already use, in your terminal of choice. No X11. No Wayland. No VNC. Persistent workspaces also give autonomous coding agents a place to live: an agent TUI keeps running in its own window whether you are attached or not.
 
+I leave it running 24/7 with 15+ workspaces and 30+ windows as my daily working load.
+
+Run it on a headless box or inside a container and it feels like a GUI, with no display server on the remote end and no heavy GUI client on yours. On your end, a terminal with mouse support gets you the most out of it.
+
+![term-wm on Linux, floating windows over a tiled background](term-wm-0.9.28-alpha-linux.png "term-wm v0.9.28-alpha on Linux")
+
 Structurally, it is distinct in four ways:
 
 - Single headless Rust binary.
 - Spatial, mouse-capable, multi-viewer collaborative desktop entirely over plain SSH.
 - No X11, no VNC, and no heavy GUI client.
 - Native on Windows, macOS, Linux, and raw Linux virtual terminals (the TTYs available before any desktop environment boots).
-
-I leave it running 24/7 with 15+ workspaces and 30+ windows as my daily working load.
-
-Run it on a headless box or inside a container and it feels like a GUI, with no display server on the remote end and no heavy GUI client on yours. On your end, a terminal with mouse support gets you the most out of it.
-
-![term-wm on Linux, floating windows over a tiled background](term-wm-0.9.28-alpha-linux.png "term-wm v0.9.28-alpha on Linux")
 
 ## Why SSH Workflows Still Force a Bad Tradeoff {#why-build-this}
 
