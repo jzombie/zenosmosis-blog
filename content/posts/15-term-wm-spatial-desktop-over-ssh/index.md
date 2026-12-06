@@ -19,6 +19,13 @@ Run it on a headless box or inside a container and it feels like a GUI, with no 
 
 ![term-wm on Linux, floating windows over a tiled background](term-wm-0.9.28-alpha-linux.png "term-wm v0.9.28-alpha on Linux")
 
+Structurally, it is distinct in four ways:
+
+- Single headless Rust binary.
+- Spatial, mouse-capable, multi-viewer collaborative desktop entirely over plain SSH.
+- No X11, no VNC, and no heavy GUI client.
+- Native on Windows, macOS, Linux, and raw Linux virtual terminals (the TTYs available before any desktop environment boots).
+
 ## Why SSH Workflows Still Force a Bad Tradeoff {#why-build-this}
 
 Terminal multiplexers exist, and a pixel desktop over VNC works until the link gets slow.
