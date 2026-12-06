@@ -2,8 +2,9 @@
 
 > {{ with .Description }}{{ . }}{{ else }}{{ .Summary | plainify }}{{ end }}
 
-Published: {{ .Date.Format "2006-01-02" }}
-Source: {{ .Permalink }}
+{{ $pub := .Date.UTC.Format "2006-01-02" }}{{ $mod := .Lastmod.UTC.Format "2006-01-02" }}Published: {{ $pub }}
+{{ if and (not .Date.IsZero) (.Lastmod.After .Date) (ne $pub $mod) }}Updated: {{ $mod }}
+{{ end }}Source: {{ .Permalink }}
 {{ with .Params.tags }}Tags: {{ delimit . ", " }}{{ end }}
 
 {{ .RawContent }}
