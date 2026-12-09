@@ -38,7 +38,7 @@
     },
     "content/posts/15-term-wm-spatial-desktop-over-ssh/index.md": {
       "id": 5225127,
-      "sha": "cd98096cae69981924c7eb1acd6fe82acc7c5fa238dc4bcf05d9dd80262e91f3",
+      "sha": "d8bce2cf190fa422e9cabf645be34917b527bb7e1705ef6f7d33d5f6b132a84c",
       "title": "A Floating Window Manager Over Plain SSH Without X11 or VNC (term-wm)",
       "url": "https://dev.to/jzombie/a-floating-window-manager-over-plain-ssh-without-x11-or-vnc-term-wm-156f-temp-slug-3545663"
     },
