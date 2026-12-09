@@ -250,14 +250,31 @@ def canonical_for(slug: str, fm: dict) -> str:
     return f"{CANONICAL_BASE}/posts/{slug}/"
 
 
-def rewrite_relative_images(body: str, canonical: str) -> str:
+def rewrite_relative_images(body: str, canonical: str, post_dir: Path | None = None) -> str:
     """Rewrite relative image targets against the post canonical URL.
 
     Skips fenced code blocks detected by a line-start fence state
     machine (``` or ~~~), so inline backticks cannot flip parity.
     `canonical` is passed straight to urljoin: directory URLs end with
     `/`, file-extension URLs do not (see canonical_for).
+
+    dev.to strips remote SVGs, so a relative `.svg` target falls back
+    to a committed `.png` sibling when one exists on disk (the blog
+    keeps serving the crisp SVG).
     """
+
+    def svg_fallback(target: str) -> str:
+        if post_dir is None:
+            return target
+        # Split off query/fragment, swap .svg -> .png on the path part.
+        path = target.split("?", 1)[0].split("#", 1)[0]
+        if not path.lower().endswith(".svg") or path.startswith("/"):
+            return target
+        rel_png = Path(path).with_suffix(".png")
+        png_disk = (post_dir / rel_png).resolve()
+        if png_disk.is_relative_to(CONTENT_DIR) and png_disk.exists():
+            return rel_png.as_posix() + target[len(path):]
+        return target
 
     def repl(m: re.Match) -> str:
         prefix, target, suffix = m.group(1), m.group(2), m.group(3)
@@ -266,7 +283,7 @@ def rewrite_relative_images(body: str, canonical: str) -> str:
         if target.startswith(("http://", "https://")):
             return m.group(0)
         try:
-            resolved = urllib.parse.urljoin(canonical, target)
+            resolved = urllib.parse.urljoin(canonical, svg_fallback(target))
         except ValueError:
             return m.group(0)
         return f"{prefix}{resolved}{suffix}"
@@ -291,8 +308,8 @@ def rewrite_relative_images(body: str, canonical: str) -> str:
     return "".join(out_lines)
 
 
-def build_body(body: str, canonical: str) -> str:
-    fixed = rewrite_relative_images(body.strip(), canonical)
+def build_body(body: str, canonical: str, post_dir: Path | None = None) -> str:
+    fixed = rewrite_relative_images(body.strip(), canonical, post_dir)
     footer = f"\n\n---\n\n_Originally published at [{CANONICAL_BASE}]({canonical})._\n"
     if "Originally published at" in fixed:
         return fixed + "\n"
@@ -486,7 +503,7 @@ def main() -> int:
         tags = sanitize_tags(fm.get("tags", []) or [])
         slug = slug_for(post_path, fm)
         canonical = canonical_for(slug, fm)
-        body_md = build_body(body, canonical)
+        body_md = build_body(body, canonical, post_path.parent)
         digest = sha_of(title, body_md, tags, description, canonical)
 
         tracked = files_state.get(rel, {})
