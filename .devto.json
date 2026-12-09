@@ -14,9 +14,9 @@
     },
     "content/posts/11-force-unmount-sshfs-mac.md": {
       "id": 5225122,
-      "sha": "4d6da9cc86583297e8309ea0546c7e29bcfdcfcf92fc5352a5181e5f27a3b713",
+      "sha": "2b3535eced61fc0ab03bf446d9b0edcc70bcdeedd6534d7f4fba0a750e5ccf00",
       "title": "How to Force Unmount SSHFS on Mac (And Fix \"Device Busy\" Frozen Terminals)",
-      "url": "https://dev.to/jzombie/how-to-force-unmount-sshfs-on-mac-and-fix-device-busy-frozen-terminals-47ba-temp-slug-5025147"
+      "url": "https://dev.to/jzombie/how-to-force-unmount-sshfs-on-mac-and-fix-device-busy-frozen-terminals-2pim"
     },
     "content/posts/12-atomic-career-ledger.md": {
       "id": 5225123,
