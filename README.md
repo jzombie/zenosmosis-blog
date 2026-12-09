@@ -88,7 +88,7 @@ Behavior:
 - Tracking: `.devto.json` (committed) + `devto_id` frontmatter. After the first real run they map all non-draft posts.
 - Local is source of truth: a later local edit overwrites remote-only edits. Remote delete is not auto-detected; remove its `devto_id` + state entry to re-create (otherwise the next edit 404s).
 - Tags: Forem alphanumeric only, max 4, 30 chars each (`systems-design` becomes `systemsdesign`).
-- Images: relative targets resolved with `urljoin` against the post canonical, so `url:` overrides work. Fenced code blocks are skipped.
+- Images: relative targets resolved with `urljoin` against the post canonical, so `url:` overrides work. Fenced code blocks are skipped. Remote SVGs are stripped by dev.to, so a relative `.svg` falls back to a committed `.png` sibling when one exists (blog keeps the SVG). PNGs are rendered automatically, see below.
 - Canonical: `canonical_url` defaults to `https://blog.zenosmosis.com/posts/<slug>/` (honoring `slug:`/`url:` frontmatter overrides and `DEVTO_CANONICAL_BASE`), plus an "Originally published at" footer. Publish dates are not backfilled; dev.to stamps its own date.
 - Rate limits: ~10 writes/30s. Baseline delay 3.2s (`DEVTO_WRITE_DELAY`), 429/5xx retry with `Retry-After` capped at 120s (`DEVTO_MAX_RETRY_WAIT`). `POST` retries 429 only to avoid duplicate drafts.
 
@@ -105,3 +105,9 @@ python3 scripts/devto_sync.py  # requires DEVTO_API_KEY exported in the environm
 ```
 
 Do not run a live local sync while the `Sync to dev.to` workflow is running (local runs bypass its `concurrency` lock). Commit and push `.devto.json` and any `devto_id` frontmatter updates immediately after a live local run, or CI will create duplicate drafts.
+
+## SVG fallbacks
+
+Referencing a relative `.svg` in a post requires no manual export. `scripts/render-svg-fallbacks.mjs` (via `npm run render-svg`) scans `content/posts/` for `.svg` image targets outside code fences and renders missing or content-changed `.png` siblings at `SVG_FALLBACK_WIDTH` (default 1520) using the pinned `@resvg/resvg-js`. Staleness is tracked by content hash in the committed `.svg-fallbacks.json` manifest, so fresh checkouts behave deterministically.
+
+Rendering runs inside `Build and Deploy` before the Hugo build, so the deployed artifact always includes new PNGs; that job commits them (plus the manifest) back with `[skip ci]`. The dev.to sync fires afterwards via `workflow_run` and picks up PNG URLs that are already live. Locally, just run `npm run render-svg` before committing a post with new SVGs.

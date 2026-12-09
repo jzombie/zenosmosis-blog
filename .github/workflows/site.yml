@@ -9,7 +9,7 @@ on:
       - main
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -19,6 +19,34 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Render SVG fallbacks
+        run: npm run render-svg
+
+      - name: Commit new fallbacks
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        run: |
+          if [ -n "$(git status --porcelain -- 'content/posts/**/*.png' .svg-fallbacks.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add 'content/posts/**/*.png' .svg-fallbacks.json
+            git commit -m "Render SVG fallbacks [skip ci]"
+            git pull --rebase origin main
+            git push origin "HEAD:main"
+          else
+            echo "No new SVG fallbacks."
+          fi
 
       - name: Build site with Hugo container
         run: docker run --rm -v "${{ github.workspace }}:/src" -w /src klakegg/hugo:ext-alpine

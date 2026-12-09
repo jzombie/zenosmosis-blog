@@ -1,0 +1,11 @@
+{
+  "name": "zenosmosis-blog",
+  "private": true,
+  "description": "SVG fallback renderer for dev.to syndication",
+  "scripts": {
+    "render-svg": "node scripts/render-svg-fallbacks.mjs"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2"
+  }
+}
