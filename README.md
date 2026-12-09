@@ -74,3 +74,34 @@ docker compose -f docker-compose.dev.yml logs --tail=50 -f
 Stop the dev container with `docker compose -f docker-compose.dev.yml down` when you’re done.
 
 If you want a different theme or added content, edit the files in the repository and re-build the image with `docker build`.
+
+## dev.to syndication
+
+Hugo posts in `content/posts/` sync to dev.to via the Forem Articles API (`scripts/devto_sync.py`, workflow `.github/workflows/devto.yml`).
+
+Behavior:
+
+- Draft-first: creates use `published:false`. Publish manually on dev.to.
+- Updates use `PUT /api/articles/{id}` with no `published` field, so manual publish state is preserved.
+- Local delete or `draft:true` moves the remote back to draft (`published:false`). No hard delete exists in the user API.
+- Rename-safe: stale path keys are forgotten without touching an ID still active elsewhere.
+- Tracking: `.devto.json` (committed) + `devto_id` frontmatter. After the first real run they map all non-draft posts.
+- Local is source of truth: a later local edit overwrites remote-only edits. Remote delete is not auto-detected; remove its `devto_id` + state entry to re-create (otherwise the next edit 404s).
+- Tags: Forem alphanumeric only, max 4, 30 chars each (`systems-design` becomes `systemsdesign`).
+- Images: relative targets resolved with `urljoin` against the post canonical, so `url:` overrides work. Fenced code blocks are skipped.
+- Canonical: `canonical_url` defaults to `https://blog.zenosmosis.com/posts/<slug>/` (honoring `slug:`/`url:` frontmatter overrides and `DEVTO_CANONICAL_BASE`), plus an "Originally published at" footer. Publish dates are not backfilled; dev.to stamps its own date.
+- Rate limits: ~10 writes/30s. Baseline delay 3.2s (`DEVTO_WRITE_DELAY`), 429/5xx retry with `Retry-After` capped at 120s (`DEVTO_MAX_RETRY_WAIT`). `POST` retries 429 only to avoid duplicate drafts.
+
+Setup:
+
+1. Create a key at `dev.to/settings/extensions`, add it as repo secret `DEVTO_API_KEY`.
+2. The `devto.yml` workflow runs after the `Build and Deploy` workflow succeeds (so image URLs exist), or manually via `workflow_dispatch` with `dry_run` boolean. It installs `pyyaml==6.0.2`, runs the sync, then commits back `.devto.json` and `devto_id` changes.
+
+Local runs:
+
+```bash
+python3 scripts/devto_sync.py --dry-run
+python3 scripts/devto_sync.py  # requires DEVTO_API_KEY exported in the environment
+```
+
+Do not run a live local sync while the `Sync to dev.to` workflow is running (local runs bypass its `concurrency` lock). Commit and push `.devto.json` and any `devto_id` frontmatter updates immediately after a live local run, or CI will create duplicate drafts.
