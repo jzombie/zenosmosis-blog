@@ -1,6 +1,7 @@
 ---
 title: "How to Force Unmount SSHFS on Mac (And Fix \"Device Busy\" Frozen Terminals)"
 date: 2026-11-12T12:00:00Z
+lastmod: 2026-12-09T00:00:00Z
 description: "Three escalating commands to unmount a frozen SSHFS mount on macOS: umount, diskutil unmount force, and killing the stuck sshfs process."
 tags: ["sshfs", "macos", "terminal", "sysadmin", "docker", "ssh"]
 draft: false
@@ -41,19 +42,19 @@ diskutil unmount force /path/to/mountpoint
 
 If Finder is completely locked up and even `diskutil` hangs, the background `sshfs` process itself has likely become completely unresponsive. You need to find the specific process ID (PID) and terminate it directly.
 
-First, list matching processes without a grep artifact to filter:
+First, list matching processes with the full command line so you can identify the stuck mount:
 
 ```sh
-pgrep -a sshfs
+pgrep -fl sshfs
 ```
 
-Find the PID for your stuck mount in the first column. Then, force kill that process:
+Find the PID for your stuck mount in the first column. Then, force kill that specific process:
 
 ```sh
 kill -9 <PID>
 ```
 
-Or kill all matching processes directly:
+Only use this next command if you intend to drop all SSHFS mounts at once. It signals every matching SSHFS process you can signal, including healthy mounts, and pending writes can be lost:
 
 ```sh
 pkill -9 sshfs
