@@ -3,8 +3,8 @@ title: "Rust's \"Other\" Official Book (The Reference Guide)"
 date: 2025-12-31T00:00:00Z
 description: "While The Rust Book is excellent, it doesn’t dive deep into the core language specification. But fear not, fellow Rustaceans, as another guide lives on the same domain as the Book itself."
 tags: ["rust", "building", "systems-design"]
+devto_id: 5225135
 ---
-
 I’ve used `macro_rules!` plenty of times, but recently I wanted to explore the full range of available **fragment specifiers**. I wasn't trying to learn *how* to write a macro; I just wanted to know every single option available to me beyond the usual `$x:expr` or `$y:ident`.
 
 I started where lots of others officially do: *The Rust Programming Language* (affectionately known as "The Rust Book"). But while The Rust Book is excellent, it doesn’t dive deep into the core language specification.

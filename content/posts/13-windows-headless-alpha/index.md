@@ -4,8 +4,8 @@ date: 2026-11-16T00:00:00Z
 description: "windows-headless provisions a headless Windows 11 VM from a retail ISO: unattended setup, portable QEMU, SSH when ready, golden snapshots on every run."
 tags: ["windows", "virtualization", "qemu", "ssh", "rust", "macos", "linux", "automation", "terminal"]
 draft: false
+devto_id: 5225125
 ---
-
 > [windows-headless](https://github.com/jzombie/windows-headless) is in alpha: turn a Microsoft retail ISO into an SSH-ready Windows 11 VM, headless, with no daemon, no GUI, no host packages, and no Docker. Also published on [crates.io](https://crates.io/crates/windows-headless). Source: [jzombie/windows-headless](https://github.com/jzombie/windows-headless).
 
 Right now this is a tool for [Rust](https://rust-lang.org/) users on macOS or Linux: developers who need to compile for Windows locally or debug Windows behavior without leaving their machine. If that is you, the pitch is simple. Input: a retail ISO ([amd64](https://www.microsoft.com/en-us/software-download/windows11) or [arm64](https://www.microsoft.com/en-us/software-download/windows11arm64), matching your host). Output: an SSH shell running Windows 11. The installer runs unattended inside an in-process QEMU guest, and the CLI drops you into the guest shell once SSH is reachable.

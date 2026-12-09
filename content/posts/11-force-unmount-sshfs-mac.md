@@ -4,8 +4,8 @@ date: 2026-11-12T12:00:00Z
 description: "Three escalating commands to unmount a frozen SSHFS mount on macOS: umount, diskutil unmount force, and killing the stuck sshfs process."
 tags: ["sshfs", "macos", "terminal", "sysadmin", "docker", "ssh"]
 draft: false
+devto_id: 5225122
 ---
-
 > **Quick Answer:** To unmount an SSHFS drive on macOS, open your terminal and run:
 > `umount /path/to/mountpoint`
 > If the drive is stuck, frozen, or throwing a "Resource busy" error, force unmount it using macOS's built-in disk utility:

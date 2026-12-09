@@ -1,0 +1,94 @@
+{
+  "files": {
+    "content/posts/1-from-zero-to-something.md": {
+      "id": 5225118,
+      "sha": "f87b7dfe16bacfb37834213a8721720b94bb08a8d70d46a1719100f5c040f5f1",
+      "title": "From zero to something",
+      "url": "https://dev.to/jzombie/from-zero-to-something-2e0o-temp-slug-6799950"
+    },
+    "content/posts/10-lab-qemu-portable-ga.md": {
+      "id": 5225119,
+      "sha": "ef50cd9c4c1d49ac57cd8525471c78392297d07ce444d41004e3941c8b3845e2",
+      "title": "Portable QEMU Builds: lab-qemu-portable Is Generally Available",
+      "url": "https://dev.to/jzombie/portable-qemu-builds-lab-qemu-portable-is-generally-available-4k42-temp-slug-2886082"
+    },
+    "content/posts/11-force-unmount-sshfs-mac.md": {
+      "id": 5225122,
+      "sha": "4d6da9cc86583297e8309ea0546c7e29bcfdcfcf92fc5352a5181e5f27a3b713",
+      "title": "How to Force Unmount SSHFS on Mac (And Fix \"Device Busy\" Frozen Terminals)",
+      "url": "https://dev.to/jzombie/how-to-force-unmount-sshfs-on-mac-and-fix-device-busy-frozen-terminals-47ba-temp-slug-5025147"
+    },
+    "content/posts/12-atomic-career-ledger.md": {
+      "id": 5225123,
+      "sha": "4ca873da5dbbaa0797ae6785a32af7191bb1fca63bf60fd8779bee7a6bc113e3",
+      "title": "Forensic Memory Mining: Recovering Lost Thoughts and the Information Flywheel Effect",
+      "url": "https://dev.to/jzombie/forensic-memory-mining-recovering-lost-thoughts-and-the-information-flywheel-effect-42eb-temp-slug-2023332"
+    },
+    "content/posts/13-windows-headless-alpha/index.md": {
+      "id": 5225125,
+      "sha": "98c35628abd3a8eaf03a7f2c5ea397f4ac773344b55c0f7e00f1e8350b55f315",
+      "title": "windows-headless Alpha: An SSH-ready Windows 11 VM from a Retail ISO",
+      "url": "https://dev.to/jzombie/windows-headless-alpha-an-ssh-ready-windows-11-vm-from-a-retail-iso-3mlo-temp-slug-3619412"
+    },
+    "content/posts/14-github-profile-that-updates-itself.md": {
+      "id": 5225126,
+      "sha": "175001b7e73c95bc6b01f4add91e64aff024d94bea655d3af7422228ee1e3162",
+      "title": "My GitHub Profile Updates Itself While I Sleep",
+      "url": "https://dev.to/jzombie/my-github-profile-updates-itself-while-i-sleep-5bmm-temp-slug-1137574"
+    },
+    "content/posts/15-term-wm-spatial-desktop-over-ssh/index.md": {
+      "id": 5225127,
+      "sha": "cd98096cae69981924c7eb1acd6fe82acc7c5fa238dc4bcf05d9dd80262e91f3",
+      "title": "A Floating Window Manager Over Plain SSH Without X11 or VNC (term-wm)",
+      "url": "https://dev.to/jzombie/a-floating-window-manager-over-plain-ssh-without-x11-or-vnc-term-wm-156f-temp-slug-3545663"
+    },
+    "content/posts/2-a-new-set-of-tradeoffs.md": {
+      "id": 5225128,
+      "sha": "fd954c7f60a27f05943bdaa61e5c61a7869c4b1a5c08c4c71fc32ce992ecbb40",
+      "title": "A new set of tradeoffs",
+      "url": "https://dev.to/jzombie/a-new-set-of-tradeoffs-1d6p-temp-slug-6295423"
+    },
+    "content/posts/3-why-does-anyone-invent-anything.md": {
+      "id": 5225129,
+      "sha": "3aad6ef5d23a958b4664a803c52e07db38b3e36b596cc05d652acc0aa9e64f6a",
+      "title": "Why does anyone invent anything?",
+      "url": "https://dev.to/jzombie/why-does-anyone-invent-anything-44bc-temp-slug-5157123"
+    },
+    "content/posts/4-what-does-fastest-db-mean.md": {
+      "id": 5225130,
+      "sha": "08eac37614eac79723952c90d1807042674bb38f82c1cf70f5ac5fcf5a99373f",
+      "title": "\"Fastest Database?\" TPC-H is the Benchmark that calls their bluff",
+      "url": "https://dev.to/jzombie/fastest-database-tpc-h-is-the-benchmark-that-calls-their-bluff-4khf-temp-slug-3101280"
+    },
+    "content/posts/5-git-read-tree.md": {
+      "id": 5225132,
+      "sha": "75374e30cd75fce7f580255611a5a92093de32049fcb926c8235f1619597fa75",
+      "title": "Git read-tree: Carbon-Copy without Merge Hell",
+      "url": "https://dev.to/jzombie/git-read-tree-carbon-copy-without-merge-hell-40do-temp-slug-2147959"
+    },
+    "content/posts/6-nato-alphabet-words.md": {
+      "id": 5225133,
+      "sha": "9176b88ef2b5b2087114e7bdb76b7ff8ccb78ba67805e85585ea5050f5e220c9",
+      "title": "NATO Phonetic Alphabet Words",
+      "url": "https://dev.to/jzombie/nato-phonetic-alphabet-words-2551-temp-slug-1950603"
+    },
+    "content/posts/7-rust-other-book.md": {
+      "id": 5225135,
+      "sha": "f97d2dd1f68ed78ef252594a0abf3b56420bd36a5a0e1abb55b9cb3b43bc0b1c",
+      "title": "Rust's \"Other\" Official Book (The Reference Guide)",
+      "url": "https://dev.to/jzombie/rusts-other-official-book-the-reference-guide-3ddh-temp-slug-2802523"
+    },
+    "content/posts/8-magnet-vector.md": {
+      "id": 5225136,
+      "sha": "c49b59eef81dbd5497f72a7ca6e74b2456920b567174af4f09a3edf8036d9209",
+      "title": "The Magnet Vector: A Shared Latent Space for Autonomous Discovery",
+      "url": "https://dev.to/jzombie/the-magnet-vector-a-shared-latent-space-for-autonomous-discovery-2f73-temp-slug-695716"
+    },
+    "content/posts/9-zero-trust-iot-messaging.md": {
+      "id": 5225138,
+      "sha": "5b0718e9bee663295ed39c80e88af0ca125b6cdb294dc9ed9df5b4eebd8954f1",
+      "title": "Zero-Trust IoT Messaging: Dockerized Mosquitto and Cloudflare Tunnels",
+      "url": "https://dev.to/jzombie/zero-trust-iot-messaging-dockerized-mosquitto-and-cloudflare-tunnels-2gai-temp-slug-5373710"
+    }
+  }
+}

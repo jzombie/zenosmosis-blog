@@ -4,8 +4,8 @@ date: 2026-11-12T00:00:00Z
 description: "Portable QEMU and wimlib builds for Linux (x64/ARM), macOS (Apple Silicon), and Windows (x64/ARM), plus a virtio-win driver mirror, published with stable tags, checksums, and build provenance for bundling into your own tools."
 tags: ["qemu", "virtualization", "wimlib", "virtio", "windows", "macos", "linux", "ci-cd", "automation"]
 draft: false
+devto_id: 5225119
 ---
-
 > [lab-qemu-portable](https://github.com/jzombie/lab-qemu-portable) is generally available: portable builds of **QEMU**, **wimlib**, and a verified **virtio-win** driver mirror, published for Linux, macOS, and Windows as plain archives you can download, verify, and bundle. If you're building a tool that needs a hypervisor on the user's machine, this is the dependency layer. Source: [jzombie/lab-qemu-portable](https://github.com/jzombie/lab-qemu-portable).
 
 [lab-qemu-portable](https://github.com/jzombie/lab-qemu-portable) publishes ready-made archives of [QEMU](https://www.qemu.org), [wimlib](https://wimlib.net), and the [virtio-win](https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/archive-virtio/) driver ISO: extract-and-run, no installer, no admin rights, no package manager. QEMU builds publish for Linux (x64 and ARM), macOS (Apple Silicon), and Windows (x64 and ARM); wimlib covers the same platforms except Windows ARM64 today. Stable release tags and checksums on every artifact.

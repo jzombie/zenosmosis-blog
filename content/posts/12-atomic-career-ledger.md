@@ -4,8 +4,8 @@ date: 2026-11-14T00:00:00Z
 description: "For engineers who blank in interviews: I turned police interview tactics on myself to capture dense, auditable career history in plain text."
 tags: ["career", "ai-agents", "memory", "systems-design", "magnet-vector"]
 draft: false
+devto_id: 5225123
 ---
-
 I started this because I blanked in job interviews. Asked for specifics on work I had actually done, my mind went empty. Years of messy engineering collapsed into kickoff, build, launch, leaving no late-night debugging, no shelved prototype, and no boring time-saving script within reach when I needed it.
 
 That blank interview moment is what sent me researching how investigators pull detailed recall from witnesses. I did not build a dedicated product for this endeavor. I studied forensic interview techniques, added an [`AGENTS.md`](#how-to-replicate) rule file to an empty repository, and turned my agent loose quizzing me to apply them to my own history. Not to write a better PDF, but to stop memory drift and AI confabulation at the source. Once a detail decays in human memory, no future tool can recover it without guessing. Capturing it in plain text now gives my coding agents verified history to draw from immediately, without needing any downstream automation. A resume asks you to compress. This process asks you to decompress first.

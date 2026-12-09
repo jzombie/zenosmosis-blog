@@ -3,8 +3,8 @@ title: "From zero to something"
 date: 2025-11-13T09:00:00Z
 description: "Going from zero to something at all is an infinite improvement..."
 tags: ["building"]
+devto_id: 5225118
 ---
-
 When first starting to build a project of any kind, the first few things that go right are huge wins.  Going from zero to something at all is an infinite improvement, and then things immediately start to slow down from there.
 
 Some projects we take on are for pleasure, others for greed, others to just see if we can do it.

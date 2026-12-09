@@ -5,8 +5,8 @@ lastmod: 2026-12-06T00:00:00Z
 description: "Single-binary Rust terminal window manager with floating windows, BSP tiling, and mouse-driven multi-viewer collaboration, running natively on Windows, macOS, Linux, and raw Linux VTs."
 tags: ["rust", "systems-design", "terminal", "ssh", "tui", "window-manager", "term-wm", "cross-platform", "tmux-alternative", "terminal-multiplexer"]
 draft: false
+devto_id: 5225127
 ---
-
 > _[term-wm](https://github.com/jzombie/term-wm) is a tmux alternative with native Windows support: floating windows and persistent multi-viewer workspaces over plain SSH. Written against v0.10.19-alpha, November 2026. (Screenshot is from v0.9.28-alpha.)_
 
 The goal is to maximize the productivity and management that can be achieved over SSH terminal interfaces.

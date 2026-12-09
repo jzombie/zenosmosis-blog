@@ -3,8 +3,8 @@ title: "NATO Phonetic Alphabet Words"
 date: 2025-12-24T00:00:00Z
 description: "A simple guide to remembering and using the NATO phonetic alphabet clearly over the phone."
 tags: ["nato-alphabet", "phonetic-alphabet"]
+devto_id: 5225133
 ---
-
 We have all been there. You are on the phone with customer support, the connection is slightly crackly, and you are desperately trying to spell out your email address.
 
 *"No, that's 'B' as in... Boy. No, 'D' as in... Dog? wait, 'P' as in..."*

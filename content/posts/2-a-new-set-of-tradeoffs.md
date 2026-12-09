@@ -3,8 +3,8 @@ title: "A new set of tradeoffs"
 date: 2025-11-14T00:00:00Z
 description: "This project did not start with some grand plan to build a database engine..."
 tags: ["building"]
+devto_id: 5225128
 ---
-
 This project did not start with some grand plan to build a database engine.
 
 It started with a small tool called [Muxio](https://github.com/jzombie/rust-muxio), a library I hacked together in Rust to give me WebSocket connectivity between Rust, Python, and WASM clients. Somehow, at least for a few hours, it ended up on the front page of Hacker News. I still like the project a lot, but I am  not entirely sure how or why it wound up there.

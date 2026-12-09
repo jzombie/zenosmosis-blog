@@ -4,8 +4,8 @@ date: 2026-11-10T00:00:00Z
 description: "Shared latent space for humans and machines, designed for autonomous discovery and maximum impact."
 tags: ["systems-design", "algorithmic-arbitrage", "latent-space", "automation", "auto-marketing", "magnet-vector"]
 draft: false
+devto_id: 5225136
 ---
-
 > _As of Nov 2026, this is a proposal. Parts described were directional at writing time._
 
 The traditional push model of digital distribution, blindly submitting resumes into portals, publishing keyword stuffed SEO articles, and begging algorithms for attention, is functionally dead. Artificial intelligence and semantic search have rendered these outbound tactics obsolete.

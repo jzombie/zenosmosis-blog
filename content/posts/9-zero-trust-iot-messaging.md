@@ -4,8 +4,8 @@ date: 2026-11-10T00:00:00Z
 description: "Dockerized Eclipse Mosquitto MQTT broker with outbound-only Cloudflare Tunnel and no inbound ports, for secure IoT messaging."
 tags: ["mqtt", "mosquitto", "cloudflare", "docker", "iot", "zero-trust", "sysadmin"]
 draft: false
+devto_id: 5225138
 ---
-
 > A Dockerized [Eclipse Mosquitto](https://mosquitto.org/) [MQTT](https://mqtt.org/) broker integrated with `cloudflared` to establish an outbound-only, Zero-Trust tunnel for IoT messaging. For edge deployments that cannot expose inbound ports. Source: [jzombie/docker-mqtt-mosquitto-cloudflare-tunnel](https://github.com/jzombie/docker-mqtt-mosquitto-cloudflare-tunnel).
 
 Exposing port 1883 on a public server to run an MQTT broker is a liability. It invites automated scanners, demands constant firewall vigilance, and bets everything on the authentication layer holding.

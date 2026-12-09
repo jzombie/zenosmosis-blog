@@ -3,8 +3,8 @@ title: "\"Fastest Database?\" TPC-H is the Benchmark that calls their bluff"
 date: 2025-11-16T00:00:00Z
 description: "What is \"fast\" anyway?..."
 tags: ["databases", "tpc-h", "benchmarks", "performance", "audits"]
+devto_id: 5225130
 ---
-
 You’ve seen the claims.
 
 Seemingly every database vendor, from legacy giants to brand-new startups, has a chart or some blog posts claiming that they are the “fastest.” But what does “fast” even mean?
