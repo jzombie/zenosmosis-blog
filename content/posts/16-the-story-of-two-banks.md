@@ -97,4 +97,6 @@ What I hate is a login form that does not work. When two banks fail at the same 
 
 I reenabled JavaScript and both banks worked. That is not a satisfying resolution. A bank should tell me it needs scripting before I start troubleshooting my own machine.
 
+You could critique this post and find more accessibility work to do, and my own properties surely have their own gaps. Fair. The point is narrower. I am not pretending to give you financial access and then handing you a blank screen with no recourse.
+
 Use the tag. Say what is happening. Leave a working path when you can.
