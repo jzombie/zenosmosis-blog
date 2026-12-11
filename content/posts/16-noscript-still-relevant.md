@@ -73,7 +73,9 @@ Nothing here is clever. That is the point. The form works in Lynx, in a locked d
 
 If you truly cannot offer a no script path, for example because the flow requires WebCrypto or WebAuthn, then `noscript` should say that directly and point to an alternative, such as a phone number or a lite domain. A clear dead end beats a mysterious one.
 
-## 4. Why this still matters in 2026
+The rule is absolute. A form that requires JavaScript to submit should not even render if JavaScript is not enabled. Period. Render the notice instead. Do not render a dead button and hope the user figures it out.
+
+## 4. Why this keeps mattering as long as JavaScript is relevant
 
 Most users have JavaScript on. That misses the point in three ways.
 
