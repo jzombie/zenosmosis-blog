@@ -81,31 +81,52 @@ That notice is honest only because this form has a real action behind it. The ba
 
 If you truly cannot offer a no script path, for example because the flow requires WebCrypto or WebAuthn, then `noscript` should say that directly and point to an alternative, such as a phone number or a lite domain. A clear dead end beats a mysterious one.
 
-For a login that genuinely requires JavaScript, do not rely on `noscript` alone. Render the fallback in the HTML by default and let the booted bundle remove it. That is what catches the 79.5 percent case where scripting is enabled but the bundle never arrives:
+For a login that genuinely requires JavaScript, do not rely on `noscript` alone. That fallback pattern is one way to start, but the preferred solution is to not put the form in the HTML at all. Render the fallback in the HTML by default, let React render the form only after boot, and let the booted bundle remove the fallback. That is what catches the 79.5 percent case where scripting is enabled but the bundle never arrives:
 
 ```html
+<div id="root"></div>
 <div id="login-fallback" class="reveal-slow">
   <p>Sign in did not load. Check that JavaScript is on, then try again or use the app.</p>
 </div>
-```
-
-```css
-.reveal-slow { opacity: 0; visibility: hidden; animation: show 0.3s forwards; animation-delay: 3s; }
-@keyframes show { to { opacity: 1; visibility: visible; } }
-```
-
-```js
-document.getElementById("login-fallback")?.remove();
-```
-
-```html
 <noscript>
-  <style>#login-fallback { display: none; }</style>
   <p>Sign in needs JavaScript. Turn it on to continue, or use the app or phone line.</p>
 </noscript>
 ```
 
-With scripting disabled, `noscript` shows the message at once and the style block keeps the delayed fallback hidden, so there is only one message. With scripting enabled but the bundle failed, the delayed fallback surfaces after a few seconds instead of a blank shell. On a normal load, the bundle removes it before the delay ends, so there is no flicker and screen readers never hear it.
+```css
+@media (scripting: none) {
+  #login-fallback { display: none; }
+}
+.reveal-slow { opacity: 0; visibility: hidden; animation: show 0.3s forwards; animation-delay: 3s; }
+@keyframes show { to { opacity: 1; visibility: visible; } }
+```
+
+```jsx
+function LoginForm() {
+  useEffect(() => {
+    document.getElementById("login-fallback")?.remove();
+  }, []);
+
+  function handleSubmit(e) {
+    e.preventDefault();
+  }
+
+  return (
+    <form method="post" onSubmit={handleSubmit}>
+      <label>Username<input name="user" autoComplete="username" required /></label>
+      <label>Password<input name="pass" type="password" autoComplete="current-password" required /></label>
+      <button type="submit">Sign in</button>
+    </form>
+  );
+}
+
+const root = document.getElementById("root");
+if (root) {
+  createRoot(root).render(<LoginForm />);
+}
+```
+
+With scripting disabled, the root stays empty, the stylesheet hides the delayed fallback, and only the `noscript` notice shows. The dead button never exists in the DOM. With scripting enabled but the bundle failed, the delayed fallback surfaces after a few seconds instead of a blank shell. On a normal load, React renders the form and the effect removes the fallback before the delay ends, so there is no flicker and screen readers never hear it. The fallback survives if mount throws, because removal happens only inside the mounted effect. The rule lives in an external stylesheet, so it stays valid HTML and passes a strict CSP without unsafe inline styles. Credentials never hit a default GET, because the submit handler prevents it and the form posts.
 
 The rule is absolute. A form that requires JavaScript to submit should not even render if JavaScript is not enabled. Period. Render the notice instead. Do not render a dead button and hope the user figures it out.
 
