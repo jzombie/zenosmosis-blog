@@ -3,7 +3,7 @@ title: "Two Banks Failed at Once. Neither Said a Word."
 date: 2026-12-11T00:00:00Z
 description: "Is your bank hemorrhaging cash over a dead login button? Two silent failures, a useless support call, and the ten-minute fix nobody ships."
 tags: ["webdev", "javascript", "react", "html", "progressive-enhancement", "accessibility"]
-draft: true
+draft: false
 ---
 
 This morning I tried logging into two different bank accounts and was hit with a surprise.
