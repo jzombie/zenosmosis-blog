@@ -1,23 +1,88 @@
 ---
 title: "<noscript> still as relevant as ever"
 date: 2026-12-12T00:00:00Z
-description: ""
-tags: ["webdev", "javascript"]
-draft: true
+description: "With JavaScript disabled, two bank logins failed without explanation. Login should degrade gracefully, and noscript remains the simplest way to say so."
+tags: ["webdev", "javascript", "html", "progressive-enhancement"]
+draft: false
 ---
 
-It's time we grow up people.
+`<noscript>` has been around for 20 plus years and hardly anyone uses it. This week it would have saved me an hour.
 
-`<noscript>` has been around for 20+ years and hardly anyone uses it.
+This morning I tried logging into two different bank accounts and was hit with a surprise.
 
-This morning, I tried logging into two different bank accounts and was hit with a surprise.
+Bank 1 sat there and did nothing. I entered my username and password, pressed the button, and the page just sat there. Repeated attempts changed nothing. Developer tools showed no failed request I could act on. I cleared the cache out of habit, which also changed nothing.
 
-Bank 1's account login just sat there, and did nothing, and repeated, futile attempts to try to log in.  The developer tools weren't helpful.  I tried clearing the cache.
+Bank 2 was sort of successful, then left me on an empty white page that no amount of refreshing would fix.
 
-Bank 2's account login was sort of successful, but then I was met with an empty, white page, that no amount of frantic refreshing would fix.
+Had I been hacked? No. I realized my browser JavaScript was disabled from some testing the night before.
 
-Had I been hacked?
+Both banks had assumed JavaScript would always run, and neither had a fallback message when it did not.
 
-No.
+## 1. Two banks, two silent failures
 
-I realized my browser's JavaScript was disabled.
+The details matter because they are so common.
+
+Bank 1 used a JavaScript bound submit handler with no plain form action behind it. Without JavaScript, the button was decoration. There was no error because from the browser perspective nothing had been asked to happen.
+
+Bank 2 did a little more, then stopped halfway. It served the app shell and waited for a client bundle to hydrate the account view. The bundle never ran, so the shell stayed blank. Again, no error, because the failure mode was never coded as a state.
+
+In both cases the missing piece was not fancy progressive enhancement. It was one sentence: this page needs JavaScript to continue, or better, here is the limited version that works without it.
+
+## 2. What a login page owes you without JavaScript
+
+Login is the worst place for a silent failure. It is the one flow where the user is already anxious, already time constrained, and already primed to suspect an attack.
+
+A login page without JavaScript should do three things:
+
+* Say plainly that scripting is off or failed to load
+* Preserve a working path if one exists, usually a plain HTML form post
+* Never leave the user staring at a dead button or a blank shell
+
+That is exactly what `noscript` is for. It only renders when scripting is unavailable, so it costs nothing for the normal path and speaks up only when needed.
+
+### What good looks like
+
+Good is boring. A short notice at the top of the form, in plain HTML, styled to match the page. No modal, no redirect to a help article, no console only warning.
+
+Something like: JavaScript is off, so this page is running in limited mode. You can still sign in, but some checks will happen after you submit instead of inline.
+
+The user now has a mental model. The developer now has fewer support tickets that start with your site is broken.
+
+## 3. The minimal pattern that still works
+
+The durable pattern is a real form first, then enhancement on top.
+
+Serve a form with a real `action` and method `post`, with labels and inputs that submit without any script. Then add JavaScript to intercept the submit for validation, nicer errors, or a fetch based flow. If the script fails, the form still posts.
+
+Inside that page, `noscript` covers the gap between expectation and reality:
+
+```html
+<form action="/login" method="post">
+  <label for="user">Username</label>
+  <input id="user" name="user" autocomplete="username" required>
+  <label for="pass">Password</label>
+  <input id="pass" name="pass" type="password" autocomplete="current-password" required>
+  <button type="submit">Sign in</button>
+  <noscript>
+    <p class="notice">JavaScript is disabled. You can still sign in. Inline validation and passkey options are unavailable in this mode.</p>
+  </noscript>
+</form>
+```
+
+Nothing here is clever. That is the point. The form works in Lynx, in a locked down corporate browser, in a content blocker false positive, and during that brief window when your CDN bundle 404s after a deploy.
+
+If you truly cannot offer a no script path, for example because the flow requires WebCrypto or WebAuthn, then `noscript` should say that directly and point to an alternative, such as a phone number or a lite domain. A clear dead end beats a mysterious one.
+
+## 4. Why this still matters in 2026
+
+Most users have JavaScript on. That misses the point in three ways.
+
+First, disabled is not the only off. Scripts fail to download, get blocked by extensions, crash on low memory phones, or get stopped by a corporate policy. From the page perspective, all of those look like off.
+
+Second, critical flows amplify small failure rates. If one in a thousand logins hits a script failure, and login is the gate to everything else, that is a thousand confused users blaming your backend.
+
+Third, the fix is cheap. A `noscript` block and a real form action take minutes to add and almost never need maintenance. Compare that to the debugging session I ran on myself: devtools, cache clear, second bank, second failure, slow realization.
+
+I reenabled JavaScript and both banks worked. That is not a satisfying resolution. A bank should tell me it needs scripting before I start troubleshooting my own machine.
+
+Use the tag. Say what is happening. Leave a working path when you can.
