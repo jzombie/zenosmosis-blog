@@ -1,12 +1,12 @@
 ---
-title: "<noscript> still as relevant as ever"
+title: "`<noscript>` Still as Relevant as Ever"
 date: 2026-12-12T00:00:00Z
-description: "With JavaScript disabled, two bank logins failed without explanation. Login should degrade gracefully, and noscript remains the simplest way to say so."
+description: "With JavaScript disabled, two bank logins failed without explanation. Login should degrade gracefully, and `<noscript>` remains the simplest way to say so."
 tags: ["webdev", "javascript", "html", "progressive-enhancement"]
 draft: false
 ---
 
-`<noscript>` has been around for 20 plus years and hardly anyone uses it. This week it would have saved me an hour.
+`<noscript>` has been around [since HTML 4.0 in 1997](https://www.w3.org/TR/html401/interact/scripts.html#h-18.3.1), almost 30 years, and hardly anyone uses it. This week it would have saved me an hour.
 
 This morning I tried logging into two different bank accounts and was hit with a surprise.
 
@@ -48,6 +48,8 @@ Something like: JavaScript is off, so this page is running in limited mode. You 
 
 The user now has a mental model. The developer now has fewer support tickets that start with your site is broken.
 
+There is irony here. Many teams preach accessibility standards, audit contrast ratios and ARIA roles and focus order, then ship a login that says nothing at all when scripting is unavailable. That is still an accessibility failure, just one that never shows up in the audit. A screen reader user, a keyboard only user, or anyone on a constrained device hits the same dead button I hit. `noscript` is accessibility work in its cheapest form.
+
 ## 3. The minimal pattern that still works
 
 The durable pattern is a real form first, then enhancement on top.
@@ -84,6 +86,10 @@ First, disabled is not the only off. Scripts fail to download, get blocked by ex
 Second, critical flows amplify small failure rates. If one in a thousand logins hits a script failure, and login is the gate to everything else, that is a thousand confused users blaming your backend.
 
 Third, the fix is cheap. A `noscript` block and a real form action take minutes to add and almost never need maintenance. Compare that to the debugging session I ran on myself: devtools, cache clear, second bank, second failure, slow realization.
+
+Fourth, the bots notice too. Crawlers and AI assistants often fetch without running your bundle. They see exactly what I saw, a dead button or an empty shell. A site that requires JavaScript but pretends it works without it is just noise to those readers. Maybe you hate AI, and that is fine. You do not need to care about bots to care about this.
+
+What I hate is a login form that does not work. When two banks fail at the same time, JavaScript being off is the last thing on my mind. My first thought is that I have been hacked. That fear is the real cost of silence.
 
 I reenabled JavaScript and both banks worked. That is not a satisfying resolution. A bank should tell me it needs scripting before I start troubleshooting my own machine.
 
