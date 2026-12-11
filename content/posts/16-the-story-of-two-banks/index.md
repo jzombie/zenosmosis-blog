@@ -1,7 +1,7 @@
 ---
 title: "Two Banks Failed at Once and It Was My Own Browser"
 date: 2026-12-12T00:00:00Z
-description: "With JavaScript disabled, two bank logins failed without explanation. Login should degrade gracefully, and `<noscript>` remains the simplest way to say so."
+description: "Two bank logins failed silently when my browser had JavaScript off. Why <noscript> misses 80% of script failures, and how to stop shipping dead forms."
 tags: ["webdev", "javascript", "html", "progressive-enhancement", "accessibility"]
 draft: false
 ---
@@ -90,19 +90,26 @@ For a login that genuinely requires JavaScript, do not rely on `noscript` alone.
 ```
 
 ```css
-.reveal-slow { opacity: 0; animation: show 0.3s forwards; animation-delay: 3s; }
-@keyframes show { to { opacity: 1; } }
+.reveal-slow { opacity: 0; visibility: hidden; animation: show 0.3s forwards; animation-delay: 3s; }
+@keyframes show { to { opacity: 1; visibility: visible; } }
 ```
 
 ```js
-document.getElementById("login-fallback").remove();
+document.getElementById("login-fallback")?.remove();
 ```
 
-With scripting disabled, `noscript` shows the message at once. With scripting enabled but the bundle failed, the delayed fallback surfaces after a few seconds instead of a blank shell. On a normal load, the bundle removes it before the delay ends, so there is no flicker.
+```html
+<noscript>
+  <style>#login-fallback { display: none; }</style>
+  <p>Sign in needs JavaScript. Turn it on to continue, or use the app or phone line.</p>
+</noscript>
+```
+
+With scripting disabled, `noscript` shows the message at once and the style block keeps the delayed fallback hidden, so there is only one message. With scripting enabled but the bundle failed, the delayed fallback surfaces after a few seconds instead of a blank shell. On a normal load, the bundle removes it before the delay ends, so there is no flicker and screen readers never hear it.
 
 The rule is absolute. A form that requires JavaScript to submit should not even render if JavaScript is not enabled. Period. Render the notice instead. Do not render a dead button and hope the user figures it out.
 
-## 4. Why this keeps mattering as long as JavaScript is relevant
+## 4. What a silent login failure actually costs
 
 Most users have JavaScript on. That misses the point in three ways.
 

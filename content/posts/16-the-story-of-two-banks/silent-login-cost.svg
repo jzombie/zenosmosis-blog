@@ -28,7 +28,7 @@
 <text x="335" y="304" font-size="11" fill="#8b949e" font-family="ui-monospace,monospace" text-anchor="middle">$100K</text>
 <text x="470" y="304" font-size="11" fill="#8b949e" font-family="ui-monospace,monospace" text-anchor="middle">$200K</text>
 <text x="605" y="304" font-size="11" fill="#8b949e" font-family="ui-monospace,monospace" text-anchor="middle">$300K</text>
-<text x="740" y="304" font-size="11" fill="#8b949e" font-family="ui-monospace,monospace" text-anchor="middle">$400K</text>
+<text x="736" y="304" font-size="11" fill="#8b949e" font-family="ui-monospace,monospace" text-anchor="end">$400K</text>
 <rect x="24" y="322" width="712" height="34" rx="6" fill="#141a26" stroke="#3a4150" stroke-width="1"/>
 <text x="40" y="344" font-size="11" fill="#9aa4b2" font-family="ui-monospace,monospace">Formula: Logins x Failure Rate x 23% call rate x $13.50 per contact x 12 months</text>
 <text x="24" y="376" font-size="11" fill="#9aa4b2" font-family="system-ui,sans-serif">Math checks: 1,000,000 x 0.1% = 1,000 failed/mo x 23% = 230 calls/mo x $13.50 x 12 = $37,260.</text>
