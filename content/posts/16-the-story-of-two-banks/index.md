@@ -26,11 +26,11 @@ The details matter because they are so common.
 
 Bank 1 used a JavaScript bound submit handler with no plain form action behind it. Without JavaScript, the button was decoration. There was no error because from the browser perspective nothing had been asked to happen.
 
-Bank 2 did a little more, then stopped halfway. It served the app shell and waited for a client bundle to hydrate the account view. The bundle never ran, so the shell stayed blank. Again, no error, because the failure mode was never coded as a state.
+Bank 2 did a little more, then stopped halfway. It served the app shell and waited for a client bundle to hydrate the account view. The bundle never ran, so the shell stayed blank. Again, no error, because the failure mode was never coded as a state. A web that leads to a blank page is a dead end.
 
 In both cases the missing piece was not fancy progressive enhancement. It was one sentence: this page needs JavaScript to continue, or better, here is the limited version that works without it.
 
-## 2. What a login page owes you without JavaScript
+## 2. Do not ship a flow that leads to a dead end
 
 Login is the worst place for a silent failure. It is the one flow where the user is already anxious, already time constrained, and already primed to suspect an attack.
 
@@ -77,7 +77,7 @@ Neither bank did this. Here is what a working version would have looked like. Wi
 
 Nothing here is clever. That is the point. The form itself still posts in Lynx, in a locked down corporate browser, and during that brief window when your CDN bundle 404s after a deploy. Note the `noscript` notice itself will not render in those bundle failure cases when scripting is still enabled. The postable form is what saves you there, which is why it comes first.
 
-That notice is honest only because this form has a real action behind it. The banks had no such path, which is why their only honest message was the hard stop in [section 2](#2-what-a-login-page-owes-you-without-javascript).
+That notice is honest only because this form has a real action behind it. The banks had no such path, which is why their only honest message was the hard stop in [section 2](#2-do-not-ship-a-flow-that-leads-to-a-dead-end).
 
 If you truly cannot offer a no script path, for example because the flow requires WebCrypto or WebAuthn, then `noscript` should say that directly and point to an alternative, such as a phone number or a lite domain. A clear dead end beats a mysterious one.
 
