@@ -81,7 +81,7 @@ That notice is honest only because this form has a real action behind it. The ba
 
 If you truly cannot offer a no script path, for example because the flow requires WebCrypto or WebAuthn, then `noscript` should say that directly and point to an alternative, such as a phone number or a lite domain. A clear dead end beats a mysterious one.
 
-For a login that genuinely requires JavaScript, do not rely on `noscript` alone. That fallback pattern is one way to start, but the preferred solution is to not put the form in the HTML at all. Render the fallback in the HTML by default, let React render the form only after boot, and let the booted bundle remove the fallback. That is what catches the 79.5 percent case where scripting is enabled but the bundle never arrives:
+For a login that genuinely requires JavaScript, do not rely on `noscript` alone. Do not put the form in the HTML at all. Render the fallback in the HTML by default, let React render the form only after boot, and let the booted bundle remove the fallback. That is what catches the 79.5 percent case where scripting is enabled but the bundle never arrives:
 
 ```html
 <div id="root"></div>
