@@ -18,19 +18,23 @@
 <text x="24" y="188" font-size="11" fill="#9aa4b2" font-family="system-ui,sans-serif">Illustrative model, USD per year. Applies Lightico access-issue rate to JS failure rates.</text>
 <text x="24" y="220" font-size="12" font-weight="700" fill="#e6e9ee" font-family="system-ui,sans-serif">Conservative (0.1%)</text>
 <text x="24" y="238" font-size="11" fill="#9aa4b2" font-family="system-ui,sans-serif">1 in 1,000, 1,000 failed/mo</text>
-<rect x="200" y="206" width="60" height="26" rx="3" fill="#3c8fe0"/>
-<text x="268" y="224" font-size="12" font-weight="700" fill="#e6e9ee" font-family="system-ui,sans-serif">$37,260 / yr (230 calls/mo)</text>
+<rect x="200" y="206" width="50" height="26" rx="3" fill="#3c8fe0"/>
+<text x="258" y="224" font-size="12" font-weight="700" fill="#e6e9ee" font-family="system-ui,sans-serif">$37,260 / yr (230 calls/mo)</text>
 <text x="24" y="272" font-size="12" font-weight="700" fill="#e6e9ee" font-family="system-ui,sans-serif">Empirical web rate (1.0%)</text>
 <text x="24" y="290" font-size="11" fill="#9aa4b2" font-family="system-ui,sans-serif">GOV.UK and BuzzFeed, 10,000 failed/mo</text>
 <rect x="200" y="258" width="503" height="26" rx="3" fill="#e5484d"/>
 <text x="420" y="276" font-size="12" font-weight="700" fill="#ffffff" font-family="system-ui,sans-serif">$372,600 / yr (2,300 calls/mo)</text>
-<text x="200" y="304" font-size="11" fill="#6b7684" font-family="ui-monospace,monospace">$0                          $100K                          $200K                          $300K                          $400K</text>
+<text x="200" y="304" font-size="11" fill="#8b949e" font-family="ui-monospace,monospace" text-anchor="middle">$0</text>
+<text x="335" y="304" font-size="11" fill="#8b949e" font-family="ui-monospace,monospace" text-anchor="middle">$100K</text>
+<text x="470" y="304" font-size="11" fill="#8b949e" font-family="ui-monospace,monospace" text-anchor="middle">$200K</text>
+<text x="605" y="304" font-size="11" fill="#8b949e" font-family="ui-monospace,monospace" text-anchor="middle">$300K</text>
+<text x="740" y="304" font-size="11" fill="#8b949e" font-family="ui-monospace,monospace" text-anchor="middle">$400K</text>
 <rect x="24" y="322" width="712" height="34" rx="6" fill="#141a26" stroke="#3a4150" stroke-width="1"/>
 <text x="40" y="344" font-size="11" fill="#9aa4b2" font-family="ui-monospace,monospace">Formula: Logins x Failure Rate x 23% call rate x $13.50 per contact x 12 months</text>
 <text x="24" y="376" font-size="11" fill="#9aa4b2" font-family="system-ui,sans-serif">Math checks: 1,000,000 x 0.1% = 1,000 failed/mo x 23% = 230 calls/mo x $13.50 x 12 = $37,260.</text>
 <text x="24" y="392" font-size="11" fill="#9aa4b2" font-family="system-ui,sans-serif">1.0% = 10,000 failed/mo x 23% = 2,300 calls/mo x $13.50 x 12 = $372,600. Before churn or regulatory cost.</text>
 <text x="24" y="420" font-size="11" fill="#9aa4b2" font-family="system-ui,sans-serif">Lightico rate covers cumbersome security lockouts, applied here as an illustrative proxy for silent JS failures.</text>
 <text x="24" y="436" font-size="11" fill="#9aa4b2" font-family="system-ui,sans-serif">BuzzFeed 1% is Ian Feather 2018 (about 13M failed JS requests per month), historical. GOV.UK is Oct 2013.</text>
-<text x="24" y="464" font-size="11" fill="#6b7684" font-family="system-ui,sans-serif">Data sources: Gartner Benchmarks Feb 2024 (doc 5164231, via public summaries, paywalled primary);</text>
-<text x="24" y="480" font-size="11" fill="#6b7684" font-family="system-ui,sans-serif">Lightico survey of 1,329 US consumers; YUJ Designs Mobile Banking UX, June 2026.</text>
+<text x="24" y="464" font-size="11" fill="#8b949e" font-family="system-ui,sans-serif">Data sources: Gartner Benchmarks Feb 2024 (doc 5164231, via public summaries, paywalled primary);</text>
+<text x="24" y="480" font-size="11" fill="#8b949e" font-family="system-ui,sans-serif">Lightico survey of 1,329 US consumers; YUJ Designs Mobile Banking UX, June 2026.</text>
 </svg>

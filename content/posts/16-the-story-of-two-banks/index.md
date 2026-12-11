@@ -6,8 +6,6 @@ tags: ["webdev", "javascript", "html", "progressive-enhancement", "accessibility
 draft: false
 ---
 
-[`<noscript>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/noscript) has been around [since HTML 4.0 in 1997](https://www.w3.org/TR/html40/interact/scripts.html#h-18.3.1), almost 30 years, and hardly anyone uses it. This week it would have saved me an hour.
-
 This morning I tried logging into two different bank accounts and was hit with a surprise.
 
 Bank 1 sat there and did nothing. I entered my username and password, pressed the button, and the page just sat there. Repeated attempts changed nothing. Developer tools showed no failed request I could act on. I cleared the cache out of habit, which also changed nothing.
@@ -17,6 +15,8 @@ Bank 2 was sort of successful, then left me on an empty white page that no amoun
 Out of frustration I even called tech support. The answer was did you try the app, followed by an article about using the VPN. Neither had anything to do with a login button that never fired.
 
 Had I been hacked? No. I realized my browser JavaScript was disabled from some testing the night before.
+
+[`<noscript>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/noscript) has been around [since HTML 4.0 in 1997](https://www.w3.org/TR/html40/interact/scripts.html#h-18.3.1), almost 30 years, and hardly anyone uses it. This week it would have saved me an hour.
 
 Both banks had assumed JavaScript would always run, and neither had a fallback message when it did not.
 
@@ -75,17 +75,36 @@ Neither bank did this. Here is what a working version would have looked like. Wi
 </form>
 ```
 
-Nothing here is clever. That is the point. The form itself still posts in Lynx, in a locked down corporate browser, and during that brief window when your CDN bundle 404s after a deploy. Note the `noscript` notice itself will not render in those bundle failure cases when scripting is still enabled. The postable form is what saves you there, which is why it comes first.
+Nothing here is clever. That is the point. The form itself still posts in [Lynx](https://github.com/jzombie/docker-lynx), in a locked down corporate browser, and during that brief window when your CDN bundle 404s after a deploy. Note the `noscript` notice itself will not render in those bundle failure cases when scripting is still enabled. The postable form is what saves you there, which is why it comes first.
 
 That notice is honest only because this form has a real action behind it. The banks had no such path, which is why their only honest message was the hard stop in [section 2](#2-do-not-ship-a-flow-that-leads-to-a-dead-end).
 
 If you truly cannot offer a no script path, for example because the flow requires WebCrypto or WebAuthn, then `noscript` should say that directly and point to an alternative, such as a phone number or a lite domain. A clear dead end beats a mysterious one.
 
+For a login that genuinely requires JavaScript, do not rely on `noscript` alone. Render the fallback in the HTML by default and let the booted bundle remove it. That is what catches the 79.5 percent case where scripting is enabled but the bundle never arrives:
+
+```html
+<div id="login-fallback" class="reveal-slow">
+  <p>Sign in did not load. Check that JavaScript is on, then try again or use the app.</p>
+</div>
+```
+
+```css
+.reveal-slow { opacity: 0; animation: show 0.3s forwards; animation-delay: 3s; }
+@keyframes show { to { opacity: 1; } }
+```
+
+```js
+document.getElementById("login-fallback").remove();
+```
+
+With scripting disabled, `noscript` shows the message at once. With scripting enabled but the bundle failed, the delayed fallback surfaces after a few seconds instead of a blank shell. On a normal load, the bundle removes it before the delay ends, so there is no flicker.
+
 The rule is absolute. A form that requires JavaScript to submit should not even render if JavaScript is not enabled. Period. Render the notice instead. Do not render a dead button and hope the user figures it out.
 
 ## 4. Why this keeps mattering as long as JavaScript is relevant
 
-Most users have JavaScript on. That misses the point in four ways.
+Most users have JavaScript on. That misses the point in three ways.
 
 First, disabled is not the only failure. Scripts fail to download, get blocked by extensions, crash on low memory phones, or get stopped by a corporate policy. Crucially, `noscript` does not render in those cases. Only a real postable form saves you there.
 
@@ -93,15 +112,13 @@ First, disabled is not the only failure. Scripts fail to download, get blocked b
 
 The numbers above come from the [GOV.UK beacon study from October 2013](https://gds.blog.gov.uk/2013/10/21/how-many-people-are-missing-out-on-javascript-enhancement/): 509,314 base requests, 503,872 with script, 1,113 with noscript, 4,329 with neither. The 0.85 percent bucket is noisy by the author admission and includes abandonment and pre-load, but the split has held as a caution. The weight numbers are [HTTP Archive Web Almanac 2025, Page Weight](https://almanac.httparchive.org/en/2025/page-weight): median desktop home page JavaScript 697 KB against HTML 22 KB, 31.7 times heavier, with 2,003 KB at the 90th percentile.
 
-Second, critical flows amplify small failure rates. If one in a thousand logins hits a script failure, and login is the gate to everything else, that is a thousand confused users blaming your backend.
+Second, critical flows amplify small failure rates. At one million monthly logins, even a one in a thousand script failure rate produces a thousand confused users blaming your backend. Those users do not file careful bug reports. Many quietly decide the bank feels broken and move their money, which is why the churn figure in the chart below belongs in this section.
 
 Third, the fix is cheap. A `noscript` block and a real form action take minutes to add and almost never need maintenance. Compare that to the debugging session I ran on myself: devtools, cache clear, second bank, second failure, slow realization.
 
 ![Silent login failures can cost 37K to 373K a year in support calls alone](silent-login-cost.svg)
 
 That model is illustrative, not a direct measurement of JavaScript failures. It applies the [Lightico survey of 1,329 US consumers](https://www.lightico.com/blog/new-survey-banks-are-losing-business-due-to-bulky-security-measures), where 23 percent call support and 46 percent retry after an access issue, to a 0.1 percent conservative and a 1.0 percent empirical failure rate, at the [Gartner February 2024 median of $13.50 per assisted contact versus $1.84 self-service](https://www.gartner.com/en/documents/5164231). The ~33 percent churn figure is [YUJ Designs Mobile Banking UX, June 2026](https://www.yujdesigns.com/blog/mobile-banking-ux/), agency cited research. The historical 1.0 percent web rate pairs GOV.UK 2013 with BuzzFeed engineer Ian Feather in 2018, about 13 million failed script requests per month.
-
-Fourth, the bots notice too. Crawlers and AI assistants often fetch without running your bundle. They see exactly what I saw, a dead button or an empty shell. A site that requires JavaScript but pretends it works without it is just noise to those readers. Maybe you hate AI, and that is fine. You do not need to care about bots to care about this.
 
 What I hate is a login form that does not work. When two banks fail at the same time, JavaScript being off is the last thing on my mind. My first thought is that something large has failed, a wide outage or a coordinated attack on the financial system. That fear is the real cost of silence.
 

@@ -31,8 +31,8 @@
 <text x="24" y="418" font-size="11" fill="#9aa4b2" font-family="system-ui,sans-serif">Top: UK Government Digital Service benchmark, Oct 2013. 509,314 base image requests,</text>
 <text x="24" y="434" font-size="11" fill="#9aa4b2" font-family="system-ui,sans-serif">503,872 script image, 1,113 noscript image, 4,329 neither. Bottom: 2025 medians are desktop</text>
 <text x="24" y="450" font-size="11" fill="#9aa4b2" font-family="system-ui,sans-serif">home page transfer sizes. Mobile medians differ: JS 632 KB, HTML 22 KB.</text>
-<text x="24" y="478" font-size="11" fill="#6b7684" font-family="system-ui,sans-serif">Data sources: GDS “How many people are missing out on JavaScript enhancement” (2013);</text>
-<text x="24" y="494" font-size="11" fill="#6b7684" font-family="system-ui,sans-serif">HTTP Archive Web Almanac 2025, Page Weight. 2013 figures are historical; no newer public beacon exists.</text>
+<text x="24" y="478" font-size="11" fill="#8b949e" font-family="system-ui,sans-serif">Data sources: GDS “How many people are missing out on JavaScript enhancement” (2013);</text>
+<text x="24" y="494" font-size="11" fill="#8b949e" font-family="system-ui,sans-serif">HTTP Archive Web Almanac 2025, Page Weight. 2013 figures are historical; no newer public beacon exists.</text>
 <text x="24" y="522" font-size="11" fill="#3c8fe0" font-family="system-ui,sans-serif">gds.blog.gov.uk/2013/10/21/how-many-people-are-missing-out-on-javascript-enhancement</text>
 <text x="24" y="538" font-size="11" fill="#3c8fe0" font-family="system-ui,sans-serif">almanac.httparchive.org/en/2025/page-weight</text>
 </svg>
