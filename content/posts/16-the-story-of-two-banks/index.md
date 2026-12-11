@@ -109,4 +109,4 @@ I reenabled JavaScript and both banks worked. That is not a satisfying resolutio
 
 You could critique this post and find more accessibility work to do, and my own properties surely have their own gaps. Fair. The point is narrower. I am not pretending to give you financial access and then handing you a blank screen with no recourse.
 
-Think like a systems engineer chasing a leak. Every silent failure is pressure escaping where you are not watching. Use the tag. Say what is happening. Leave a working path when you can. Own your errors. Nobody should ever stare at a white screen or a login button that just does not work. Trace every failure mode until there is nowhere left for users to disappear.
+Think like a plumber chasing a leak. Every silent failure is pressure escaping where you are not watching. Use the tag. Say what is happening. Leave a working path when you can. Own your errors. Nobody should ever stare at a white screen or a login button that just does not work. Trace every failure mode until there is nowhere left for users to disappear.
