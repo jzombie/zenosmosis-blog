@@ -1,5 +1,5 @@
 ---
-title: "`<noscript>` Still as Relevant as Ever"
+title: "Two Banks Failed at Once and It Was My Own Browser"
 date: 2026-12-12T00:00:00Z
 description: "With JavaScript disabled, two bank logins failed without explanation. Login should degrade gracefully, and `<noscript>` remains the simplest way to say so."
 tags: ["webdev", "javascript", "html", "progressive-enhancement"]
