@@ -89,7 +89,7 @@ Third, the fix is cheap. A `noscript` block and a real form action take minutes 
 
 Fourth, the bots notice too. Crawlers and AI assistants often fetch without running your bundle. They see exactly what I saw, a dead button or an empty shell. A site that requires JavaScript but pretends it works without it is just noise to those readers. Maybe you hate AI, and that is fine. You do not need to care about bots to care about this.
 
-What I hate is a login form that does not work. When two banks fail at the same time, JavaScript being off is the last thing on my mind. My first thought is that I have been hacked. That fear is the real cost of silence.
+What I hate is a login form that does not work. When two banks fail at the same time, JavaScript being off is the last thing on my mind. My first thought is that something large has failed, a wide outage or a coordinated attack on the financial system. That fear is the real cost of silence.
 
 I reenabled JavaScript and both banks worked. That is not a satisfying resolution. A bank should tell me it needs scripting before I start troubleshooting my own machine.
 
