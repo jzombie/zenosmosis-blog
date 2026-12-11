@@ -3,7 +3,7 @@ title: "<noscript> still as relevant as ever"
 date: 2026-12-12T00:00:00Z
 description: ""
 tags: ["webdev", "javascript"]
-draft: false
+draft: true
 ---
 
 It's time we grow up people.
