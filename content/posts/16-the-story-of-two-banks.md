@@ -6,13 +6,15 @@ tags: ["webdev", "javascript", "html", "progressive-enhancement"]
 draft: false
 ---
 
-`<noscript>` has been around [since HTML 4.0 in 1997](https://www.w3.org/TR/html401/interact/scripts.html#h-18.3.1), almost 30 years, and hardly anyone uses it. This week it would have saved me an hour.
+`<noscript>` has been around [since HTML 4.0 in 1997](https://www.w3.org/TR/html40/interact/scripts.html#h-18.3.1), almost 30 years, and hardly anyone uses it. This week it would have saved me an hour.
 
 This morning I tried logging into two different bank accounts and was hit with a surprise.
 
 Bank 1 sat there and did nothing. I entered my username and password, pressed the button, and the page just sat there. Repeated attempts changed nothing. Developer tools showed no failed request I could act on. I cleared the cache out of habit, which also changed nothing.
 
 Bank 2 was sort of successful, then left me on an empty white page that no amount of refreshing would fix.
+
+Out of frustration I even called tech support. The answer was did you try the app, followed by an article about using the VPN. Neither had anything to do with a login button that never fired.
 
 Had I been hacked? No. I realized my browser JavaScript was disabled from some testing the night before.
 
@@ -34,17 +36,19 @@ Login is the worst place for a silent failure. It is the one flow where the user
 
 A login page without JavaScript should do three things:
 
-* Say plainly that scripting is off or failed to load
+* Say plainly when scripting is off
 * Preserve a working path if one exists, usually a plain HTML form post
 * Never leave the user staring at a dead button or a blank shell
 
-That is exactly what `noscript` is for. It only renders when scripting is unavailable, so it costs nothing for the normal path and speaks up only when needed.
+That is exactly what `noscript` is for. Per spec it only renders when scripting is disabled or unsupported for that page. It does not render when scripting is enabled but a bundle fails to download, gets blocked, or crashes at runtime. That distinction matters, and it is why the working form matters more than the message.
 
 ### What good looks like
 
 Good is boring. A short notice at the top of the form, in plain HTML, styled to match the page. No modal, no redirect to a help article, no console only warning.
 
-Something like: JavaScript is off, so this page is running in limited mode. You can still sign in, but some checks will happen after you submit instead of inline.
+Something like: JavaScript is off, so sign in cannot continue on this page. This login requires scripting to run. Turn it back on to continue.
+
+That is an immediate fail, and it should look like one. Do not leave the dead form on screen next to that message.
 
 The user now has a mental model. The developer now has fewer support tickets that start with your site is broken.
 
@@ -54,9 +58,9 @@ There is irony here. Many teams preach accessibility standards, audit contrast r
 
 The durable pattern is a real form first, then enhancement on top.
 
-Serve a form with a real `action` and method `post`, with labels and inputs that submit without any script. Then add JavaScript to intercept the submit for validation, nicer errors, or a fetch based flow. If the script fails, the form still posts.
+Serve a form with a real `action` and method `post`, with labels and inputs that submit without any script. Then add JavaScript to intercept the submit for validation, nicer errors, or a fetch based flow. If the enhancement script fails, the form still posts.
 
-Inside that page, `noscript` covers the gap between expectation and reality:
+Inside that page, `noscript` covers one specific gap, scripting disabled or unsupported at page load:
 
 ```html
 <form action="/login" method="post">
@@ -71,7 +75,7 @@ Inside that page, `noscript` covers the gap between expectation and reality:
 </form>
 ```
 
-Nothing here is clever. That is the point. The form works in Lynx, in a locked down corporate browser, in a content blocker false positive, and during that brief window when your CDN bundle 404s after a deploy.
+Nothing here is clever. That is the point. The form itself still posts in Lynx, in a locked down corporate browser, and during that brief window when your CDN bundle 404s after a deploy. Note the `noscript` notice itself will not render in those bundle failure cases when scripting is still enabled. The postable form is what saves you there, which is why it comes first.
 
 If you truly cannot offer a no script path, for example because the flow requires WebCrypto or WebAuthn, then `noscript` should say that directly and point to an alternative, such as a phone number or a lite domain. A clear dead end beats a mysterious one.
 
@@ -79,9 +83,9 @@ The rule is absolute. A form that requires JavaScript to submit should not even 
 
 ## 4. Why this keeps mattering as long as JavaScript is relevant
 
-Most users have JavaScript on. That misses the point in three ways.
+Most users have JavaScript on. That misses the point in four ways.
 
-First, disabled is not the only off. Scripts fail to download, get blocked by extensions, crash on low memory phones, or get stopped by a corporate policy. From the page perspective, all of those look like off.
+First, disabled is not the only failure. Scripts fail to download, get blocked by extensions, crash on low memory phones, or get stopped by a corporate policy. Crucially, `noscript` does not render in those cases. Only a real postable form saves you there.
 
 Second, critical flows amplify small failure rates. If one in a thousand logins hits a script failure, and login is the gate to everything else, that is a thousand confused users blaming your backend.
 
