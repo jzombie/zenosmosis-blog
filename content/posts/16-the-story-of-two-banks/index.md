@@ -6,7 +6,7 @@ tags: ["webdev", "javascript", "html", "progressive-enhancement", "accessibility
 draft: false
 ---
 
-`<noscript>` has been around [since HTML 4.0 in 1997](https://www.w3.org/TR/html40/interact/scripts.html#h-18.3.1), almost 30 years, and hardly anyone uses it. This week it would have saved me an hour.
+[`<noscript>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/noscript) has been around [since HTML 4.0 in 1997](https://www.w3.org/TR/html40/interact/scripts.html#h-18.3.1), almost 30 years, and hardly anyone uses it. This week it would have saved me an hour.
 
 This morning I tried logging into two different bank accounts and was hit with a surprise.
 
