@@ -2,7 +2,7 @@
 title: "Two Banks Failed at Once and It Was My Own Browser"
 date: 2026-12-12T00:00:00Z
 description: "With JavaScript disabled, two bank logins failed without explanation. Login should degrade gracefully, and `<noscript>` remains the simplest way to say so."
-tags: ["webdev", "javascript", "html", "progressive-enhancement"]
+tags: ["webdev", "javascript", "html", "progressive-enhancement", "accessibility"]
 draft: false
 ---
 
@@ -87,9 +87,17 @@ Most users have JavaScript on. That misses the point in four ways.
 
 First, disabled is not the only failure. Scripts fail to download, get blocked by extensions, crash on low memory phones, or get stopped by a corporate policy. Crucially, `noscript` does not render in those cases. Only a real postable form saves you there.
 
+![Nearly 80 percent of non-JavaScript visits never trigger a noscript tag](noscript-blind-spot.svg)
+
+The numbers above come from the [GOV.UK beacon study from October 2013](https://gds.blog.gov.uk/2013/10/21/how-many-people-are-missing-out-on-javascript-enhancement/): 509,314 base requests, 503,872 with script, 1,113 with noscript, 4,329 with neither. The 0.85 percent bucket is noisy by the author admission and includes abandonment and pre-load, but the split has held as a caution. The weight numbers are [HTTP Archive Web Almanac 2025, Page Weight](https://almanac.httparchive.org/en/2025/page-weight): median desktop home page JavaScript 697 KB against HTML 22 KB, 31.7 times heavier, with 2,003 KB at the 90th percentile.
+
 Second, critical flows amplify small failure rates. If one in a thousand logins hits a script failure, and login is the gate to everything else, that is a thousand confused users blaming your backend.
 
 Third, the fix is cheap. A `noscript` block and a real form action take minutes to add and almost never need maintenance. Compare that to the debugging session I ran on myself: devtools, cache clear, second bank, second failure, slow realization.
+
+![Silent login failures can cost 37K to 373K a year in support calls alone](silent-login-cost.svg)
+
+That model is illustrative, not a direct measurement of JavaScript failures. It applies the [Lightico survey of 1,329 US consumers](https://www.lightico.com/blog/new-survey-banks-are-losing-business-due-to-bulky-security-measures), where 23 percent call support and 46 percent retry after an access issue, to a 0.1 percent conservative and a 1.0 percent empirical failure rate, at the [Gartner February 2024 median of $13.50 per assisted contact versus $1.84 self-service](https://www.gartner.com/en/documents/5164231). The ~33 percent churn figure is [YUJ Designs Mobile Banking UX, June 2026](https://www.yujdesigns.com/blog/mobile-banking-ux/), agency cited research. The historical 1.0 percent web rate pairs GOV.UK 2013 with BuzzFeed engineer Ian Feather in 2018, about 13 million failed script requests per month.
 
 Fourth, the bots notice too. Crawlers and AI assistants often fetch without running your bundle. They see exactly what I saw, a dead button or an empty shell. A site that requires JavaScript but pretends it works without it is just noise to those readers. Maybe you hate AI, and that is fine. You do not need to care about bots to care about this.
 
