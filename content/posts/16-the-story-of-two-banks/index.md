@@ -60,7 +60,7 @@ The durable pattern is a real form first, then enhancement on top.
 
 Serve a form with a real `action` and method `post`, with labels and inputs that submit without any script. Then add JavaScript to intercept the submit for validation, nicer errors, or a fetch based flow. If the enhancement script fails, the form still posts.
 
-Inside that page, `noscript` covers one specific gap, scripting disabled or unsupported at page load:
+Neither bank did this. Here is what a working version would have looked like. With this code, I would still have been able to sign in. Inside that fixed page, `noscript` covers one specific gap, scripting disabled or unsupported at page load:
 
 ```html
 <form action="/login" method="post">
@@ -76,6 +76,8 @@ Inside that page, `noscript` covers one specific gap, scripting disabled or unsu
 ```
 
 Nothing here is clever. That is the point. The form itself still posts in Lynx, in a locked down corporate browser, and during that brief window when your CDN bundle 404s after a deploy. Note the `noscript` notice itself will not render in those bundle failure cases when scripting is still enabled. The postable form is what saves you there, which is why it comes first.
+
+That notice is honest only because this form has a real action behind it. The banks had no such path, which is why their only honest message was the hard stop in [section 2](#2-what-a-login-page-owes-you-without-javascript).
 
 If you truly cannot offer a no script path, for example because the flow requires WebCrypto or WebAuthn, then `noscript` should say that directly and point to an alternative, such as a phone number or a lite domain. A clear dead end beats a mysterious one.
 
