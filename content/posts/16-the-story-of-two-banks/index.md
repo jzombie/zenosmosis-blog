@@ -4,8 +4,8 @@ date: 2026-12-11T00:00:00Z
 description: "Is your bank hemorrhaging cash over a dead login button? Two silent failures, a useless support call, and the ten-minute fix nobody ships."
 tags: ["webdev", "javascript", "react", "html", "progressive-enhancement", "accessibility"]
 draft: false
+devto_id: 5243148
 ---
-
 This morning I tried logging into two different bank accounts and was hit with a surprise.
 
 Bank 1 sat there and did nothing. I entered my username and password, pressed the button, and the page just sat there. Repeated attempts changed nothing. Developer tools showed no failed request I could act on. I cleared the cache out of habit, which also changed nothing.
