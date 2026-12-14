@@ -38,6 +38,20 @@ try:
 except ImportError:
     yaml = None  # type: ignore
 
+try:
+    import marko
+    from marko.block import HTMLBlock as _HTMLBlock
+    from marko.block import LinkRefDef as _LinkRefDef
+    from marko.inline import AutoLink as _AutoLink
+    from marko.inline import Image as _MarkoImage
+    from marko.inline import InlineHTML as _InlineHTML
+    from marko.inline import Link as _MarkoLink
+    from marko.md_renderer import MarkdownRenderer
+except ImportError as e:
+    raise SystemExit("::error ::marko is required: pip install 'marko==2.2.5'") from e
+
+_MARKO_MD = marko.Markdown(renderer=MarkdownRenderer, extensions=["gfm"])
+
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT_DIR = ROOT / "content" / "posts"
 DEFAULT_STATE = ROOT / ".devto.json"
@@ -52,8 +66,12 @@ MAX_RETRY_WAIT = float(os.environ.get("DEVTO_MAX_RETRY_WAIT", "120.0"))
 
 FRONTMATTER_RE = re.compile(r"^---\s*\r?\n(.*?)\r?\n---\s*\r?\n(.*)$", re.DOTALL)
 TOML_MARKER = "+++"
-IMAGE_RE = re.compile(r"(!\[[^\]]*\]\()([^)\s]+)([^)]*\))")
-FENCE_OPEN_RE = re.compile(r"^\s*(`{3,}|~{3,})")
+HTML_TAG_RE = re.compile(r"<[a-zA-Z][^>]*>")
+HTML_ATTR_RE = re.compile(
+    r'(\s+(href|src)\s*=\s*(["\']))([^"\'\s>]+)(\3)',
+    re.IGNORECASE,
+)
+ABSOLUTE_URI_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
 
 
 def parse_frontmatter(text: str) -> tuple[dict, str]:
@@ -250,17 +268,36 @@ def canonical_for(slug: str, fm: dict) -> str:
     return f"{CANONICAL_BASE}/posts/{slug}/"
 
 
-def rewrite_relative_images(body: str, canonical: str, post_dir: Path | None = None) -> str:
-    """Rewrite relative image targets against the post canonical URL.
+def _should_skip_target(target: str) -> bool:
+    """True for fragments, absolute URIs (http, mailto, tel, data, ...)."""
+    if not target or target.startswith("#"):
+        return True
+    return bool(ABSOLUTE_URI_RE.match(target))
 
-    Skips fenced code blocks detected by a line-start fence state
-    machine (``` or ~~~), so inline backticks cannot flip parity.
+
+def rewrite_relative_urls(body: str, canonical: str, post_dir: Path | None = None) -> str:
+    """Rewrite relative image AND link targets against the post canonical URL.
+
+    The body is parsed with marko (CommonMark + GFM) and Link/Image
+    destinations are rewritten on the AST, so fenced code blocks, inline
+    code spans, and arbitrarily nested constructs can never be corrupted.
+    Link reference definitions and raw HTML href/src attributes are
+    rewritten in place. Absolute HTTP(S) targets, `#fragment` links, and
+    other URI schemes (mailto:, tel:, data:) pass through.
+
     `canonical` is passed straight to urljoin: directory URLs end with
     `/`, file-extension URLs do not (see canonical_for).
 
-    dev.to strips remote SVGs, so a relative `.svg` target falls back
-    to a committed `.png` sibling when one exists on disk (the blog
-    keeps serving the crisp SVG).
+    dev.to strips remote SVGs, so a relative `.svg` image target falls
+    back to a committed `.png` sibling when one exists on disk (the blog
+    keeps serving the crisp SVG). The fallback applies to image
+    references only; hyperlink targets keep `.svg`.
+
+    Note: the body is re-serialized with marko's MarkdownRenderer, which
+    normalizes formatting outside URL targets (code-span delimiters,
+    list spacing, trailing newlines). Because sha_of() hashes body_md,
+    the first live run after deploying marko PUTs normalized Markdown
+    to already-synced articles (one-time resync); later runs are stable.
     """
 
     def svg_fallback(target: str) -> str:
@@ -276,40 +313,81 @@ def rewrite_relative_images(body: str, canonical: str, post_dir: Path | None = N
             return rel_png.as_posix() + target[len(path):]
         return target
 
-    def repl(m: re.Match) -> str:
-        prefix, target, suffix = m.group(1), m.group(2), m.group(3)
-        if target.startswith(("#", "data:")):
-            return m.group(0)
-        if target.startswith(("http://", "https://")):
-            return m.group(0)
+    def _resolve_target(target: str, use_svg_fallback: bool = False) -> str:
+        """Resolve one URL target: skip rules, optional SVG fallback, urljoin."""
+        if _should_skip_target(target):
+            return target
+        if use_svg_fallback:
+            target = svg_fallback(target)
         try:
-            resolved = urllib.parse.urljoin(canonical, svg_fallback(target))
+            return urllib.parse.urljoin(canonical, target)
         except ValueError:
-            return m.group(0)
-        return f"{prefix}{resolved}{suffix}"
+            return target
 
-    out_lines: list[str] = []
-    in_fence = False
-    fence_char = ""
-    fence_len = 0
-    for line in body.splitlines(keepends=True):
-        fm_match = FENCE_OPEN_RE.match(line)
-        if fm_match:
-            mark = fm_match.group(1)
-            if not in_fence:
-                in_fence = True
-                fence_char = mark[0]
-                fence_len = len(mark)
-            elif mark[0] == fence_char and len(mark) >= fence_len and line[fm_match.end():].strip() == "":
-                in_fence = False
-            out_lines.append(line)
-            continue
-        out_lines.append(line if in_fence else IMAGE_RE.sub(repl, line))
-    return "".join(out_lines)
+    def _rewrite_html_attrs(text: str) -> str:
+        def attr_repl(m: re.Match) -> str:
+            prefix, attr_name, target = m.group(1), m.group(2), m.group(4)
+            closing_quote = m.group(5)
+            resolved = _resolve_target(target, attr_name.lower() == "src")
+            return f"{prefix}{resolved}{closing_quote}"
+
+        def tag_repl(tm: re.Match) -> str:
+            return HTML_ATTR_RE.sub(attr_repl, tm.group(0))
+
+        return HTML_TAG_RE.sub(tag_repl, text)
+
+    def _walk(el) -> None:
+        if isinstance(el, _MarkoLink) and not isinstance(el, _AutoLink):
+            el.dest = _resolve_target(el.dest, False)
+        elif isinstance(el, _MarkoImage):
+            el.dest = _resolve_target(el.dest, True)
+        elif isinstance(el, _LinkRefDef):
+            dest = el.dest
+            angled = dest.startswith("<") and dest.endswith(">") and len(dest) > 2
+            inner = dest[1:-1] if angled else dest
+            # Image refs (or refs with no link usage on this page) fall
+            # back .svg -> .png; link-only refs keep .svg.
+            use_fallback = (inner not in link_dests) or (inner in image_dests)
+            resolved = _resolve_target(inner, use_fallback)
+            el.dest = f"<{resolved}>" if angled else resolved
+        elif isinstance(el, _HTMLBlock):
+            el.body = _rewrite_html_attrs(el.body)
+        elif isinstance(el, _InlineHTML):
+            el.children = _rewrite_html_attrs(el.children)
+        for child in getattr(el, "children", None) or []:
+            if not isinstance(child, str):
+                _walk(child)
+
+    def _collect_dests(el, images: set, links: set) -> None:
+        if isinstance(el, _MarkoImage):
+            images.add(el.dest)
+        elif isinstance(el, _MarkoLink) and not isinstance(el, _AutoLink):
+            links.add(el.dest)
+        for child in getattr(el, "children", None) or []:
+            if not isinstance(child, str):
+                _collect_dests(child, images, links)
+
+    doc = _MARKO_MD.parse(body)
+    image_dests: set = set()
+    link_dests: set = set()
+    _collect_dests(doc, image_dests, link_dests)
+    _walk(doc)
+    for label, (dest, title) in list(doc.link_ref_defs.items()):
+        use_fallback = (dest not in link_dests) or (dest in image_dests)
+        doc.link_ref_defs[label] = (
+            _resolve_target(dest, use_fallback),
+            title,
+        )
+    return _MARKO_MD.render(doc).rstrip("\n")
+
+
+def rewrite_relative_images(body: str, canonical: str, post_dir: Path | None = None) -> str:
+    """Backwards-compatible alias for rewrite_relative_urls."""
+    return rewrite_relative_urls(body, canonical, post_dir)
 
 
 def build_body(body: str, canonical: str, post_dir: Path | None = None) -> str:
-    fixed = rewrite_relative_images(body.strip(), canonical, post_dir)
+    fixed = rewrite_relative_urls(body.strip(), canonical, post_dir)
     footer = f"\n\n---\n\n_Originally published at [{CANONICAL_BASE}]({canonical})._\n"
     if "Originally published at" in fixed:
         return fixed + "\n"
