@@ -88,16 +88,16 @@ Behavior:
 - Tracking: `.devto.json` (committed) + `devto_id` frontmatter. After the first real run they map all non-draft posts.
 - Local is source of truth: a later local edit overwrites remote-only edits. Remote delete is not auto-detected; remove its `devto_id` + state entry to re-create (otherwise the next edit 404s).
 - Tags: Forem alphanumeric only, max 4, 30 chars each (`systems-design` becomes `systemsdesign`).
-- Images: relative targets resolved with `urljoin` against the post canonical, so `url:` overrides work. Fenced code blocks are skipped. Remote SVGs are stripped by dev.to, so a relative `.svg` falls back to a committed `.png` sibling when one exists (blog keeps the SVG). PNGs are rendered automatically, see below.
+- Images: relative targets resolved with `urljoin` against the post canonical, so `url:` overrides work. Bodies are parsed with `marko` (CommonMark + GFM), so fenced code blocks and inline code spans are never rewritten. Remote SVGs are stripped by dev.to, so a relative `.svg` falls back to a committed `.png` sibling when one exists (blog keeps the SVG). PNGs are rendered automatically, see below.
 - Canonical: `canonical_url` defaults to `https://blog.zenosmosis.com/posts/<slug>/` (honoring `slug:`/`url:` frontmatter overrides and `DEVTO_CANONICAL_BASE`), plus an "Originally published at" footer. Publish dates are not backfilled; dev.to stamps its own date.
 - Rate limits: ~10 writes/30s. Baseline delay 3.2s (`DEVTO_WRITE_DELAY`), 429/5xx retry with `Retry-After` capped at 120s (`DEVTO_MAX_RETRY_WAIT`). `POST` retries 429 only to avoid duplicate drafts.
 
 Setup:
 
 1. Create a key at `dev.to/settings/extensions`, add it as repo secret `DEVTO_API_KEY`.
-2. The `devto.yml` workflow runs after the `Build and Deploy` workflow succeeds (so image URLs exist), or manually via `workflow_dispatch` with `dry_run` boolean. It installs `pyyaml==6.0.2`, runs the sync, then commits back `.devto.json` and `devto_id` changes.
+2. The `devto.yml` workflow runs after the `Build and Deploy` workflow succeeds (so image URLs exist), or manually via `workflow_dispatch` with `dry_run` boolean. It installs `pyyaml==6.0.2` and `marko==2.2.5`, runs the sync, then commits back `.devto.json` and `devto_id` changes.
 
-Local runs:
+Local runs (requires `pyyaml` and `marko`, e.g. `pip install "pyyaml==6.0.2" "marko==2.2.5"`):
 
 ```bash
 python3 scripts/devto_sync.py --dry-run

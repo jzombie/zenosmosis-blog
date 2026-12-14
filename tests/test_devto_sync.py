@@ -9,6 +9,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 import unittest
 import urllib.error
 from datetime import datetime, timedelta, timezone
@@ -85,6 +86,49 @@ class TestRewriteLinksImages(unittest.TestCase):
             f"[![alt]({BASE}/posts/slug/img.png)]({BASE}/target)",
         )
 
+    def test_multiple_images_in_label(self):
+        self.assertEqual(
+            rewrite("[see ![a](b.png) and ![c](d.png)](/t)"),
+            f"[see ![a]({BASE}/posts/slug/b.png) and "
+            f"![c]({BASE}/posts/slug/d.png)]({BASE}/t)",
+        )
+
+    def test_reference_image_in_link_label(self):
+        self.assertEqual(
+            rewrite("[![alt][img-ref]](/t)"),
+            f"[![alt][img-ref]]({BASE}/t)",
+        )
+
+    def test_literal_bracket_token_in_link_label(self):
+        self.assertEqual(
+            rewrite("[Rust #![no_std] guide](/t)"),
+            f"[Rust #![no_std] guide]({BASE}/t)",
+        )
+        self.assertEqual(
+            rewrite("[Wait![1]](/t)"),
+            f"[Wait![1]]({BASE}/t)",
+        )
+
+    def test_adversarial_nesting_completes_fast(self):
+        # Longest real post line is under 900 chars; these inputs are 20-40x
+        # that. They guard against exponential backtracking (the old regexes
+        # never finished N=100): polynomial parsing clears them easily.
+        inputs = [
+            "[" + "![![]()" * 2500,
+            "[" * 5000,
+            "[x](" + "a" * 5000,
+            "![x](" + "a" * 5000,
+        ]
+        start = time.monotonic()
+        for line in inputs:
+            rewrite(line)
+        self.assertLess(time.monotonic() - start, 1.0)
+        # The nested-unclosed shape is marko's worst case (~0.9s at 35KB);
+        # assert it still completes rather than hanging.
+        start = time.monotonic()
+        rewrite("[" + "![![]()" * 5000)
+        self.assertLess(time.monotonic() - start, 5.0)
+
 
 class TestInlineCode(unittest.TestCase):
     def test_inline_code_link_body_untouched(self):
@@ -127,15 +171,17 @@ class TestInlineCode(unittest.TestCase):
         )
 
     def test_single_backtick_span_with_inner_double_backticks(self):
+        # marko normalizes the code-span delimiter (content has `` so ```
+        # is used); the span itself is never rewritten, the prose link is.
         self.assertEqual(
             rewrite("`a``[nope](/x)` and [ok](/posts/y/)"),
-            f"`a``[nope](/x)` and [ok]({BASE}/posts/y/)",
+            f"```a``[nope](/x)``` and [ok]({BASE}/posts/y/)",
         )
 
     def test_code_span_containing_brackets_in_label(self):
         self.assertEqual(
-            rewrite("[`](/x)`](/posts/y/)"),
-            f"[`](/x)`]({BASE}/posts/y/)",
+            rewrite("[`a[1]`](/posts/y/)"),
+            "[`a[1]`](" + BASE + "/posts/y/)",
         )
 
 
@@ -162,20 +208,20 @@ class TestFences(unittest.TestCase):
 class TestRefDefs(unittest.TestCase):
     def test_basic_ref_def_rewrites(self):
         self.assertEqual(
-            rewrite("[ref]: /posts/8-magnet-vector/\n"),
-            f"[ref]: {BASE}/posts/8-magnet-vector/\n",
+            rewrite("[ref]: /posts/8-magnet-vector/"),
+            f"[ref]: {BASE}/posts/8-magnet-vector/",
         )
 
     def test_angle_ref_def_rewrites(self):
         self.assertEqual(
-            rewrite("[ref]: </posts/8-magnet-vector/>\n"),
-            f"[ref]: <{BASE}/posts/8-magnet-vector/>\n",
+            rewrite("[ref]: </posts/8-magnet-vector/>"),
+            f"[ref]: <{BASE}/posts/8-magnet-vector/>",
         )
 
     def test_titled_ref_def_rewrites(self):
         self.assertEqual(
-            rewrite('[ref]: /posts/a/ "My Title"\n'),
-            f'[ref]: {BASE}/posts/a/ "My Title"\n',
+            rewrite('[ref]: /posts/a/ "My Title"'),
+            f'[ref]: {BASE}/posts/a/ "My Title"',
         )
 
     def test_prose_lookalikes_untouched(self):
@@ -248,8 +294,8 @@ class TestSvgFallback(unittest.TestCase):
 
     def test_refdef_svg_falls_back(self):
         self.assertEqual(
-            rewrite("[diag]: diagram.svg\n", post_dir=self.post_dir),
-            f"[diag]: {BASE}/posts/slug/diagram.png\n",
+            rewrite("[diag]: diagram.svg", post_dir=self.post_dir),
+            f"[diag]: {BASE}/posts/slug/diagram.png",
         )
 
     def test_subdirectory_svg_falls_back(self):

@@ -38,6 +38,20 @@ try:
 except ImportError:
     yaml = None  # type: ignore
 
+try:
+    import marko
+    from marko.block import HTMLBlock as _HTMLBlock
+    from marko.block import LinkRefDef as _LinkRefDef
+    from marko.inline import AutoLink as _AutoLink
+    from marko.inline import Image as _MarkoImage
+    from marko.inline import InlineHTML as _InlineHTML
+    from marko.inline import Link as _MarkoLink
+    from marko.md_renderer import MarkdownRenderer
+except ImportError as e:
+    raise SystemExit("::error ::marko is required: pip install 'marko==2.2.5'") from e
+
+_MARKO_MD = marko.Markdown(renderer=MarkdownRenderer, extensions=["gfm"])
+
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT_DIR = ROOT / "content" / "posts"
 DEFAULT_STATE = ROOT / ".devto.json"
@@ -52,19 +66,12 @@ MAX_RETRY_WAIT = float(os.environ.get("DEVTO_MAX_RETRY_WAIT", "120.0"))
 
 FRONTMATTER_RE = re.compile(r"^---\s*\r?\n(.*?)\r?\n---\s*\r?\n(.*)$", re.DOTALL)
 TOML_MARKER = "+++"
-IMAGE_RE = re.compile(r"(!\[[^\]]*\]\()([^)\s]+)([^)]*\))")
-LINK_RE = re.compile(r"((?<!\!)\[(?:!\[[^\]]*\]\([^)]*\)|[^\]])*\]\()([^)\s]+)([^)]*\))")
-REF_DEF_RE = re.compile(
-    r'^(\s{0,3}\[[^\]]+\]:\s*)(?:<([^>\s]+)>|([^\s]+))(\s*(?:"[^"]*"|\'[^\']*\'|\([^)]*\))?\s*)$'
-)
 HTML_TAG_RE = re.compile(r"<[a-zA-Z][^>]*>")
 HTML_ATTR_RE = re.compile(
     r'(\s+(href|src)\s*=\s*(["\']))([^"\'\s>]+)(\3)',
     re.IGNORECASE,
 )
-INLINE_CODE_RE = re.compile(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)")
 ABSOLUTE_URI_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
-FENCE_OPEN_RE = re.compile(r"^\s*(`{3,}|~{3,})")
 
 
 def parse_frontmatter(text: str) -> tuple[dict, str]:
@@ -271,13 +278,13 @@ def _should_skip_target(target: str) -> bool:
 def rewrite_relative_urls(body: str, canonical: str, post_dir: Path | None = None) -> str:
     """Rewrite relative image AND link targets against the post canonical URL.
 
-    dev.to renders the markdown without the blog's base URL, so a
-    root-relative link like `/posts/8-magnet-vector/` would resolve to
-    `dev.to/posts/...` upstream. Absolute HTTP(S) targets, `#fragment`
-    links, and other URI schemes (mailto:, tel:, data:) pass through.
+    The body is parsed with marko (CommonMark + GFM) and Link/Image
+    destinations are rewritten on the AST, so fenced code blocks, inline
+    code spans, and arbitrarily nested constructs can never be corrupted.
+    Link reference definitions and raw HTML href/src attributes are
+    rewritten in place. Absolute HTTP(S) targets, `#fragment` links, and
+    other URI schemes (mailto:, tel:, data:) pass through.
 
-    Skips fenced code blocks detected by a line-start fence state
-    machine (``` or ~~~), so inline backticks cannot flip parity.
     `canonical` is passed straight to urljoin: directory URLs end with
     `/`, file-extension URLs do not (see canonical_for).
 
@@ -310,92 +317,41 @@ def rewrite_relative_urls(body: str, canonical: str, post_dir: Path | None = Non
         except ValueError:
             return target
 
-    def image_repl(m: re.Match) -> str:
-        prefix, target, suffix = m.group(1), m.group(2), m.group(3)
-        return f"{prefix}{_resolve_target(target, True)}{suffix}"
+    def _rewrite_html_attrs(text: str) -> str:
+        def attr_repl(m: re.Match) -> str:
+            prefix, attr_name, target = m.group(1), m.group(2), m.group(4)
+            closing_quote = m.group(5)
+            resolved = _resolve_target(target, attr_name.lower() == "src")
+            return f"{prefix}{resolved}{closing_quote}"
 
-    def link_repl(m: re.Match) -> str:
-        prefix, target, suffix = m.group(1), m.group(2), m.group(3)
-        return f"{prefix}{_resolve_target(target, False)}{suffix}"
-
-    def rewrite_ref_def_line(stripped: str) -> str | None:
-        """Handle a reference-definition line once. Returns None if not a valid def."""
-        m = REF_DEF_RE.match(stripped)
-        if not m:
-            return None
-        prefix, angled, bare, suffix = m.group(1), m.group(2), m.group(3), m.group(4)
-        target = angled if angled is not None else bare
-        resolved = _resolve_target(target, True)
-        if angled is not None:
-            return f"{prefix}<{resolved}>{suffix}"
-        return f"{prefix}{resolved}{suffix}"
-
-    def rewrite_html_tags(segment: str) -> str:
         def tag_repl(tm: re.Match) -> str:
-            tag = tm.group(0)
+            return HTML_ATTR_RE.sub(attr_repl, tm.group(0))
 
-            def attr_repl(am: re.Match) -> str:
-                prefix, attr_name, target = am.group(1), am.group(2), am.group(4)
-                closing_quote = am.group(5)
-                resolved = _resolve_target(target, attr_name.lower() == "src")
-                return f"{prefix}{resolved}{closing_quote}"
+        return HTML_TAG_RE.sub(tag_repl, text)
 
-            return HTML_ATTR_RE.sub(attr_repl, tag)
+    def _walk(el) -> None:
+        if isinstance(el, _MarkoLink) and not isinstance(el, _AutoLink):
+            el.dest = _resolve_target(el.dest, False)
+        elif isinstance(el, _MarkoImage):
+            el.dest = _resolve_target(el.dest, True)
+        elif isinstance(el, _LinkRefDef):
+            dest = el.dest
+            angled = dest.startswith("<") and dest.endswith(">") and len(dest) > 2
+            if angled:
+                dest = dest[1:-1]
+            resolved = _resolve_target(dest, True)
+            el.dest = f"<{resolved}>" if angled else resolved
+        elif isinstance(el, _HTMLBlock):
+            el.body = _rewrite_html_attrs(el.body)
+        elif isinstance(el, _InlineHTML):
+            el.children = _rewrite_html_attrs(el.children)
+        for child in getattr(el, "children", None) or []:
+            if not isinstance(child, str):
+                _walk(child)
 
-        return HTML_TAG_RE.sub(tag_repl, segment)
-
-    def rewrite_prose_segment(segment: str) -> str:
-        segment = IMAGE_RE.sub(image_repl, segment)
-        segment = LINK_RE.sub(link_repl, segment)
-        segment = rewrite_html_tags(segment)
-        return segment
-
-    def rewrite_line(line: str) -> str:
-        # Reference definitions are handled once, before inline rewriting.
-        newline = ""
-        core = line
-        if line.endswith("\r\n"):
-            newline = "\r\n"
-            core = line[:-2]
-        elif line.endswith("\n"):
-            newline = "\n"
-            core = line[:-1]
-        ref_rewritten = rewrite_ref_def_line(core)
-        if ref_rewritten is not None:
-            return ref_rewritten + newline
-        # Mask inline code spans so link/image patterns stay intact
-        # across code labels, then restore them after rewriting.
-        spans: list[str] = []
-
-        def _mask(cm: re.Match) -> str:
-            idx = len(spans)
-            spans.append(cm.group(0))
-            return f"\x00CODE{idx}\x00"
-
-        masked = INLINE_CODE_RE.sub(_mask, line)
-        rewritten = rewrite_prose_segment(masked)
-        for idx, span in enumerate(spans):
-            rewritten = rewritten.replace(f"\x00CODE{idx}\x00", span, 1)
-        return rewritten
-
-    out_lines: list[str] = []
-    in_fence = False
-    fence_char = ""
-    fence_len = 0
-    for line in body.splitlines(keepends=True):
-        fm_match = FENCE_OPEN_RE.match(line)
-        if fm_match:
-            mark = fm_match.group(1)
-            if not in_fence:
-                in_fence = True
-                fence_char = mark[0]
-                fence_len = len(mark)
-            elif mark[0] == fence_char and len(mark) >= fence_len and line[fm_match.end():].strip() == "":
-                in_fence = False
-            out_lines.append(line)
-            continue
-        out_lines.append(line if in_fence else rewrite_line(line))
-    return "".join(out_lines)
+    doc = _MARKO_MD.parse(body)
+    _walk(doc)
+    return _MARKO_MD.render(doc).rstrip("\n")
 
 
 def rewrite_relative_images(body: str, canonical: str, post_dir: Path | None = None) -> str:
