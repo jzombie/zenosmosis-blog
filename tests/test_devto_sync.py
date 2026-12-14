@@ -233,6 +233,51 @@ class TestRefDefs(unittest.TestCase):
             with self.subTest(line=line):
                 self.assertEqual(rewrite(line), line)
 
+    def test_reference_link_round_trips(self):
+        # link_ref_defs must stay in sync or the renderer expands
+        # [label][ref] into an inline link with an orphaned definition.
+        self.assertEqual(
+            rewrite("[text][ref]\n\n[ref]: /posts/a/"),
+            f"[text][ref]\n\n[ref]: {BASE}/posts/a/",
+        )
+
+    def test_reference_image_rewrites_dest(self):
+        # marko's MarkdownRenderer always inlines images, so the
+        # reference usage becomes inline while the definition is still
+        # rewritten (no orphaned relative URL left behind).
+        out = rewrite("![alt][img-ref]\n\n[img-ref]: /images/x.png")
+        self.assertIn(f"![alt]({BASE}/images/x.png)", out)
+        self.assertIn(f"[img-ref]: {BASE}/images/x.png", out)
+
+    def test_link_only_svg_ref_preserves_svg(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name).resolve()
+        post_dir = root / "post"
+        post_dir.mkdir()
+        (post_dir / "diagram.png").write_bytes(b"x")
+        with mock.patch.object(devto_sync, "CONTENT_DIR", root):
+            out = rewrite(
+                "[Download][svg-ref]\n\n[svg-ref]: diagram.svg",
+                post_dir=post_dir,
+            )
+        self.assertIn("diagram.svg", out)
+        self.assertNotIn("diagram.png", out)
+
+    def test_image_svg_ref_falls_back_to_png(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name).resolve()
+        post_dir = root / "post"
+        post_dir.mkdir()
+        (post_dir / "diagram.png").write_bytes(b"x")
+        with mock.patch.object(devto_sync, "CONTENT_DIR", root):
+            out = rewrite(
+                "![Diagram][svg-ref]\n\n[svg-ref]: diagram.svg",
+                post_dir=post_dir,
+            )
+        self.assertIn("diagram.png", out)
+
 
 class TestHtml(unittest.TestCase):
     def test_anchor_href_rewrites(self):

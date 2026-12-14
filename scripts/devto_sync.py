@@ -290,7 +290,14 @@ def rewrite_relative_urls(body: str, canonical: str, post_dir: Path | None = Non
 
     dev.to strips remote SVGs, so a relative `.svg` image target falls
     back to a committed `.png` sibling when one exists on disk (the blog
-    keeps serving the crisp SVG).
+    keeps serving the crisp SVG). The fallback applies to image
+    references only; hyperlink targets keep `.svg`.
+
+    Note: the body is re-serialized with marko's MarkdownRenderer, which
+    normalizes formatting outside URL targets (code-span delimiters,
+    list spacing, trailing newlines). Because sha_of() hashes body_md,
+    the first live run after deploying marko PUTs normalized Markdown
+    to already-synced articles (one-time resync); later runs are stable.
     """
 
     def svg_fallback(target: str) -> str:
@@ -337,9 +344,11 @@ def rewrite_relative_urls(body: str, canonical: str, post_dir: Path | None = Non
         elif isinstance(el, _LinkRefDef):
             dest = el.dest
             angled = dest.startswith("<") and dest.endswith(">") and len(dest) > 2
-            if angled:
-                dest = dest[1:-1]
-            resolved = _resolve_target(dest, True)
+            inner = dest[1:-1] if angled else dest
+            # Image refs (or refs with no link usage on this page) fall
+            # back .svg -> .png; link-only refs keep .svg.
+            use_fallback = (inner not in link_dests) or (inner in image_dests)
+            resolved = _resolve_target(inner, use_fallback)
             el.dest = f"<{resolved}>" if angled else resolved
         elif isinstance(el, _HTMLBlock):
             el.body = _rewrite_html_attrs(el.body)
@@ -349,8 +358,26 @@ def rewrite_relative_urls(body: str, canonical: str, post_dir: Path | None = Non
             if not isinstance(child, str):
                 _walk(child)
 
+    def _collect_dests(el, images: set, links: set) -> None:
+        if isinstance(el, _MarkoImage):
+            images.add(el.dest)
+        elif isinstance(el, _MarkoLink) and not isinstance(el, _AutoLink):
+            links.add(el.dest)
+        for child in getattr(el, "children", None) or []:
+            if not isinstance(child, str):
+                _collect_dests(child, images, links)
+
     doc = _MARKO_MD.parse(body)
+    image_dests: set = set()
+    link_dests: set = set()
+    _collect_dests(doc, image_dests, link_dests)
     _walk(doc)
+    for label, (dest, title) in list(doc.link_ref_defs.items()):
+        use_fallback = (dest not in link_dests) or (dest in image_dests)
+        doc.link_ref_defs[label] = (
+            _resolve_target(dest, use_fallback),
+            title,
+        )
     return _MARKO_MD.render(doc).rstrip("\n")
 
 
