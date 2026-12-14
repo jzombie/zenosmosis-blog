@@ -53,6 +53,17 @@ MAX_RETRY_WAIT = float(os.environ.get("DEVTO_MAX_RETRY_WAIT", "120.0"))
 FRONTMATTER_RE = re.compile(r"^---\s*\r?\n(.*?)\r?\n---\s*\r?\n(.*)$", re.DOTALL)
 TOML_MARKER = "+++"
 IMAGE_RE = re.compile(r"(!\[[^\]]*\]\()([^)\s]+)([^)]*\))")
+LINK_RE = re.compile(r"((?<!\!)\[(?:!\[[^\]]*\]\([^)]*\)|[^\]])*\]\()([^)\s]+)([^)]*\))")
+REF_DEF_RE = re.compile(
+    r'^(\s{0,3}\[[^\]]+\]:\s*)(?:<([^>\s]+)>|([^\s]+))(\s*(?:"[^"]*"|\'[^\']*\'|\([^)]*\))?\s*)$'
+)
+HTML_TAG_RE = re.compile(r"<[a-zA-Z][^>]*>")
+HTML_ATTR_RE = re.compile(
+    r'(\s+(href|src)\s*=\s*(["\']))([^"\'\s>]+)(\3)',
+    re.IGNORECASE,
+)
+INLINE_CODE_RE = re.compile(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)")
+ABSOLUTE_URI_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
 FENCE_OPEN_RE = re.compile(r"^\s*(`{3,}|~{3,})")
 
 
@@ -250,16 +261,28 @@ def canonical_for(slug: str, fm: dict) -> str:
     return f"{CANONICAL_BASE}/posts/{slug}/"
 
 
-def rewrite_relative_images(body: str, canonical: str, post_dir: Path | None = None) -> str:
-    """Rewrite relative image targets against the post canonical URL.
+def _should_skip_target(target: str) -> bool:
+    """True for fragments, absolute URIs (http, mailto, tel, data, ...)."""
+    if not target or target.startswith("#"):
+        return True
+    return bool(ABSOLUTE_URI_RE.match(target))
+
+
+def rewrite_relative_urls(body: str, canonical: str, post_dir: Path | None = None) -> str:
+    """Rewrite relative image AND link targets against the post canonical URL.
+
+    dev.to renders the markdown without the blog's base URL, so a
+    root-relative link like `/posts/8-magnet-vector/` would resolve to
+    `dev.to/posts/...` upstream. Absolute HTTP(S) targets, `#fragment`
+    links, and other URI schemes (mailto:, tel:, data:) pass through.
 
     Skips fenced code blocks detected by a line-start fence state
     machine (``` or ~~~), so inline backticks cannot flip parity.
     `canonical` is passed straight to urljoin: directory URLs end with
     `/`, file-extension URLs do not (see canonical_for).
 
-    dev.to strips remote SVGs, so a relative `.svg` target falls back
-    to a committed `.png` sibling when one exists on disk (the blog
+    dev.to strips remote SVGs, so a relative `.svg` image target falls
+    back to a committed `.png` sibling when one exists on disk (the blog
     keeps serving the crisp SVG).
     """
 
@@ -276,17 +299,84 @@ def rewrite_relative_images(body: str, canonical: str, post_dir: Path | None = N
             return rel_png.as_posix() + target[len(path):]
         return target
 
-    def repl(m: re.Match) -> str:
-        prefix, target, suffix = m.group(1), m.group(2), m.group(3)
-        if target.startswith(("#", "data:")):
-            return m.group(0)
-        if target.startswith(("http://", "https://")):
-            return m.group(0)
+    def _resolve_target(target: str, use_svg_fallback: bool = False) -> str:
+        """Resolve one URL target: skip rules, optional SVG fallback, urljoin."""
+        if _should_skip_target(target):
+            return target
+        if use_svg_fallback:
+            target = svg_fallback(target)
         try:
-            resolved = urllib.parse.urljoin(canonical, svg_fallback(target))
+            return urllib.parse.urljoin(canonical, target)
         except ValueError:
-            return m.group(0)
+            return target
+
+    def image_repl(m: re.Match) -> str:
+        prefix, target, suffix = m.group(1), m.group(2), m.group(3)
+        return f"{prefix}{_resolve_target(target, True)}{suffix}"
+
+    def link_repl(m: re.Match) -> str:
+        prefix, target, suffix = m.group(1), m.group(2), m.group(3)
+        return f"{prefix}{_resolve_target(target, False)}{suffix}"
+
+    def rewrite_ref_def_line(stripped: str) -> str | None:
+        """Handle a reference-definition line once. Returns None if not a valid def."""
+        m = REF_DEF_RE.match(stripped)
+        if not m:
+            return None
+        prefix, angled, bare, suffix = m.group(1), m.group(2), m.group(3), m.group(4)
+        target = angled if angled is not None else bare
+        resolved = _resolve_target(target, True)
+        if angled is not None:
+            return f"{prefix}<{resolved}>{suffix}"
         return f"{prefix}{resolved}{suffix}"
+
+    def rewrite_html_tags(segment: str) -> str:
+        def tag_repl(tm: re.Match) -> str:
+            tag = tm.group(0)
+
+            def attr_repl(am: re.Match) -> str:
+                prefix, attr_name, target = am.group(1), am.group(2), am.group(4)
+                closing_quote = am.group(5)
+                resolved = _resolve_target(target, attr_name.lower() == "src")
+                return f"{prefix}{resolved}{closing_quote}"
+
+            return HTML_ATTR_RE.sub(attr_repl, tag)
+
+        return HTML_TAG_RE.sub(tag_repl, segment)
+
+    def rewrite_prose_segment(segment: str) -> str:
+        segment = IMAGE_RE.sub(image_repl, segment)
+        segment = LINK_RE.sub(link_repl, segment)
+        segment = rewrite_html_tags(segment)
+        return segment
+
+    def rewrite_line(line: str) -> str:
+        # Reference definitions are handled once, before inline rewriting.
+        newline = ""
+        core = line
+        if line.endswith("\r\n"):
+            newline = "\r\n"
+            core = line[:-2]
+        elif line.endswith("\n"):
+            newline = "\n"
+            core = line[:-1]
+        ref_rewritten = rewrite_ref_def_line(core)
+        if ref_rewritten is not None:
+            return ref_rewritten + newline
+        # Mask inline code spans so link/image patterns stay intact
+        # across code labels, then restore them after rewriting.
+        spans: list[str] = []
+
+        def _mask(cm: re.Match) -> str:
+            idx = len(spans)
+            spans.append(cm.group(0))
+            return f"\x00CODE{idx}\x00"
+
+        masked = INLINE_CODE_RE.sub(_mask, line)
+        rewritten = rewrite_prose_segment(masked)
+        for idx, span in enumerate(spans):
+            rewritten = rewritten.replace(f"\x00CODE{idx}\x00", span, 1)
+        return rewritten
 
     out_lines: list[str] = []
     in_fence = False
@@ -304,12 +394,17 @@ def rewrite_relative_images(body: str, canonical: str, post_dir: Path | None = N
                 in_fence = False
             out_lines.append(line)
             continue
-        out_lines.append(line if in_fence else IMAGE_RE.sub(repl, line))
+        out_lines.append(line if in_fence else rewrite_line(line))
     return "".join(out_lines)
 
 
+def rewrite_relative_images(body: str, canonical: str, post_dir: Path | None = None) -> str:
+    """Backwards-compatible alias for rewrite_relative_urls."""
+    return rewrite_relative_urls(body, canonical, post_dir)
+
+
 def build_body(body: str, canonical: str, post_dir: Path | None = None) -> str:
-    fixed = rewrite_relative_images(body.strip(), canonical, post_dir)
+    fixed = rewrite_relative_urls(body.strip(), canonical, post_dir)
     footer = f"\n\n---\n\n_Originally published at [{CANONICAL_BASE}]({canonical})._\n"
     if "Originally published at" in fixed:
         return fixed + "\n"
