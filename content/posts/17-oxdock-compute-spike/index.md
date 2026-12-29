@@ -43,7 +43,7 @@ Closer to the metal usually means cheaper compute, and with OxDock I can script 
 
 The irony is that OxDock itself is an interpreted language, likely further from the metal than other interpreted DSLs, with none of an established language's years of optimizations to lean on. What saves it is uniformity: behavior is the same on Linux, macOS, and Windows, except `RUN`, which shells out to the host OS, with platform guards fencing the steps that must differ. When something genuinely needs to get closer to the metal, OxDock can call Rust functions directly from the DSL, acting much like FFI, without wrangling [PyO3](https://pyo3.rs/) to link Rust into Python. That partly rectifies the speed trade.
 
-I started shipping my own Rust binaries around mid-2024. I built them locally and published only code to crates.io. GitHub Actions pipelines, mostly LLM-assisted and hand-written, handled testing and linting, while releases were manual pushes.
+I started publishing Rust libraries around mid-2024. I built binaries locally and published only library code to crates.io. GitHub Actions pipelines, mostly LLM-assisted and hand-written, handled testing and linting, while releases were manual pushes.
 
 The first binaries I actually published were for [lab-qemu-portable](https://github.com/jzombie/lab-qemu-portable), starting 22 September 2026. I wanted portable archives covering most modern platforms, still no FreeBSD or OpenBSD. Each release carried BUILD-INFO files and SHA256SUMS.
 
