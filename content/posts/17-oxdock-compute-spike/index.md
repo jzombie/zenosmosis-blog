@@ -77,13 +77,19 @@ Three billing rules make the burn rate worse than it looks. GitHub rounds every 
 
 Standard runners are free on public repositories, but larger runners bill even there, and private usage draws down monthly allowances ($12 on Free, $18 on Pro and Team, $300 on Enterprise Cloud) at full operating system rates.
 
-## Five platforms, on purpose
+## 65 legs of [mostly] redundancy
 
-The matrix is the mechanical multiplier. There will always be YAML, because GitHub depends on it to make anything happen. I keep the programmable aspect of CI in code instead: the release caller workflow is 143 lines with zero run blocks, and OxDock code resolves the build matrix as JSON for YAML to fan out.
+Sixty-five legs per run is the multiplier behind the December bill. The install smoke suite defines 13 matrix jobs (build, eleven install scenarios, and a short release-path leg), each fanned across five operating systems.
 
-The install smoke suite is the honest exception. Its OS lists are YAML, repeated across 13 matrix jobs (build, eleven install legs, and the short release-path leg) at five operating systems each, while the steps themselves run as `shell: oxdock --script` DSL. Sixty-five legs of redundant testing per run is what the bill buys. Watching it stay green is also what convinced me the DSL was shaping into something usable.
+It earns the name install smoke because it proves installation itself. A build job compiles the current branch and stages the release archive, checksums, and installer scripts locally. Eleven scenario jobs then install that build different ways, through the installer stubs, unpacked by hand, offline, piped in, default PATH placement, and similar variations, with one leg fetching the newest published release instead. Each leg runs the installed binary to prove the fetched bytes actually execute. An archive layout, checksum, or PATH mistake on any OS turns a leg red before users find it.
 
-The redundancy buys peace of mind. I built this CI for my own needs first. Downstream crates adopt the same tools and reusable workflows, so proving them here on every OS leg proves them there too.
+The redundancy is real, and mostly earned. The same installer steps run on every OS, so most legs repeat work already proven elsewhere. Each leg still gets its own chance to surface a path separator, shell, or archive quirk that only that platform has. That slim remainder is why the count stays at 65 instead of collapsing to a single platform.
+
+The payoff is peace of mind. I built this CI for my own needs first. Downstream crates adopt the same tools and reusable workflows, so proving them here on every OS leg proves them there too. Watching the smoke legs stay green is also what convinced me the DSL was shaping into something usable.
+
+Elsewhere I keep the programmable aspect of CI in code. There will always be YAML for GitHub to fan jobs out, and the release caller stays code first at 143 lines with zero `run:` blocks, with OxDock resolving the build matrix as JSON for YAML to consume.
+
+The smoke suite is the one YAML-heavy exception. Its OS lists stay in YAML, repeated job by job. The steps themselves run through one mechanism worth naming: GitHub Actions lets a step declare a custom shell instead of Bash or PowerShell, writing the step text to a temp file and running a named program against it. There the named program is the OxDock engine itself, invoked as `shell: oxdock --script`, so the DSL steps execute directly inside the pipeline testing that engine.
 
 Small frictions kept the language, and therefore the matrix, moving. `APPEND_LINE` appends exactly one trailing LF, which killed a whole species of bug in GitHub output files and installer PATH updates. [ENV_CONTRACTS.md](https://github.com/jzombie/rust-oxdock/blob/main/ENV_CONTRACTS.md) generates from the engine's own environment policy, and scripts fail loudly at spawn naming the missing `INHERIT_ENV` declaration they need.
 
