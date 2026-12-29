@@ -35,9 +35,11 @@ It also provides declared types, checked before the first step runs, and utiliti
 
 ### Building cross-platform
 
-Behavior is the same on Linux, macOS, and Windows, except `RUN`, which shells out to the host OS. Platform guards fence the steps that must differ.
+To build good, well-rounded software, I think you should build native software that runs cross-platform. One machine hides too much. Five machines expose the edge cases early. Those edge cases force refactors you would never have considered from a single platform.
 
 I do not use Docker much any longer. On Linux Docker is fine, but I want cross-platform solutions I can run as natively as possible, the same workflow on any machine. That is a large part of why I developed the language.
+
+Behavior is the same on Linux, macOS, and Windows, except `RUN`, which shells out to the host OS. Platform guards fence the steps that must differ.
 
 If Docker ran natively, sandboxed across multiple platforms, and had a sprinkle of scripting ability, it would be nearly the perfect language for my kind of pipeline development. I do still use Docker, and sometimes run OxDock inside it.
 
@@ -80,8 +82,6 @@ Three billing rules make the burn rate worse than it looks. GitHub rounds every 
 Standard runners are free on public repositories, but larger runners bill even there, and private usage draws down monthly allowances ($12 on Free, $18 on Pro and Team, $300 on Enterprise Cloud) at full operating system rates.
 
 ## Five platforms, on purpose
-
-To build good, well-rounded software, I think you should build native software that runs cross-platform. One machine hides too much. Five machines expose the edge cases early. Those edge cases force refactors you would never have considered from a single platform.
 
 The matrix is the mechanical multiplier. There will always be YAML, because GitHub depends on it to make anything happen. I keep the programmable aspect of CI in code instead: the release caller workflow is 143 lines with zero run blocks, and OxDock code resolves the build matrix as JSON for YAML to fan out.
 
