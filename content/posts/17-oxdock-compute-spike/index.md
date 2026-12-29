@@ -21,9 +21,21 @@ I had already been studying machine learning, so stock market research became my
 
 So I started writing my tools in Rust instead, including [rust-sec-fetcher](https://github.com/jzombie/rust-sec-fetcher) for pulling fundamental data directly from the SEC. What I wanted next was a quick way to script those tools together. I considered adopting somebody else's tool, and decided I wanted the satisfaction of doing it myself.
 
-That became OxDock, a small interpreted scripting and release language with an interpreter implemented in Rust. It is more intended as a cross-platform orchestration language than a replacement programming language in general. For me it has replaced Python for this tooling, and for orchestration work it runs about twice as fast as Bash.
+That became OxDock, a small interpreted scripting and release language with an interpreter implemented in Rust. I consider it a pipeline language: it scripts together other processes rather than doing the work itself. It is not a general replacement programming language. For my tooling, the mixture of Rust and OxDock is what replaced Python, for the most part at least. For orchestration work, OxDock runs about twice as fast as Bash.
 
-It is the antithesis of the Python setup in other ways: nowhere near the same tooling, and about twice as slow at math operations in the DSL itself.
+Streams are managed rather than improvised. Pipe handles materialize lazily on first binding: script buffers in Rust by default, OS kernel pairs for a pure single-`RUN` pipeline. Both are fast paths, with no descriptor or temp-file juggling in script code.
+
+It also provides declared types, checked before the first step runs, and utilities Bash and PowerShell do not ship: an ephemeral user-space SSH server and client, and an MCP server mode for exported functions.
+
+Behavior is the same on Linux, macOS, and Windows, except `RUN`, which shells out to the host OS. Platform guards fence the steps that must differ.
+
+I do not use Docker much any longer. On Linux Docker is fine, but I want cross-platform solutions I can run as natively as possible, the same workflow on any machine. That is a large part of why I developed the language.
+
+If Docker ran natively, sandboxed across multiple platforms, and had a sprinkle of scripting ability, it would be nearly the perfect language for my kind of pipeline development. I do still use Docker, and sometimes run OxDock inside it.
+
+OxDock can also talk to itself over a framed binary protocol carried by anything that provides stdio, such as SSH or a container exec session, so sealed `REMOTE` blocks can run on another machine. The interpreter is relatively lightweight, and I am still prototyping the full mechanics.
+
+It is the antithesis of the Python setup in other ways: nowhere near the same ecosystem, and about twice as slow at math operations in the DSL itself.
 
 That speed trade is partly rectified because OxDock can call Rust functions directly from the DSL, acting much like FFI, without wrangling [PyO3](https://pyo3.rs/) to link Rust into Python. I accepted the remaining trades to get a small language I understood end to end.
 
