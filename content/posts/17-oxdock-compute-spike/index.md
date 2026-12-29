@@ -19,6 +19,16 @@ A few years ago I was laid off from a crypto job following an aquisition. I spen
 
 I had already been studying machine learning, so stock market research became my ML research. I wrote about that trade-off in [Post 2](https://blog.zenosmosis.com/posts/2-a-new-set-of-tradeoffs/). I put together a pile of Python scripts and Jupyter notebooks. It worked, mostly, until the whole thing became rudimentary spaghetti code I was too afraid to touch.
 
+### Parallel jobs, multiple OSes, and CI programmed largely in itself
+
+The gross goes to the legs. One workflow fans out into parallel jobs, and the matrix duplicates those jobs across operating systems and architectures. GitHub prices every leg's minutes separately, so five platforms means five runtimes in the bill, not one job that merely took longer on the wall clock. That multiplication is the burn.
+
+OxDock also runs itself in CI for CI. OxDock scripts drive its own checks, installer smoke tests, and release builds, interpreted by the engine under test. YAML fans the legs out and calls the engine; OxDock does the programmable work.
+
+The redundancy buys peace of mind. I built this CI for my own needs first, not just to build it. That downstream crates can adopt the same tools and reusable workflows is a bonus: proving them here, on every OS leg, proves them there too.
+
+Part of why I concentrated on using it in CI is that I built OxDock as a Docker replacement for a large part of my workflow. I also built it to run inside Rust as a macro, so tools from other ecosystems can produce assets during the Cargo build and ship them inside the binary.
+
 ### I choose to build things myself
 
 I do not try to reinvent the wheel, but sometimes you just do.
