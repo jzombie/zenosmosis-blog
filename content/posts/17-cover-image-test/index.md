@@ -6,8 +6,8 @@ tags: ["testing", "hugo", "devto"]
 draft: true
 cover_image: cover.png
 cover_image_alt: "Flat geometric test cover: coral sun over layered teal mountains on a navy dotted background"
+devto_id: 5400005
 ---
-
 This post exists to be tested, not read. It is a leaf bundle with a `cover_image` pointing at `cover.png`, a flat geometric 1200 by 630 test image drawn for this purpose. Everything this draft exercises is listed below.
 
 ## What to check on the blog

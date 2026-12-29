@@ -1,100 +1,140 @@
 {
   "files": {
     "content/posts/1-from-zero-to-something.md": {
+      "draft": false,
       "id": 5225118,
-      "sha": "8d0bbcc99cf3cb7edda3bccc062916cffc73060008c126bfa240a5270b55c351",
+      "main_image": null,
+      "sha": "078700e50d646fad63050530010874a25c86cb65382d5a9c5eebc89797b42a13",
       "title": "From zero to something",
       "url": "https://dev.to/jzombie/from-zero-to-something-2e0o-temp-slug-6799950"
     },
     "content/posts/10-lab-qemu-portable-ga.md": {
+      "draft": false,
       "id": 5225119,
-      "sha": "e76b86ed7a3c7823c559ada5eb276f17f265bfa490e883e3b1f3c774ea06dbf6",
+      "main_image": null,
+      "sha": "ee14751f1dc25d4d79925cb56a0aedfe708ec6d83098e9a359eabed15b867613",
       "title": "Portable QEMU Builds: lab-qemu-portable Is Generally Available",
       "url": "https://dev.to/jzombie/portable-qemu-builds-lab-qemu-portable-is-generally-available-4d9f"
     },
     "content/posts/11-force-unmount-sshfs-mac.md": {
+      "draft": false,
       "id": 5225122,
-      "sha": "7ae5b3a9b5f2abba25d360cbeefd1613d3d5c0a720b71112bd60abf55eeaca81",
+      "main_image": null,
+      "sha": "e53198bf9c243ff299fcbcb24464d4c7c77771d4daec28b898d8db5b79ce4468",
       "title": "How to Force Unmount SSHFS on Mac (And Fix \"Device Busy\" Frozen Terminals)",
       "url": "https://dev.to/jzombie/how-to-force-unmount-sshfs-on-mac-and-fix-device-busy-frozen-terminals-2pim"
     },
     "content/posts/12-atomic-career-ledger.md": {
+      "draft": false,
       "id": 5225123,
-      "sha": "e9fbc8ed7a2344d65994e13b997292e9c98bb7f274409ae62f877d9206f60b4b",
+      "main_image": null,
+      "sha": "77674040f724dfb091285f377b38661dc906889975834b5b793701514c1a7d2f",
       "title": "Forensic Memory Mining: Recovering Lost Thoughts and the Information Flywheel Effect",
       "url": "https://dev.to/jzombie/forensic-memory-mining-recovering-lost-thoughts-and-the-information-flywheel-effect-479p"
     },
     "content/posts/13-windows-headless-alpha/index.md": {
+      "draft": false,
       "id": 5225125,
-      "sha": "39cc750eeee54478c513bfc4fc29867efc4e3195fc8c7f598c1c0aad03d33ca2",
+      "main_image": null,
+      "sha": "c55d10c363096e02292543485fd710880bd75897dbc641d9fab15498a2ab1b89",
       "title": "windows-headless Alpha: An SSH-ready Windows 11 VM from a Retail ISO",
       "url": "https://dev.to/jzombie/windows-headless-alpha-an-ssh-ready-windows-11-vm-from-a-retail-iso-17i8"
     },
     "content/posts/14-github-profile-that-updates-itself.md": {
+      "draft": false,
       "id": 5225126,
-      "sha": "7c36c55eb9c178cb6285ff0ec08c64a92943a8ee4592344b1c8705146c10aa16",
+      "main_image": null,
+      "sha": "a9c65d1dd7c654a38b2ebd3ffb59690853252b7f4cd0f1ecb9473095a639b38a",
       "title": "My GitHub Profile Updates Itself While I Sleep",
       "url": "https://dev.to/jzombie/my-github-profile-updates-itself-while-i-sleep-3cpb"
     },
     "content/posts/15-term-wm-spatial-desktop-over-ssh/index.md": {
+      "draft": false,
       "id": 5225127,
-      "sha": "92bb27b9b0ae8b441ab86c710c065104c51fe51d4ad0a14b41f5b43a2934d3d3",
+      "main_image": null,
+      "sha": "4bd8a31f9933ed7099c3d4933abbae47bf182c8bb52a8d62793aa48230326faa",
       "title": "A Floating Window Manager Over Plain SSH Without X11 or VNC (term-wm)",
       "url": "https://dev.to/jzombie/a-floating-window-manager-over-plain-ssh-without-x11-or-vnc-term-wm-6pl"
     },
     "content/posts/16-the-story-of-two-banks/index.md": {
+      "draft": false,
       "id": 5243148,
-      "sha": "bae7cdd057fcf2840cbb02e92419ea55fcca5476ec9a8b5c07ec1dbf1c3beaf7",
+      "main_image": null,
+      "sha": "f1d727beb8f569264ea9134f0e69bbc7106357e3f39ac5c0e1b3fee50db580f4",
       "title": "Two Banks Failed at Once. Neither Said a Word.",
-      "url": "https://dev.to/jzombie/two-banks-failed-at-once-neither-said-a-word-1d00-temp-slug-9659478"
+      "url": "https://dev.to/jzombie/two-banks-failed-at-once-neither-said-a-word-4hfe"
+    },
+    "content/posts/17-cover-image-test/index.md": {
+      "draft": true,
+      "id": 5400005,
+      "main_image": "https://blog.zenosmosis.com/posts/17-cover-image-test/cover.png",
+      "sha": "8181547b4474bb53c8e81864258f7d69ecde5b1593f54c78e41807ad7cbdfa11",
+      "title": "[do-not-publish] Cover Image Test Draft",
+      "url": "https://dev.to/jzombie/do-not-publish-cover-image-test-draft-65h-temp-slug-3419921"
     },
     "content/posts/2-a-new-set-of-tradeoffs.md": {
+      "draft": false,
       "id": 5225128,
-      "sha": "fd954c7f60a27f05943bdaa61e5c61a7869c4b1a5c08c4c71fc32ce992ecbb40",
+      "main_image": null,
+      "sha": "d43d055efdb73094d1ca06491cb4a508781c2d214124cf185b486a4b852b3b39",
       "title": "A new set of tradeoffs",
       "url": "https://dev.to/jzombie/a-new-set-of-tradeoffs-1d6p-temp-slug-6295423"
     },
     "content/posts/3-why-does-anyone-invent-anything.md": {
+      "draft": false,
       "id": 5225129,
-      "sha": "3aad6ef5d23a958b4664a803c52e07db38b3e36b596cc05d652acc0aa9e64f6a",
+      "main_image": null,
+      "sha": "f03e9651729c2a3d9e61ffb8175174233f1d4800cfe7e19d1076c1bb3cf9374f",
       "title": "Why does anyone invent anything?",
       "url": "https://dev.to/jzombie/why-does-anyone-invent-anything-44bc-temp-slug-5157123"
     },
     "content/posts/4-what-does-fastest-db-mean.md": {
+      "draft": false,
       "id": 5225130,
-      "sha": "8ca950d7f69e0ec136b0a9c171a929fd6dd7d9a75e8dbdda6feabacb23bb465d",
+      "main_image": null,
+      "sha": "57b117148fc40dc451f1b87f115bfaee18b4fa77da0b11925c3730dac78c3713",
       "title": "\"Fastest Database?\" TPC-H is the Benchmark that calls their bluff",
       "url": "https://dev.to/jzombie/fastest-database-tpc-h-is-the-benchmark-that-calls-their-bluff-4khf-temp-slug-3101280"
     },
     "content/posts/5-git-read-tree.md": {
+      "draft": false,
       "id": 5225132,
-      "sha": "da7f67e8ced3bb4d71b815aaf458f0ec023b1123f281748f03e4f9cab2216690",
+      "main_image": null,
+      "sha": "5d1daac80d5b32a7c38951f1805e6057f5b9cc1e242c326536725509936611fc",
       "title": "Git read-tree: Carbon-Copy without Merge Hell",
       "url": "https://dev.to/jzombie/git-read-tree-carbon-copy-without-merge-hell-feb"
     },
     "content/posts/6-nato-alphabet-words.md": {
+      "draft": false,
       "id": 5225133,
-      "sha": "d35ad07460d19a48c2b053304c6a6c8765ff3ff7a655b495c45d00e36dd9f6cf",
+      "main_image": null,
+      "sha": "c9dd4eb49ca33ab59b9d22503fe3e7d95b2625803c3f5558774dadde4c738897",
       "title": "NATO Phonetic Alphabet Words",
       "url": "https://dev.to/jzombie/nato-phonetic-alphabet-words-2551-temp-slug-1950603"
     },
     "content/posts/7-rust-other-book.md": {
+      "draft": false,
       "id": 5225135,
-      "sha": "839e4a19f80c497ad7289e4e303eb01c62a823abaf5859ea59c59a330d413dfb",
+      "main_image": null,
+      "sha": "e6d4dad371bda01cb685537dc990cd6a3e16de23ecf04544417542b17fc210f3",
       "title": "Rust's \"Other\" Official Book (The Reference Guide)",
       "url": "https://dev.to/jzombie/rusts-other-official-book-the-reference-guide-48ja"
     },
     "content/posts/8-magnet-vector.md": {
+      "draft": false,
       "id": 5225136,
-      "sha": "f2310db5288536f084f2adefeac08e479c6eb1c2f435924e688a4c8552aa78f9",
+      "main_image": null,
+      "sha": "8fcf41457523b00d752e7507fdb19a563969798b80def201bb0be6238bfbf781",
       "title": "The Magnet Vector: A Shared Latent Space for Autonomous Discovery",
       "url": "https://dev.to/jzombie/the-magnet-vector-a-shared-latent-space-for-autonomous-discovery-2f73-temp-slug-695716"
     },
     "content/posts/9-zero-trust-iot-messaging.md": {
+      "draft": false,
       "id": 5225138,
-      "sha": "5b0718e9bee663295ed39c80e88af0ca125b6cdb294dc9ed9df5b4eebd8954f1",
+      "main_image": null,
+      "sha": "8e67a3b4d44474f639ec922271fb37614daddbe7e049fd46ed514b9709b524e9",
       "title": "Zero-Trust IoT Messaging: Dockerized Mosquitto and Cloudflare Tunnels",
-      "url": "https://dev.to/jzombie/zero-trust-iot-messaging-dockerized-mosquitto-and-cloudflare-tunnels-2gai-temp-slug-5373710"
+      "url": "https://dev.to/jzombie/zero-trust-iot-messaging-dockerized-mosquitto-and-cloudflare-tunnels-2b21"
     }
   }
 }
