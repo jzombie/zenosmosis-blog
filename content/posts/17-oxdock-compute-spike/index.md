@@ -81,6 +81,8 @@ Standard runners are free on public repositories, but larger runners bill even t
 
 Sixty-five legs per run is the multiplier behind the December bill. The install smoke suite defines 13 matrix jobs (build, eleven install scenarios, and a short release-path leg), each fanned across five operating systems.
 
+![Grid of 65 cells in 13 rows labeled build, install, render, pipe, unpacked, default, ephemeral, newest, reuse, offline, isolated, prebuilt, and release-path, crossed with five operating system columns: macOS, Windows x64, Windows ARM64, Linux x64, and Linux ARM64. The release-path row is faded as the short leg.](oxdock-65-legs.svg "install-smoke: one leg per job per platform, 13 by 5.")
+
 It earns the name install smoke because it proves installation itself. A build job compiles the current branch and stages the release archive, checksums, and installer scripts locally. Eleven scenario jobs then install that build different ways, through the installer stubs, unpacked by hand, offline, piped in, default PATH placement, and similar variations, with one leg fetching the newest published release instead. Each leg runs the installed binary to prove the fetched bytes actually execute. An archive layout, checksum, or PATH mistake on any OS turns a leg red before users find it.
 
 The redundancy is real, and mostly earned. The same installer steps run on every OS, so most legs repeat work already proven elsewhere. Each leg still gets its own chance to surface a path separator, shell, or archive quirk that only that platform has. That slim remainder is why the count stays at 65 instead of collapsing to a single platform.
