@@ -9,21 +9,17 @@ cover_image: cover.png
 cover_image_alt: "Bar chart on a navy dotted background: a long flat baseline, then three rapidly rising bars with an arrow climbing to the top right"
 ---
 
-> _[OxDock](https://github.com/jzombie/rust-oxdock) is a statically typed pipeline DSL that releases Rust binaries natively on Linux, macOS, and Windows, with no container daemon and no virtual machine. Alpha software, Apache-2.0, and currently the most expensive hobby I compile._
+I opened my GitHub Actions billing export for 2026 and sorted it by month. From January through September, gross usage averaged $137.37. October jumped to $1,749.29. November hit $3,406.82. December, provisional through the 29th, is at $4,009.45.
 
-If you maintain a five-platform Rust release matrix, here is a year of GitHub Actions receipts from a portfolio that started routing its release work through one native Rust pipeline DSL in November. $137.37 a month on average, then $4,009.45 provisional in December, $202.77 billed in total.
+Nobody sent me a $4,009 bill. The full year reads $10,401.85 gross and $202.77 billed, an effective rate of 1.95%. Public-repository discounts and included allowances erased the rest. Gross usage is a shadow price: what the compute would cost at retail. The invoice is what the discount left behind.
 
-Most of my pipelines still run as hand-written workflows today; the DSL covers a minority so far.
-
-Open my GitHub billing export and sort by month. September sits at $282.04 in gross nominal usage. October jumps to $1,749.29. November hits $3,406.82. December, provisional through the 29th, lands at $4,009.45.
-
-Nine months of quiet, then a hockey stick on the wrong axis: the revenue shaped curve founders put in pitch decks, except mine measures spend, and the repository's only star did not come from me.
-
-December billed $0.00. The full year reads $10,401.85 gross and $202.77 billed, an effective rate of 1.95%. The other 98.05% evaporated into public repository discounts and included allowances.
-
-Both numbers are true, and confusing them is the fastest way to misread everything that follows. Gross usage is a shadow price. It tells you how much compute you burned, priced as if every minute were retail. The invoice tells you what the discount left behind.
+Even at $0 billed in December, burning four grand of nominal CI on a solo account takes work. Most of it came from building and shipping Rust binaries across Linux, macOS, and Windows, and from the fact that I started writing my own release tool, [OxDock](https://github.com/jzombie/rust-oxdock), to stop maintaining duplicate shell and PowerShell scripts. Every time I touched it, CI rebuilt and tested the tool itself across every OS and architecture target.
 
 What solo project burns that much compute in a month? Why did it need a custom language to get there?
+
+Long story short: I am building a reusable CI release pipeline, learning new tricks as I go. It centers on a custom scripting language, OxDock, that increasingly uses itself to build itself.
+
+OxDock is not a self-hosted language. It plays an important part in deploying itself, so every language change triggers a real release of the tool across every OS and architecture target.
 
 I set out to stop writing release glue five times: bash for Linux, PowerShell for Windows, something apologetic for macOS, and a prayer that file permissions and line endings survived the trip. Every time a workflow hit friction, the glue grew a special case.
 
@@ -50,9 +46,9 @@ Nearly nine tenths of the year's compute landed in the last three months.
 
 ![Bar chart of gross monthly GitHub Actions usage in 2026: a 137 dollar monthly average from January to September, 282 dollars in September, then 1749, 3407, and 4009 dollars in October, November, and December](oxdock-2026-rampup.svg "Gross monthly usage against the nine month average. December is the spike.")
 
-One line in the table still smells: November billed $180.03 while December billed nothing at all. I have not finished reconciling that charge against private usage, larger runner SKUs, or storage, and I am not going to invent an explanation here. Flag it, keep digging, move on.
+One line in the table still smells: November billed $180.03 while December billed nothing at all. I have not finished reconciling that charge against private usage, larger runner SKUs, or storage, and I am not going to invent an explanation here. Flag it, keep digging, move on. December's summarized usage report shows $0.00 net on every SKU, so whatever billed in November did not recur in December.
 
-A smaller honesty note: a daily screenshot of December sums to $4,007.91, off by $1.54 from the monthly export, and December 29 was still partial when I took it. Monthly export wins ties.
+A smaller honesty note: a daily screenshot of December sums to $4,007.91, off by $1.54 from the monthly export above, because December 29 was still partial in both. December's summarized usage report, complete through the 29th, reads $4,035.14 gross. The $25.69 gap is that day finishing after the monthly snapshot was taken.
 
 ## A typed DSL with scoped blocks
 
@@ -114,11 +110,15 @@ GitHub's 2026 standard rates, effective January 1, 2026 and including the $0.002
 
 Shares are rounded, so they sum to a hair over 100%.
 
-One minute of wall clock across all five legs costs $0.093 gross. Two thirds of that is a single macOS runner billing at ten times the Linux rate. Convert December at that blended price and you get roughly 43,112 matrix minutes: 718.5 matrix hours, or 215,562 individual runner minutes if every leg ran for exactly the same time.
+One minute of wall clock across all five legs costs $0.093 gross. Two thirds of that is a single macOS runner billing at ten times the Linux rate.
 
-September's baseline converts to about 1,477 matrix minutes. I keep calling those equivalents modelled, because they are.
+December's summarized usage report removes the guesswork. From December 1 to 29 the five legs ran 288,982 runner minutes in total: Linux x64 157,176, Windows x64 48,724, macOS 36,046, Windows ARM64 25,505, and Linux ARM64 21,531. Minute charges come to $4,027.85, plus $7.28 of Actions storage.
 
-Real legs do not balance. Rust cross compilation, QEMU boot smoke tests, and macOS jobs each keep their own schedule, and if the macOS legs ran longest, fewer wall clock minutes would still mint the same $4,009 headline.
+macOS produced 55.5% of those minute charges from 36,046 minutes, because each macOS minute bills at $0.062. The Linux legs ran far longer than macOS did, which pulls the actual macOS share below the 66.7% equal-runtime share in the table above.
+
+`rust-oxdock` alone accounts for $3,752.88, 93.0% of December's gross in the report. The tool shipping itself is not a metaphor in this data.
+
+September's baseline still converts to about 1,477 modelled matrix minutes on the equal-runtime assumption. I have no September report in hand to replace that estimate.
 
 Three rules make the burn rate worse than it looks. GitHub rounds every job up to a whole minute, so a 61 second smoke test bills as two minutes and parallel jobs sum rather than share.
 
@@ -144,7 +144,7 @@ As the scripts multiplied, names collided. OxDock grew multi name imports, names
 
 Multi binary releases used to mean bespoke packaging per project. Now `release_bins` resolves straight out of `Cargo.toml` workspace metadata, so `oxdock`, `oxdock-render`, and helpers like `oxdock-render-child` package into per platform archives through one mechanism, with product and binary overrides for the installer scripts.
 
-The dogfooding loop at the top of the diagram runs on this. It has to. It is the first consumer of every fix.
+The self-deploying loop at the top of the diagram runs on this. It has to. It is the first consumer of every fix.
 
 ### Friction: environment drift
 
@@ -168,4 +168,4 @@ Try OxDock if you want to break an alpha: APIs change without deprecation shims,
 
 Go deeper in the [rust-oxdock repository](https://github.com/jzombie/rust-oxdock), the generated [ENV_CONTRACTS.md](https://github.com/jzombie/rust-oxdock/blob/main/ENV_CONTRACTS.md), and the self-verifying [hello.oxfile](https://github.com/jzombie/rust-oxdock/blob/main/hello.oxfile) (`oxdock hello.oxfile` from a checkout). The diagram's projects: [windows-headless](https://github.com/jzombie/windows-headless), [term-wm](https://github.com/jzombie/term-wm), [lab-qemu-portable](https://github.com/jzombie/lab-qemu-portable), and [SIMD R Drive](https://github.com/jzombie/rust-simd-r-drive).
 
-The curve in the first table is my honest summary. $137 a month became $4,009 in gross compute because a solo project started shipping itself five ways at once, through a language that improved every time the shipping hurt. The year's receipt: $10,401.85 gross, $202.77 billed, and 718.5 modelled matrix hours.
+The curve in the first table is my honest summary. $137 a month became $4,009 in gross compute because a solo project started shipping itself five ways at once, through a language that improved every time the shipping hurt. The year's receipt: $10,401.85 gross, $202.77 billed, and 288,982 actual runner minutes in December alone.
