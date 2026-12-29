@@ -1,17 +1,17 @@
 ---
-title: "How to burn $4,009/mo on a solo Rust project with one star"
+title: "How to burn $4,035/mo on a solo Rust project with one star"
 date: 2026-12-29T00:00:00Z
 description: "Maximum industrial output, minimal audience, provisional invoice"
 tags: ["oxdock", "rust", "github-actions", "ci-cd"]
 draft: false
 devto_id: 5400005
 cover_image: cover.png
-cover_image_alt: "Cover text reading How to burn $4,009/mo on a solo Rust project with one star, beside a bar chart rising from a $137 monthly average to $4,009 in December"
+cover_image_alt: "Cover text reading How to burn $4,035/mo on a solo Rust project with one star, beside a bar chart rising from a $137 monthly average to $4,035 in December"
 ---
 
-My GitHub Actions usage hit $4,009 gross in December, almost all of it ($3,753) from [OxDock](https://github.com/jzombie/rust-oxdock), a 1-star scripting language I started releasing in October.
+My GitHub Actions usage hit $4,035 gross in December, almost all of it ($3,753) from [OxDock](https://github.com/jzombie/rust-oxdock), a 1-star scripting language I started releasing in October.
 
-Standard runners on public repositories are free, so the $4,009 is a retail shadow price. Across the full year, OxDock burned $8,390 of the $9,988 Actions gross across 31 repositories, 84%, while the $202.77 billed elsewhere in 2026 was Copilot and GHAS credits.
+Standard runners on public repositories are free, so the $4,035 is a retail shadow price. Across the full year, OxDock burned $8,390 of the $9,988 Actions gross across 31 repositories, 84%, while the $202.77 billed elsewhere in 2026 was Copilot and GHAS credits.
 
 ## How a research project grew a release treadmill
 
@@ -55,9 +55,9 @@ OxDock published its first binaries on 9 October 2026, version v0.24.0-alpha. In
 
 ![Pie chart of December gross usage totaling $4,035.14: rust-oxdock slice $3,752.88 (93.0%) and other 25 repositories slice $282.26 (7.0%), just above September's $282.04 account total](oxdock-december-concentration.svg "December gross by repository, December 1-29 summarized report.")
 
-Nearly nine tenths of the year's gross compute landed in the last three months. The ramp chart's December figure is the monthly export's $4,009.45 snapshot. December's summarized report reads $4,035.14 gross, $25.69 higher because December 29 finished after that snapshot was taken.
+Nearly nine tenths of the year's gross compute landed in the last three months. December's summarized report reads $4,035.14 gross for the account.
 
-![Bar chart of gross monthly GitHub Actions usage in 2026: a 137 dollar monthly average from January to September, 282 dollars in September, then 1749, 3407, and 4009 dollars in October, November, and December](oxdock-2026-rampup.svg "Gross monthly usage against the nine month average. December is the spike.")
+![Bar chart of gross monthly GitHub account usage in 2026: a 137 dollar monthly average from January to September, 282 dollars in September, then 1749, 3407, and 4035 dollars in October, November, and December](oxdock-2026-rampup.svg "Gross monthly usage against the nine month average. December is the spike.")
 
 The December split explains the shape. `rust-oxdock` used $3,752.88 gross in December, 93.0% of the month's $4,035.14 summarized total. Remove it and the other 25 active repositories total $282.26, essentially September's $282.04 account total.
 
@@ -99,16 +99,20 @@ Small frictions kept the language, and therefore the matrix, moving. `APPEND_LIN
 
 ## Where the December money went
 
-Pricing every completed December job in `rust-oxdock` at GitHub's 2026 standard rates attributes its $3,752.88 summarized gross by workflow. The job-timestamp estimate totals $3,877.78, within 3.3% of the summarized report, so read the dollars below as attribution estimates rather than ledger lines.
+For OxDock alone, pricing every completed December job in `rust-oxdock` at GitHub's 2026 standard rates attributes its $3,752.88 summarized gross by workflow, against the title's $4,035 account-wide summarized total. The job-timestamp estimate totals $3,877.78, within 3.3% of summarized OxDock gross, so read the dollars below as attribution estimates rather than ledger lines. The final rows switch basis to the summarized report, bridging OxDock alone to the account total.
 
-| Workflow | December runs | Estimated gross |
+| Workflow / scope | December runs | Gross |
 |---|---:|---:|
 | `install-smoke` | 414 | $2,144.10 |
 | `rust-checks` | 410 | $1,064.14 |
 | `miri-nightly` | 29 | $619.61 |
 | `release` | 24 | $30.48 |
 | Everything else | 319 | $19.45 |
-| **Total** | **1,196** | **$3,877.78** |
+| **Total, OxDock estimate** | **1,196** | **$3,877.78** |
+| Timestamp estimate variance | — | -$124.90 |
+| `rust-oxdock`, summarized | — | $3,752.88 |
+| Other 25 repositories, summarized | — | $282.26 |
+| **Account total, summarized report** | — | **$4,035.14** |
 
 The release pipeline itself is not the burn. Its caller dispatches prepare: resolve, validate, and stage on Ubuntu, a build matrix of two bins (`oxdock` and `oxdock-render`) across five targets, then one Ubuntu finalize job. Full December releases summed to 79 to 99 runner minutes across legs and priced at $1.23 to $1.78 each. All 24 release runs cost $30.48 estimated.
 

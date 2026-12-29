@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
-  <title id="title">2026 gross GitHub Actions usage ramp-up</title>
-  <desc id="desc">Bar chart of gross nominal GitHub Actions usage per month in 2026. The January to September average was 137 dollars per month. September was 282 dollars, October 1749 dollars, November 3407 dollars, and December 4009 dollars.</desc>
+  <title id="title">2026 gross GitHub account usage ramp-up</title>
+  <desc id="desc">Bar chart of gross nominal GitHub account usage per month in 2026. The January to September average was 137 dollars per month. September was 282 dollars, October 1749 dollars, November 3407 dollars, and December 4035 dollars.</desc>
   <style>
     text { font-family: Helvetica, Arial, sans-serif; }
     .tick { font-size: 19px; fill: #767676; }
@@ -10,7 +10,7 @@
   </style>
 
   <text x="96" y="52" font-size="33" font-weight="700" fill="#767676">2026: the month the curve bent</text>
-  <text x="96" y="84" font-size="20" fill="#767676">Gross nominal GitHub Actions usage per month, in dollars</text>
+  <text x="96" y="84" font-size="20" fill="#767676">Gross nominal GitHub account usage per month, in dollars</text>
 
   <!-- gridlines: scale is 440px for $4500, baseline at y=560 -->
   <g stroke="#767676" stroke-opacity="0.30" stroke-width="1">
@@ -29,12 +29,12 @@
 
   <!-- Jan to Sep average reference line -->
   <line x1="96" y1="547" x2="1140" y2="547" stroke="#767676" stroke-width="2" stroke-dasharray="3 6"/>
-  <!-- bars: Jan-Sep avg 137.37, Sep 282.04, Oct 1749.29, Nov 3406.82, Dec 4009.45 -->
+  <!-- bars: Jan-Sep avg 137.55, Sep 282.04, Oct 1749.29, Nov 3406.82, Dec 4035.14 -->
   <rect x="138" y="547" width="124" height="13" rx="6" fill="#6e757f"/>
   <rect x="347" y="532" width="124" height="28" rx="6" fill="#6e757f"/>
   <rect x="556" y="389" width="124" height="171" rx="6" fill="#0063e4"/>
   <rect x="765" y="227" width="124" height="333" rx="6" fill="#0063e4"/>
-  <rect x="974" y="168" width="124" height="392" rx="6" fill="#0063e4"/>
+  <rect x="974" y="165" width="124" height="395" rx="6" fill="#0063e4"/>
   <line x1="96" y1="560" x2="1140" y2="560" stroke="#767676" stroke-width="2"/>
 
   <g class="value" text-anchor="middle">
@@ -42,7 +42,7 @@
     <text x="409" y="518">$282</text>
     <text x="618" y="375">$1,749</text>
     <text x="827" y="213">$3,407</text>
-    <text x="1036" y="154">$4,009</text>
+    <text x="1036" y="151">$4,035</text>
   </g>
 
   <g class="label" text-anchor="middle">
@@ -63,5 +63,5 @@
   <text x="435" y="318" font-size="19" font-weight="700" fill="#767676" text-anchor="middle">About here I started</text>
   <text x="435" y="342" font-size="19" font-weight="700" fill="#767676" text-anchor="middle">pushing regular commits to OxDock</text>
 
-  <text x="96" y="668" font-size="18" fill="#767676">Full year 2026 gross $10,401.85, of which $202.77 billed. Monthly values from the billing export.</text>
+  <text x="96" y="668" font-size="18" fill="#767676">2026 account gross $10,429.22 ($9,988.42 Actions at $0.00 billed; $440.80 Copilot and GHAS, $202.77 billed).</text>
 </svg>
