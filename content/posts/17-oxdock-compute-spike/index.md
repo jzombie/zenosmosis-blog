@@ -27,13 +27,11 @@ I have an aversion to building on proprietary stacks or relying on data vendors 
 
 So I started writing my tools in Rust instead, including [rust-sec-fetcher](https://github.com/jzombie/rust-sec-fetcher) for pulling fundamental data directly from the SEC. What I wanted next was a quick way to script those tools together. I considered adopting somebody else's tool, and decided I wanted the satisfaction of doing it myself.
 
-That became OxDock, a small interpreted scripting and release language with an interpreter implemented in Rust. I consider it a pipeline language: it scripts together other processes rather than doing the work itself. It is not a general replacement programming language. For my tooling, the mixture of Rust and OxDock is what replaced Python, for the most part at least. For orchestration work, OxDock runs about twice as fast as Bash.
+That became OxDock, a small interpreted scripting and release language with an interpreter implemented in Rust. I consider it a pipeline language: it scripts together other processes rather than doing the work itself. It is not a general replacement programming language. For my tooling, the mixture of Rust and OxDock is what replaced Python, for the most part at least. The tradeoff is candid: nowhere near Python's ecosystem or tooling, and slower at raw math inside the DSL itself. I accepted both trades for a small language I understood end to end, running natively across operating systems.
 
 I built OxDock chiefly as a Docker replacement for a large part of my workflow. It also runs inside Rust as a macro, so tools from other ecosystems can produce assets during the Cargo build and ship them inside the binary.
 
-Streams are managed rather than improvised. Pipe handles materialize lazily on first binding: script buffers in Rust by default, OS kernel pairs for a pure single-`RUN` pipeline. Both are fast paths, with no descriptor or temp-file juggling in script code.
-
-It also provides declared types, checked before the first step runs, and utilities Bash and PowerShell do not ship: an ephemeral user-space SSH server and client, and an MCP server mode for exported functions.
+OxDock checks declared types before execution and handles streams natively across operating systems, with no temp-file juggling in script code.
 
 ### Building cross-platform
 
