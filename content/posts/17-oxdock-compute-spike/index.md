@@ -1,7 +1,7 @@
 ---
 title: "How to burn $4,009/mo on a solo Rust project with one star"
 date: 2026-12-29T00:00:00Z
-description: "My December GitHub Actions tab read $4,009 in gross compute and $0 billed. Both numbers are true. This is how a homegrown five platform release plane in Rust got me there."
+description: "Maximum industrial output, minimal audience, provisional invoice."
 tags: ["oxdock", "rust", "github-actions", "ci-cd"]
 draft: true
 devto_id: 5400005
