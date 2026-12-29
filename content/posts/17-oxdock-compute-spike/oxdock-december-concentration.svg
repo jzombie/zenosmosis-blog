@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
+  <title id="title">December 2026 gross usage split between rust-oxdock and the other 25 repositories</title>
+  <desc id="desc">Pie chart of December 1 to 29 gross usage totaling 4035.14 dollars. rust-oxdock accounts for 3752.88 dollars, 93.0 percent. The other 25 repositories total 282.26 dollars, 7.0 percent, twenty-two cents above September account total of 282.04 dollars.</desc>
+  <style>
+    text { font-family: Helvetica, Arial, sans-serif; }
+    .note { fill: #767676; }
+  </style>
+
+  <text x="48" y="58" font-size="35" font-weight="700" fill="#767676">rust-oxdock vs. the other 25 repos</text>
+  <text x="48" y="96" font-size="21" class="note">Gross usage by repository · December 1-29 summarized report · total $4,035.14</text>
+
+  <path d="M330 330 L330 145 A185 185 0 1 1 251 163 Z" fill="#0063e4" stroke="#767676" stroke-width="1.5"/>
+  <path d="M330 330 L251 163 A185 185 0 0 1 330 145 Z" fill="#8b939c" stroke="#767676" stroke-width="1.5"/>
+
+  <text x="290" y="380" font-size="29" font-weight="700" text-anchor="middle" fill="#ffffff">rust-oxdock</text>
+  <text x="290" y="416" font-size="26" font-weight="700" text-anchor="middle" fill="#ffffff">$3,752.88 · 93.0%</text>
+
+  <line x1="304" y1="218" x2="560" y2="205" stroke="#767676" stroke-width="1.5"/>
+  <circle cx="304" cy="218" r="4" fill="#767676"/>
+  <text x="575" y="200" font-size="22" class="note">other 25 repositories</text>
+  <text x="575" y="230" font-size="22" font-weight="700" class="note">$282.26 · 7.0%</text>
+
+  <text x="575" y="330" font-size="24" font-weight="700" class="note">Other 25 total $282.26,</text>
+  <text x="575" y="362" font-size="24" font-weight="700" class="note">just $0.22 above September's</text>
+  <text x="575" y="394" font-size="24" font-weight="700" class="note">$282.04 account total</text>
+
+  <text x="48" y="602" font-size="17" class="note">Summarized report completed December 29 at $4,035.14.</text>
+</svg>

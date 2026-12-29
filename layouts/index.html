@@ -22,6 +22,7 @@
       {{ if gt (len $posts) 0 }}
         {{ range first 4 ($posts.ByDate.Reverse) }}
           <article class="post-card">
+            {{ partial "post-card-cover.html" . }}
             <p class="post-card__meta">{{ .Date.Format "02 Jan 2006" }} · {{ .ReadingTime }} min read</p>
             <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
             <p>{{ with .Description }}{{ . }}{{ else }}{{ .Summary }}{{ end }}</p>

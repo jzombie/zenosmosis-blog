@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">65 legs of the install-smoke matrix</title>
+  <desc id="desc">Grid with 13 rows named build, install, render, pipe, unpacked, default, ephemeral, newest, reuse, offline, isolated, prebuilt, and release-path, and five columns named macOS, Windows x64, Windows ARM64, Linux x64, and Linux ARM64. Thirteen jobs times five platforms makes 65 legs per run. The release-path row is faded because that leg is short.</desc>
+  <style>
+    text { font-family: Helvetica, Arial, sans-serif; }
+    .h { font-size: 33px; font-weight: 700; fill: #767676; }
+    .sub { font-size: 20px; fill: #767676; }
+    .col { font-size: 20px; font-weight: 700; fill: #767676; }
+    .row { font-size: 21px; font-weight: 700; fill: #767676; }
+    .note { font-size: 18px; fill: #767676; }
+  </style>
+  <text class="h" x="48" y="52">65 legs: 13 jobs × 5 platforms</text>
+  <text class="sub" x="48" y="84">install-smoke matrix, five operating systems per job</text>
+  <text class="col" x="306" y="125" text-anchor="middle">macOS</text>
+  <text class="col" x="464" y="125" text-anchor="middle">Win x64</text>
+  <text class="col" x="622" y="125" text-anchor="middle">Win ARM64</text>
+  <text class="col" x="780" y="125" text-anchor="middle">Linux x64</text>
+  <text class="col" x="938" y="125" text-anchor="middle">Linux ARM64</text>
+  <text class="row" x="212" y="174" text-anchor="end">build</text>
+  <rect x="232" y="150" width="148" height="34" rx="6" fill="#d72124" stroke="#767676" stroke-width="1.2"/>
+  <rect x="390" y="150" width="148" height="34" rx="6" fill="#596068" stroke="#767676" stroke-width="1.2"/>
+  <rect x="548" y="150" width="148" height="34" rx="6" fill="#8b939c" stroke="#767676" stroke-width="1.2"/>
+  <rect x="706" y="150" width="148" height="34" rx="6" fill="#0063e4" stroke="#767676" stroke-width="1.2"/>
+  <rect x="864" y="150" width="148" height="34" rx="6" fill="#c2c8ce" stroke="#767676" stroke-width="1.2"/>
+  <text class="row" x="212" y="218" text-anchor="end">install</text>
+  <rect x="232" y="194" width="148" height="34" rx="6" fill="#d72124" stroke="#767676" stroke-width="1.2"/>
+  <rect x="390" y="194" width="148" height="34" rx="6" fill="#596068" stroke="#767676" stroke-width="1.2"/>
+  <rect x="548" y="194" width="148" height="34" rx="6" fill="#8b939c" stroke="#767676" stroke-width="1.2"/>
+  <rect x="706" y="194" width="148" height="34" rx="6" fill="#0063e4" stroke="#767676" stroke-width="1.2"/>
+  <rect x="864" y="194" width="148" height="34" rx="6" fill="#c2c8ce" stroke="#767676" stroke-width="1.2"/>
+  <text class="row" x="212" y="262" text-anchor="end">render</text>
+  <rect x="232" y="238" width="148" height="34" rx="6" fill="#d72124" stroke="#767676" stroke-width="1.2"/>
+  <rect x="390" y="238" width="148" height="34" rx="6" fill="#596068" stroke="#767676" stroke-width="1.2"/>
+  <rect x="548" y="238" width="148" height="34" rx="6" fill="#8b939c" stroke="#767676" stroke-width="1.2"/>
+  <rect x="706" y="238" width="148" height="34" rx="6" fill="#0063e4" stroke="#767676" stroke-width="1.2"/>
+  <rect x="864" y="238" width="148" height="34" rx="6" fill="#c2c8ce" stroke="#767676" stroke-width="1.2"/>
+  <text class="row" x="212" y="306" text-anchor="end">pipe</text>
+  <rect x="232" y="282" width="148" height="34" rx="6" fill="#d72124" stroke="#767676" stroke-width="1.2"/>
+  <rect x="390" y="282" width="148" height="34" rx="6" fill="#596068" stroke="#767676" stroke-width="1.2"/>
+  <rect x="548" y="282" width="148" height="34" rx="6" fill="#8b939c" stroke="#767676" stroke-width="1.2"/>
+  <rect x="706" y="282" width="148" height="34" rx="6" fill="#0063e4" stroke="#767676" stroke-width="1.2"/>
+  <rect x="864" y="282" width="148" height="34" rx="6" fill="#c2c8ce" stroke="#767676" stroke-width="1.2"/>
+  <text class="row" x="212" y="350" text-anchor="end">unpacked</text>
+  <rect x="232" y="326" width="148" height="34" rx="6" fill="#d72124" stroke="#767676" stroke-width="1.2"/>
+  <rect x="390" y="326" width="148" height="34" rx="6" fill="#596068" stroke="#767676" stroke-width="1.2"/>
+  <rect x="548" y="326" width="148" height="34" rx="6" fill="#8b939c" stroke="#767676" stroke-width="1.2"/>
+  <rect x="706" y="326" width="148" height="34" rx="6" fill="#0063e4" stroke="#767676" stroke-width="1.2"/>
+  <rect x="864" y="326" width="148" height="34" rx="6" fill="#c2c8ce" stroke="#767676" stroke-width="1.2"/>
+  <text class="row" x="212" y="394" text-anchor="end">default</text>
+  <rect x="232" y="370" width="148" height="34" rx="6" fill="#d72124" stroke="#767676" stroke-width="1.2"/>
+  <rect x="390" y="370" width="148" height="34" rx="6" fill="#596068" stroke="#767676" stroke-width="1.2"/>
+  <rect x="548" y="370" width="148" height="34" rx="6" fill="#8b939c" stroke="#767676" stroke-width="1.2"/>
+  <rect x="706" y="370" width="148" height="34" rx="6" fill="#0063e4" stroke="#767676" stroke-width="1.2"/>
+  <rect x="864" y="370" width="148" height="34" rx="6" fill="#c2c8ce" stroke="#767676" stroke-width="1.2"/>
+  <text class="row" x="212" y="438" text-anchor="end">ephemeral</text>
+  <rect x="232" y="414" width="148" height="34" rx="6" fill="#d72124" stroke="#767676" stroke-width="1.2"/>
+  <rect x="390" y="414" width="148" height="34" rx="6" fill="#596068" stroke="#767676" stroke-width="1.2"/>
+  <rect x="548" y="414" width="148" height="34" rx="6" fill="#8b939c" stroke="#767676" stroke-width="1.2"/>
+  <rect x="706" y="414" width="148" height="34" rx="6" fill="#0063e4" stroke="#767676" stroke-width="1.2"/>
+  <rect x="864" y="414" width="148" height="34" rx="6" fill="#c2c8ce" stroke="#767676" stroke-width="1.2"/>
+  <text class="row" x="212" y="482" text-anchor="end">newest</text>
+  <rect x="232" y="458" width="148" height="34" rx="6" fill="#d72124" stroke="#767676" stroke-width="1.2"/>
+  <rect x="390" y="458" width="148" height="34" rx="6" fill="#596068" stroke="#767676" stroke-width="1.2"/>
+  <rect x="548" y="458" width="148" height="34" rx="6" fill="#8b939c" stroke="#767676" stroke-width="1.2"/>
+  <rect x="706" y="458" width="148" height="34" rx="6" fill="#0063e4" stroke="#767676" stroke-width="1.2"/>
+  <rect x="864" y="458" width="148" height="34" rx="6" fill="#c2c8ce" stroke="#767676" stroke-width="1.2"/>
+  <text class="row" x="212" y="526" text-anchor="end">reuse</text>
+  <rect x="232" y="502" width="148" height="34" rx="6" fill="#d72124" stroke="#767676" stroke-width="1.2"/>
+  <rect x="390" y="502" width="148" height="34" rx="6" fill="#596068" stroke="#767676" stroke-width="1.2"/>
+  <rect x="548" y="502" width="148" height="34" rx="6" fill="#8b939c" stroke="#767676" stroke-width="1.2"/>
+  <rect x="706" y="502" width="148" height="34" rx="6" fill="#0063e4" stroke="#767676" stroke-width="1.2"/>
+  <rect x="864" y="502" width="148" height="34" rx="6" fill="#c2c8ce" stroke="#767676" stroke-width="1.2"/>
+  <text class="row" x="212" y="570" text-anchor="end">offline</text>
+  <rect x="232" y="546" width="148" height="34" rx="6" fill="#d72124" stroke="#767676" stroke-width="1.2"/>
+  <rect x="390" y="546" width="148" height="34" rx="6" fill="#596068" stroke="#767676" stroke-width="1.2"/>
+  <rect x="548" y="546" width="148" height="34" rx="6" fill="#8b939c" stroke="#767676" stroke-width="1.2"/>
+  <rect x="706" y="546" width="148" height="34" rx="6" fill="#0063e4" stroke="#767676" stroke-width="1.2"/>
+  <rect x="864" y="546" width="148" height="34" rx="6" fill="#c2c8ce" stroke="#767676" stroke-width="1.2"/>
+  <text class="row" x="212" y="614" text-anchor="end">isolated</text>
+  <rect x="232" y="590" width="148" height="34" rx="6" fill="#d72124" stroke="#767676" stroke-width="1.2"/>
+  <rect x="390" y="590" width="148" height="34" rx="6" fill="#596068" stroke="#767676" stroke-width="1.2"/>
+  <rect x="548" y="590" width="148" height="34" rx="6" fill="#8b939c" stroke="#767676" stroke-width="1.2"/>
+  <rect x="706" y="590" width="148" height="34" rx="6" fill="#0063e4" stroke="#767676" stroke-width="1.2"/>
+  <rect x="864" y="590" width="148" height="34" rx="6" fill="#c2c8ce" stroke="#767676" stroke-width="1.2"/>
+  <text class="row" x="212" y="658" text-anchor="end">prebuilt</text>
+  <rect x="232" y="634" width="148" height="34" rx="6" fill="#d72124" stroke="#767676" stroke-width="1.2"/>
+  <rect x="390" y="634" width="148" height="34" rx="6" fill="#596068" stroke="#767676" stroke-width="1.2"/>
+  <rect x="548" y="634" width="148" height="34" rx="6" fill="#8b939c" stroke="#767676" stroke-width="1.2"/>
+  <rect x="706" y="634" width="148" height="34" rx="6" fill="#0063e4" stroke="#767676" stroke-width="1.2"/>
+  <rect x="864" y="634" width="148" height="34" rx="6" fill="#c2c8ce" stroke="#767676" stroke-width="1.2"/>
+  <text class="row" x="212" y="702" text-anchor="end">release-path</text>
+  <rect x="232" y="678" width="148" height="34" rx="6" fill="#d72124" stroke="#767676" stroke-width="1.2" opacity="0.45"/>
+  <rect x="390" y="678" width="148" height="34" rx="6" fill="#596068" stroke="#767676" stroke-width="1.2" opacity="0.45"/>
+  <rect x="548" y="678" width="148" height="34" rx="6" fill="#8b939c" stroke="#767676" stroke-width="1.2" opacity="0.45"/>
+  <rect x="706" y="678" width="148" height="34" rx="6" fill="#0063e4" stroke="#767676" stroke-width="1.2" opacity="0.45"/>
+  <rect x="864" y="678" width="148" height="34" rx="6" fill="#c2c8ce" stroke="#767676" stroke-width="1.2" opacity="0.45"/>
+  <text class="note" x="48" y="742">Build compiles and stages the branch binary. The faded release-path row is the short leg. 13 x 5 = 65, every run.</text>
+</svg>
