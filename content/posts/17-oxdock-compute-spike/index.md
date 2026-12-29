@@ -39,35 +39,17 @@ To build good, well-rounded software, I think you should build native software t
 
 I do most of my work on macOS, with Linux secondary. I also compile for Windows, because on the days I ever have to use a Windows computer, I want my tools to run natively there as well. It also comes in handy for testing stuff out on older hardware running a Windows VM without screaming.
 
-### Getting as close to the metal as possible
+Closer to the metal usually means cheaper compute, and with OxDock I can script together other programs I wrote natively in Rust instead of one huge gigantic binary that tries to do everything. I did consider that once, briefly.
 
-The closer you get to the metal, the cheaper your compute costs will be.
-
-I do not use Docker much any longer. On Linux Docker is fine, but I want cross-platform solutions I can run as natively as possible, the same workflow on any machine. That is a large part of why I developed the language.
-
-With this language, I can script together other programs I wrote natively in Rust, instead of having one huge gigantic single binary that tries to do everything. I did consider that once.
-
-It's amazing how much stuff you can get running at once when you run closer to the metal.
-
-The irony is that OxDock itself is an interpreted language, likely further from the metal than other interpreted DSLs. It has not had the years of optimizations an established language has, which probably makes it even further from the metal. But it runs the same everywhere, including inside an agent, where functions can be natively exported as MCP functions with a simple runtime switch.
-
-When something needs to get closer to the metal, OxDock can call Rust functions directly from the DSL, acting much like FFI, without wrangling [PyO3](https://pyo3.rs/) to link Rust into Python. That partly rectifies the speed trade. I accepted the remaining trades to get a small language I understood end to end.
-
-Behavior is the same on Linux, macOS, and Windows, except `RUN`, which shells out to the host OS. Platform guards fence the steps that must differ.
-
-### What a perfect pipeline language would be
-
-If Docker ran natively, sandboxed across multiple platforms, and had a sprinkle of scripting ability, it would be nearly the perfect language for my kind of pipeline development. I do still use Docker, and sometimes run OxDock inside it.
-
-OxDock can also talk to itself over a framed binary protocol carried by anything that provides stdio, such as SSH or a container exec session, so sealed `REMOTE` blocks can run on another machine. The interpreter is relatively lightweight, and I am still prototyping the full mechanics.
-
-It is the antithesis of the Python setup in other ways: nowhere near the same ecosystem, and about twice as slow at math operations in the DSL itself.
+The irony is that OxDock itself is an interpreted language, likely further from the metal than other interpreted DSLs, with none of an established language's years of optimizations to lean on. What saves it is uniformity: behavior is the same on Linux, macOS, and Windows, except `RUN`, which shells out to the host OS, with platform guards fencing the steps that must differ. When something genuinely needs to get closer to the metal, OxDock can call Rust functions directly from the DSL, acting much like FFI, without wrangling [PyO3](https://pyo3.rs/) to link Rust into Python. That partly rectifies the speed trade.
 
 I started shipping my own Rust binaries around mid-2024. I built them locally and published only code to crates.io. GitHub Actions pipelines, mostly LLM-assisted and hand-written, handled testing and linting, while releases were manual pushes.
 
 The first binaries I actually published were for [lab-qemu-portable](https://github.com/jzombie/lab-qemu-portable), starting 22 September 2026. I wanted portable archives covering most modern platforms, still no FreeBSD or OpenBSD. Each release carried BUILD-INFO files and SHA256SUMS.
 
-OxDock published its first binaries on 9 October 2026, version v0.24.0-alpha. Installer smoke steps migrated to OxDock DSL on October 10. On October 11 the language grew INSTALL and ARCHIVE commands because the release pipeline needed them that day. By October 15 a pinned earlier release was driving CI. November compounded on that bootstrap base.
+### October was the bootstrap
+
+OxDock published its first binaries on 9 October 2026, version v0.24.0-alpha. Installer smoke steps migrated to OxDock DSL on October 10. On October 11 the language grew INSTALL and ARCHIVE commands because the release pipeline needed them that day. By October 15 a pinned earlier release was driving CI. November compounded on that bootstrap base. Once that machinery existed, every pre-release push and pull request started verifying the release and installer paths. The treadmill was the verification, releases included.
 
 ## 93% of December was one repository
 
@@ -99,7 +81,7 @@ Standard runners are free on public repositories, but larger runners bill even t
 
 The matrix is the mechanical multiplier. There will always be YAML, because GitHub depends on it to make anything happen. I keep the programmable aspect of CI in code instead: the release caller workflow is 143 lines with zero run blocks, and OxDock code resolves the build matrix as JSON for YAML to fan out.
 
-The install smoke suite is the honest exception. Its OS lists are YAML, repeated across 13 jobs at five operating systems each, while the steps themselves run as `shell: oxdock --script` DSL. Sixty-five legs of redundant testing per run is what the bill buys. Watching it stay green is also what convinced me the DSL was shaping into something usable.
+The install smoke suite is the honest exception. Its OS lists are YAML, repeated across 13 matrix jobs (build, eleven install legs, and the short release-path leg) at five operating systems each, while the steps themselves run as `shell: oxdock --script` DSL. Sixty-five legs of redundant testing per run is what the bill buys. Watching it stay green is also what convinced me the DSL was shaping into something usable.
 
 The redundancy buys peace of mind. I built this CI for my own needs first. Downstream crates adopt the same tools and reusable workflows, so proving them here on every OS leg proves them there too.
 
@@ -119,7 +101,7 @@ Pricing every completed December job in `rust-oxdock` at GitHub's 2026 standard 
 
 The release pipeline itself is not the burn. Its caller dispatches prepare: resolve, validate, and stage on Ubuntu, a build matrix of two bins (`oxdock` and `oxdock-render`) across five targets, then one Ubuntu finalize job. Full December releases summed to 79 to 99 runner minutes across legs and priced at $1.23 to $1.78 each. All 24 release runs cost $30.48 estimated.
 
-Repetition is the burn. `install-smoke` and `rust-checks` run on `pre-release` pushes and pull requests: 414 and 410 December runs. The install-smoke build leg alone estimated $262.88, and its eleven downstream install legs ran about $165 each. `rust-checks` spent $940.26 of its $1,064.14 on one test job, four OSes by two flag sets.
+Repetition is the burn. `install-smoke` and `rust-checks` run on `pre-release` pushes and pull requests: 414 and 410 December runs. In December the install-smoke build job alone estimated $262.88. Its eleven full downstream install jobs ran $164 to $170 each, the short release-path matrix job added $43.33 across the month, and the single parse and verdict jobs added $5.45. Build plus those twelve downstream matrix jobs are the 13 matrix jobs above, 65 legs per run, and all fifteen jobs sum to the $2,144.10 in the table. `rust-checks` spent $940.26 of its $1,064.14 on one test job, four OSes by two flag sets.
 
 `miri-nightly` is the opposite shape: 29 scheduled runs, 103,269 estimated minutes, $619.61 estimated. About 100 Ubuntu shards per night split a workspace Miri run that timed out at six hours unsharded. Linux x64 minutes are cheap at $0.006, so Miri produced 37.5% of estimated minutes for 16.0% of estimated gross.
 

@@ -2,7 +2,7 @@
 {{- $cover := partial "cover-image.html" . -}}
 {{- with $cover.url -}}
   {{- $src := . -}}
-  {{- if $cover.isRaster -}}
+  {{- if and $cover.isRaster $cover.resource -}}
     {{- $res := $cover.resource -}}
     {{- $src = $res.RelPermalink -}}
     {{- if gt $res.Width 800 }}{{ $src = ($res.Resize "800x").RelPermalink }}{{ end -}}
