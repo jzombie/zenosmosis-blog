@@ -6,7 +6,7 @@ tags: ["oxdock", "rust", "github-actions", "ci-cd"]
 draft: true
 devto_id: 5400005
 cover_image: cover.png
-cover_image_alt: "Bar chart on a navy dotted background: a long flat baseline, then three rapidly rising bars with an arrow climbing to the top right"
+cover_image_alt: "Cover text reading How to burn $4,009/mo on a solo Rust project with one star, beside a bar chart rising from a $137 monthly average to $4,009 in December"
 ---
 
 I opened my GitHub Actions billing export for 2026 and sorted it by month. From January through September, gross usage averaged $137.37. October jumped to $1,749.29. November hit $3,406.82. December, provisional through the 29th, is at $4,009.45.
@@ -78,7 +78,7 @@ Nearly nine tenths of the year's compute landed in the last three months.
 
 ![Bar chart of gross monthly GitHub Actions usage in 2026: a 137 dollar monthly average from January to September, 282 dollars in September, then 1749, 3407, and 4009 dollars in October, November, and December](oxdock-2026-rampup.svg "Gross monthly usage against the nine month average. December is the spike.")
 
-One line in the table still smells: November billed $180.03 while December billed nothing at all. I have not finished reconciling that charge against private usage, larger runner SKUs, or storage, and I am not going to invent an explanation here. Flag it, keep digging, move on. December's summarized usage report shows $0.00 net on every SKU, so whatever billed in November did not recur in December.
+The November line now reconciles. The $180.03 billed in November is not Actions. It is a GHAS AI credit (`code_security_ai_credit`), the same SKU that billed $19.96 in October. The summarized report shows Actions net at $0.00 in every month. The rest of the year's billed total is $2.78 of Copilot premium requests in February and March.
 
 A smaller honesty note: a daily screenshot of December sums to $4,007.91, off by $1.54 from the monthly export above, because December 29 was still partial in both. December's summarized usage report, complete through the 29th, reads $4,035.14 gross. The $25.69 gap is that day finishing after the monthly snapshot was taken.
 
@@ -150,7 +150,7 @@ macOS produced 55.5% of those minute charges from 36,046 minutes, because each m
 
 `rust-oxdock` alone accounts for $3,752.88, 93.0% of December's gross in the report. The tool shipping itself is not a metaphor in this data.
 
-September's baseline still converts to about 1,477 modelled matrix minutes on the equal-runtime assumption. I have no September report in hand to replace that estimate.
+September's summarized report replaces the estimate with actuals. Actions ran 17,815 runner minutes for $282.04 gross: Linux x64 10,115 minutes, Windows 4,353, macOS 2,810, and Linux ARM64 537, plus $0.91 of storage. macOS was 61.8% of September Actions gross.
 
 Three rules make the burn rate worse than it looks. GitHub rounds every job up to a whole minute, so a 61 second smoke test bills as two minutes and parallel jobs sum rather than share.
 
