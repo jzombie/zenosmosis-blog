@@ -32,6 +32,8 @@
   {{ $pageURL := .Permalink }}
   {{ $baseURL := strings.TrimSuffix "/" .Site.BaseURL }}
   {{ $socialImage := `` }}
+  {{ $socialImageWidth := 1200 }}
+  {{ $socialImageHeight := 630 }}
   {{ with .Site.Params.socialImage }}
     {{ if hasPrefix . "http" }}
       {{ $socialImage = . }}
@@ -39,14 +41,23 @@
       {{ $socialImage = printf "%s%s" $baseURL . }}
     {{ end }}
   {{ end }}
+  {{ $cover := partial "cover-image.html" . }}
+  {{ with $cover.url }}{{ $socialImage = . }}{{ end }}
+  {{ if $cover.isRaster }}
+    {{ with $cover.width }}{{ $socialImageWidth = . }}{{ end }}
+    {{ with $cover.height }}{{ $socialImageHeight = . }}{{ end }}
+  {{ end }}
   {{ with .Params.socialImage }}
     {{ if hasPrefix . "http" }}
       {{ $socialImage = . }}
     {{ else }}
       {{ $socialImage = printf "%s%s" $baseURL . }}
     {{ end }}
+    {{ $socialImageWidth = 1200 }}
+    {{ $socialImageHeight = 630 }}
   {{ end }}
   {{ $socialImageAlt := default $siteTitle .Site.Params.socialImageAlt }}
+  {{ with $cover.alt }}{{ $socialImageAlt = . }}{{ end }}
   {{ with .Params.socialImageAlt }}{{ $socialImageAlt = . }}{{ end }}
   <title>{{ $pageTitle }}</title>
   <meta name="description" content="{{ $description }}">
@@ -80,8 +91,8 @@
   <meta property="og:description" content="{{ $description }}" />
   <meta property="og:site_name" content="{{ $siteTitle }}" />
   <meta property="og:image" content="{{ $socialImage }}" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
+  <meta property="og:image:width" content="{{ $socialImageWidth }}" />
+  <meta property="og:image:height" content="{{ $socialImageHeight }}" />
   <meta property="og:image:alt" content="{{ $socialImageAlt }}" />
   <meta property="twitter:card" content="summary_large_image" />
   <meta property="twitter:url" content="{{ $pageURL }}" />

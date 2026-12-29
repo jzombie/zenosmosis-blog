@@ -18,6 +18,31 @@
       {{ end }}
     </header>
 
+    {{ $cover := partial "cover-image.html" . }}
+    {{ with $cover.url }}
+      <figure class="post__cover">
+        {{ if $cover.isRaster }}
+          {{ $res := $cover.resource }}
+          {{ $srcset := slice }}
+          {{ range slice 800 1200 1600 }}
+            {{ if lt . $res.Width }}
+              {{ $srcset = $srcset | append (printf "%s %dw" ($res.Resize (printf "%dx" .)).RelPermalink .) }}
+            {{ end }}
+          {{ end }}
+          {{ $srcset = $srcset | append (printf "%s %dw" $res.RelPermalink $res.Width) }}
+          {{ $src := $res.RelPermalink }}
+          {{ if gt $res.Width 1200 }}{{ $src = ($res.Resize "1200x").RelPermalink }}{{ end }}
+          {{ $href := $res.RelPermalink }}
+          {{ if gt $res.Width 1600 }}{{ $href = ($res.Resize "1600x").RelPermalink }}{{ end }}
+          <a href="{{ $href }}" target="_blank" rel="noopener">
+            <img src="{{ $src }}" srcset="{{ delimit $srcset ", " }}" sizes="(max-width: 800px) 100vw, 800px" alt="{{ $cover.alt }}" loading="eager" decoding="async" fetchpriority="high" />
+          </a>
+        {{ else }}
+          <img src="{{ . }}" alt="{{ $cover.alt }}" loading="eager" decoding="async" fetchpriority="high" />
+        {{ end }}
+      </figure>
+    {{ end }}
+
     {{ $toc := .TableOfContents }}
     {{ if gt (len (plainify $toc)) 0 }}
       <section class="toc">
