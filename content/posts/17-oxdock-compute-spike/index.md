@@ -25,7 +25,7 @@ I do not try to reinvent the wheel, but sometimes you just do.
 
 I have an aversion to building on proprietary stacks or relying on data vendors who can change conditions at any time.
 
-So I started writing my tools in Rust instead, including [rust-sec-fetcher](https://github.com/jzombie/rust-sec-fetcher) for pulling fundamental data directly from the SEC. What I wanted next was a quick way to script those tools together. I considered adopting somebody else's tool, and decided I wanted the satisfaction of doing it myself.
+So I started writing my tools in Rust instead, including [rust-sec-fetcher](https://github.com/jzombie/rust-sec-fetcher) for pulling fundamental data directly from the SEC. What I wanted next was a quick way to script those tools together. Shell languages get cumbersome across platforms, Bash here, PowerShell there, the same steps written twice. I considered adopting somebody else's tool, and decided I wanted the satisfaction of doing it myself.
 
 That became OxDock, a small interpreted scripting and release language with an interpreter implemented in Rust. I consider it a pipeline language: it scripts together other processes rather than doing the work itself. It is not a general replacement programming language. For my tooling, the mixture of Rust and OxDock mostly replaced Python. It has nowhere near Python's ecosystem or tooling, and it runs slower at raw math inside the DSL itself. I accepted both trades for a small language I understood end to end, running natively across operating systems.
 
