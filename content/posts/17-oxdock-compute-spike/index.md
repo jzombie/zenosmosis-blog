@@ -19,6 +19,12 @@ A few years ago I was laid off from a crypto job following an aquisition. I spen
 
 I had already been studying machine learning, so stock market research became my ML research. I wrote about that trade-off in [Post 2](https://blog.zenosmosis.com/posts/2-a-new-set-of-tradeoffs/). I put together a pile of Python scripts and Jupyter notebooks. It worked, mostly, until the whole thing became rudimentary spaghetti code I was too afraid to touch.
 
+### I choose to build things myself
+
+I do not try to reinvent the wheel, but sometimes you just do.
+
+I have an aversion to building on proprietary stacks or relying on data vendors who can change conditions at any time.
+
 So I started writing my tools in Rust instead, including [rust-sec-fetcher](https://github.com/jzombie/rust-sec-fetcher) for pulling fundamental data directly from the SEC. What I wanted next was a quick way to script those tools together. I considered adopting somebody else's tool, and decided I wanted the satisfaction of doing it myself.
 
 That became OxDock, a small interpreted scripting and release language with an interpreter implemented in Rust. I consider it a pipeline language: it scripts together other processes rather than doing the work itself. It is not a general replacement programming language. For my tooling, the mixture of Rust and OxDock is what replaced Python, for the most part at least. For orchestration work, OxDock runs about twice as fast as Bash.
