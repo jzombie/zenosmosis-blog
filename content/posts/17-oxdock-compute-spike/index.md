@@ -37,6 +37,8 @@ It also provides declared types, checked before the first step runs, and utiliti
 
 To build good, well-rounded software, I think you should build native software that runs cross-platform. One machine hides too much. Five machines expose the edge cases early. Those edge cases force refactors you would never have considered from a single platform.
 
+I do most of my work on macOS, with Linux secondary. I also compile for Windows, because on the days I ever have to use a Windows computer, I want my tools to run natively there as well. It also comes in handy for testing stuff out on older hardware running a Windows VM without screaming.
+
 ### Getting as close to the metal as possible
 
 The closer you get to the metal, the cheaper your compute costs will be.
