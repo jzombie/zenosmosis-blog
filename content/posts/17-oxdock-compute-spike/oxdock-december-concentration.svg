@@ -9,11 +9,11 @@
   <text x="48" y="58" font-size="35" font-weight="700" fill="#767676">rust-oxdock vs. the other 25 repos</text>
   <text x="48" y="96" font-size="21" class="note">Gross usage by repository · December 1-29 summarized report · total $4,035.14</text>
 
-  <path d="M330 330 L330 145 A185 185 0 1 1 251 163 Z" fill="#ff6b50" stroke="#767676" stroke-width="1.5"/>
-  <path d="M330 330 L251 163 A185 185 0 0 1 330 145 Z" fill="#45a8d8" stroke="#767676" stroke-width="1.5"/>
+  <path d="M330 330 L330 145 A185 185 0 1 1 251 163 Z" fill="#0063e4" stroke="#767676" stroke-width="1.5"/>
+  <path d="M330 330 L251 163 A185 185 0 0 1 330 145 Z" fill="#8b939c" stroke="#767676" stroke-width="1.5"/>
 
-  <text x="295" y="322" font-size="30" font-weight="700" text-anchor="middle" fill="#111827">rust-oxdock</text>
-  <text x="295" y="360" font-size="27" font-weight="700" text-anchor="middle" fill="#111827">$3,752.88 · 93.0%</text>
+  <text x="290" y="380" font-size="29" font-weight="700" text-anchor="middle" fill="#ffffff">rust-oxdock</text>
+  <text x="290" y="416" font-size="26" font-weight="700" text-anchor="middle" fill="#ffffff">$3,752.88 · 93.0%</text>
 
   <line x1="304" y1="218" x2="560" y2="205" stroke="#767676" stroke-width="1.5"/>
   <circle cx="304" cy="218" r="4" fill="#767676"/>
