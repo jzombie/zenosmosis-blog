@@ -3,7 +3,7 @@ title: "How to burn $4,009/mo on a solo Rust project with one star"
 date: 2026-12-29T00:00:00Z
 description: "Maximum industrial output, minimal audience, provisional invoice"
 tags: ["oxdock", "rust", "github-actions", "ci-cd"]
-draft: true
+draft: false
 devto_id: 5400005
 cover_image: cover.png
 cover_image_alt: "Cover text reading How to burn $4,009/mo on a solo Rust project with one star, beside a bar chart rising from a $137 monthly average to $4,009 in December"
