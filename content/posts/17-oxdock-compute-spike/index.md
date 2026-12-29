@@ -49,7 +49,7 @@ The first binaries I actually published were for [lab-qemu-portable](https://git
 
 ### October was the bootstrap
 
-OxDock published its first binaries on 9 October 2026, version v0.24.0-alpha. Installer smoke steps migrated to OxDock DSL on October 10. On October 11 the language grew INSTALL and ARCHIVE commands because the release pipeline needed them that day. By October 15 a pinned earlier release was driving CI. November compounded on that bootstrap base. Once that machinery existed, every pre-release push and pull request started verifying the release and installer paths. The treadmill was the verification, releases included.
+OxDock published its first binaries on 9 October 2026, version v0.24.0-alpha. Installer smoke steps migrated to OxDock DSL on October 10. On October 11 the language grew `INSTALL` and `ARCHIVE` commands because the release pipeline needed them that day. By October 15 a pinned earlier release was driving CI. November compounded on that bootstrap base. Once that machinery existed, every pre-release push and pull request started verifying the release and installer paths. The treadmill was the verification, releases included.
 
 ## 93% of December was one repository
 
