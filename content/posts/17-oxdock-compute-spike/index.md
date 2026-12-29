@@ -15,19 +15,9 @@ Standard runners on public repositories are free, so the $4,009 is a retail shad
 
 ## How a research project grew a release treadmill
 
-A few years ago I was laid off from a crypto job following an aquisition. I spent a while asking myself how a person earns a living without convincing anyone of his skillset, and without trying to sell anybody anything. Investing looked like the only avenue that could possibly do that on its own terms.
+A few years ago I was laid off from a crypto job following an acquisition. I spent a while asking myself how a person earns a living without convincing anyone of his skillset, and without trying to sell anybody anything. Investing looked like the only avenue that could possibly do that on its own terms.
 
 I had already been studying machine learning, so stock market research became my ML research. I wrote about that trade-off in [Post 2](https://blog.zenosmosis.com/posts/2-a-new-set-of-tradeoffs/). I put together a pile of Python scripts and Jupyter notebooks. It worked, mostly, until the whole thing became rudimentary spaghetti code I was too afraid to touch.
-
-### Parallel jobs, multiple OSes, and CI programmed largely in itself
-
-The gross goes to the legs. One workflow fans out into parallel jobs, and the matrix duplicates those jobs across operating systems and architectures. GitHub prices every leg's minutes separately, so five platforms means five runtimes in the bill, not one job that merely took longer on the wall clock. That multiplication is the burn.
-
-OxDock also runs itself in CI for CI. OxDock scripts drive its own checks, installer smoke tests, and release builds, interpreted by the engine under test. YAML fans the legs out and calls the engine; OxDock does the programmable work.
-
-The redundancy buys peace of mind. I built this CI for my own needs first, not just to build it. That downstream crates can adopt the same tools and reusable workflows is a bonus: proving them here, on every OS leg, proves them there too.
-
-Part of why I concentrated on using it in CI is that I built OxDock as a Docker replacement for a large part of my workflow. I also built it to run inside Rust as a macro, so tools from other ecosystems can produce assets during the Cargo build and ship them inside the binary.
 
 ### I choose to build things myself
 
@@ -38,6 +28,8 @@ I have an aversion to building on proprietary stacks or relying on data vendors 
 So I started writing my tools in Rust instead, including [rust-sec-fetcher](https://github.com/jzombie/rust-sec-fetcher) for pulling fundamental data directly from the SEC. What I wanted next was a quick way to script those tools together. I considered adopting somebody else's tool, and decided I wanted the satisfaction of doing it myself.
 
 That became OxDock, a small interpreted scripting and release language with an interpreter implemented in Rust. I consider it a pipeline language: it scripts together other processes rather than doing the work itself. It is not a general replacement programming language. For my tooling, the mixture of Rust and OxDock is what replaced Python, for the most part at least. For orchestration work, OxDock runs about twice as fast as Bash.
+
+I built OxDock chiefly as a Docker replacement for a large part of my workflow. It also runs inside Rust as a macro, so tools from other ecosystems can produce assets during the Cargo build and ship them inside the binary.
 
 Streams are managed rather than improvised. Pipe handles materialize lazily on first binding: script buffers in Rust by default, OS kernel pairs for a pure single-`RUN` pipeline. Both are fast paths, with no descriptor or temp-file juggling in script code.
 
@@ -110,6 +102,8 @@ Standard runners are free on public repositories, but larger runners bill even t
 The matrix is the mechanical multiplier. There will always be YAML, because GitHub depends on it to make anything happen. I keep the programmable aspect of CI in code instead: the release caller workflow is 143 lines with zero run blocks, and OxDock code resolves the build matrix as JSON for YAML to fan out.
 
 The install smoke suite is the honest exception. Its OS lists are YAML, repeated across 13 jobs at five operating systems each, while the steps themselves run as `shell: oxdock --script` DSL. Sixty-five legs of redundant testing per run is what the bill buys. Watching it stay green is also what convinced me the DSL was shaping into something usable.
+
+The redundancy buys peace of mind. I built this CI for my own needs first. Downstream crates adopt the same tools and reusable workflows, so proving them here on every OS leg proves them there too.
 
 Small frictions kept the language, and therefore the matrix, moving. `APPEND_LINE` appends exactly one trailing LF, which killed a whole species of bug in GitHub output files and installer PATH updates. [ENV_CONTRACTS.md](https://github.com/jzombie/rust-oxdock/blob/main/ENV_CONTRACTS.md) generates from the engine's own environment policy, and scripts fail loudly at spawn naming the missing `INHERIT_ENV` declaration they need.
 
