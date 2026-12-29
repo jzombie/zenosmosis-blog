@@ -108,10 +108,11 @@ Pricing every completed December job in `rust-oxdock` at GitHub's 2026 standard 
 | `miri-nightly` | 29 | $619.61 |
 | `release` | 24 | $30.48 |
 | Everything else | 319 | $19.45 |
+| **Total** | **1,196** | **$3,877.78** |
 
 The release pipeline itself is not the burn. Its caller dispatches prepare: resolve, validate, and stage on Ubuntu, a build matrix of two bins (`oxdock` and `oxdock-render`) across five targets, then one Ubuntu finalize job. Full December releases summed to 79 to 99 runner minutes across legs and priced at $1.23 to $1.78 each. All 24 release runs cost $30.48 estimated.
 
-Repetition is the burn. `install-smoke` and `rust-checks` run on `pre-release` pushes and pull requests: 414 and 410 December runs. In December the install-smoke build job alone estimated $262.88. Its eleven full downstream install jobs ran $164 to $170 each, the short release-path matrix job added $43.33 across the month, and the single parse and verdict jobs added $5.45. Build plus those twelve downstream matrix jobs are the 13 matrix jobs above, 65 legs per run, and all fifteen jobs sum to the $2,144.10 in the table. `rust-checks` spent $940.26 of its $1,064.14 on one test job, four OSes by two flag sets.
+Repetition is the burn. `install-smoke` and `rust-checks` run on `pre-release` pushes and pull requests: 414 and 410 December runs. In December the install-smoke build job alone estimated $262.88. Its eleven full downstream install jobs ran $164 to $170 each, the short release-path matrix job added $43.33 across the month, and the single parse and verdict jobs added $5.45. Build plus those twelve downstream matrix jobs are the 13 matrix jobs above, 65 legs per run, and all fifteen jobs sum to $2,144.10. `rust-checks` spent $940.26 of its $1,064.14 on one test job, four OSes by two flag sets.
 
 `miri-nightly` is the opposite shape: 29 scheduled runs, 103,269 estimated minutes, $619.61 estimated. About 100 Ubuntu shards per night split a workspace Miri run that timed out at six hours unsharded. Linux x64 minutes are cheap at $0.006, so Miri produced 37.5% of estimated minutes for 16.0% of estimated gross.
 
