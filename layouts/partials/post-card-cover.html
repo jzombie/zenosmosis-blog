@@ -1,0 +1,15 @@
+{{- $page := . -}}
+{{- $cover := partial "cover-image.html" . -}}
+{{- with $cover.url -}}
+  {{- $src := . -}}
+  {{- if $cover.isRaster -}}
+    {{- $res := $cover.resource -}}
+    {{- $src = $res.RelPermalink -}}
+    {{- if gt $res.Width 800 }}{{ $src = ($res.Resize "800x").RelPermalink }}{{ end -}}
+  {{- end -}}
+  <figure class="post-card__cover">
+    <a href="{{ $page.RelPermalink }}">
+      <img src="{{ $src }}" alt="{{ $cover.alt }}" loading="lazy" decoding="async">
+    </a>
+  </figure>
+{{- end -}}
