@@ -1,7 +1,7 @@
 ---
 title: "How to burn $4,035/mo on a solo Rust project with one star"
 date: 2026-12-29T00:00:00Z
-description: "Maximum industrial output, minimal audience, provisional invoice"
+description: "Maximum industrial output, minimal audience, provisional invoice."
 tags: ["oxdock", "rust", "github-actions", "ci-cd"]
 draft: false
 devto_id: 5400005
