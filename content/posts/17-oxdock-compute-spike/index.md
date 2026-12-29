@@ -47,6 +47,10 @@ With this language, I can script together other programs I wrote natively in Rus
 
 It's amazing how much stuff you can get running at once when you run closer to the metal.
 
+The irony is that OxDock itself is an interpreted language, likely further from the metal than other interpreted DSLs. It has not had the years of optimizations an established language has, which probably makes it even further from the metal. But it runs the same everywhere, including inside an agent, where functions can be natively exported as MCP functions with a simple runtime switch.
+
+When something needs to get closer to the metal, OxDock can call Rust functions directly from the DSL, acting much like FFI, without wrangling [PyO3](https://pyo3.rs/) to link Rust into Python. That partly rectifies the speed trade. I accepted the remaining trades to get a small language I understood end to end.
+
 Behavior is the same on Linux, macOS, and Windows, except `RUN`, which shells out to the host OS. Platform guards fence the steps that must differ.
 
 If Docker ran natively, sandboxed across multiple platforms, and had a sprinkle of scripting ability, it would be nearly the perfect language for my kind of pipeline development. I do still use Docker, and sometimes run OxDock inside it.
@@ -54,8 +58,6 @@ If Docker ran natively, sandboxed across multiple platforms, and had a sprinkle 
 OxDock can also talk to itself over a framed binary protocol carried by anything that provides stdio, such as SSH or a container exec session, so sealed `REMOTE` blocks can run on another machine. The interpreter is relatively lightweight, and I am still prototyping the full mechanics.
 
 It is the antithesis of the Python setup in other ways: nowhere near the same ecosystem, and about twice as slow at math operations in the DSL itself.
-
-That speed trade is partly rectified because OxDock can call Rust functions directly from the DSL, acting much like FFI, without wrangling [PyO3](https://pyo3.rs/) to link Rust into Python. I accepted the remaining trades to get a small language I understood end to end.
 
 I started shipping my own Rust binaries around mid-2024. I built them locally and published only code to crates.io. GitHub Actions pipelines, mostly LLM-assisted and hand-written, handled testing and linting, while releases were manual pushes.
 
