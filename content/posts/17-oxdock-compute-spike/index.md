@@ -21,15 +21,17 @@ I had already been studying machine learning, so stock market research became my
 
 So I started writing my tools in Rust instead, including [rust-sec-fetcher](https://github.com/jzombie/rust-sec-fetcher) for pulling fundamental data directly from the SEC. What I wanted next was a quick way to script those tools together. I considered adopting somebody else's tool, and decided I wanted the satisfaction of doing it myself.
 
-That became OxDock, a small native Rust scripting and release language. It is more intended as a cross-platform orchestration language than a replacement programming language. For the orchestration work it replaces, it runs about twice as fast as Bash.
+That became OxDock, a small interpreted scripting and release language with an interpreter implemented in Rust. It is more intended as a cross-platform orchestration language than a replacement programming language in general. For me it has replaced Python for this tooling, and for orchestration work it runs about twice as fast as Bash.
 
-It is the antithesis of the Python setup in other ways: nowhere near the same tooling, and about twice as slow at math operations. I accepted both trades to get a small language I understood end to end.
+It is the antithesis of the Python setup in other ways: nowhere near the same tooling, and about twice as slow at math operations in the DSL itself.
+
+That speed trade is partly rectified because OxDock can call Rust functions directly from the DSL, acting much like FFI, without wrangling [PyO3](https://pyo3.rs/) to link Rust into Python. I accepted the remaining trades to get a small language I understood end to end.
 
 I started shipping my own Rust binaries around mid-2024. I built them locally and published only code to crates.io. GitHub Actions pipelines, mostly LLM-assisted and hand-written, handled testing and linting, while releases were manual pushes.
 
 The first binaries I actually published were for [lab-qemu-portable](https://github.com/jzombie/lab-qemu-portable), starting 22 September 2026. I wanted portable archives covering most modern platforms, still no FreeBSD or OpenBSD. Each release carried BUILD-INFO files and SHA256SUMS.
 
-OxDock published its first binaries on 9 October 2026, version v0.24.0-alpha. Installer smoke steps migrated to native OxDock DSL on October 10. On October 11 the language grew INSTALL and ARCHIVE commands because the release pipeline needed them that day. By October 15 a pinned earlier release was driving CI. November compounded on that bootstrap base.
+OxDock published its first binaries on 9 October 2026, version v0.24.0-alpha. Installer smoke steps migrated to OxDock DSL on October 10. On October 11 the language grew INSTALL and ARCHIVE commands because the release pipeline needed them that day. By October 15 a pinned earlier release was driving CI. November compounded on that bootstrap base.
 
 ## 93% of December was one repository
 
@@ -71,7 +73,7 @@ Small frictions kept the language, and therefore the matrix, moving. `APPEND_LIN
 
 I also try to use the free allowances cloud providers offer. There is far more there than a solo project can consume, and I think that is a good thing. The headroom makes ambitious experiments possible without paying retail for every minute.
 
-I also try not to become dependent on any of it. OxDock is native software, so the same oxfiles could run a workflow on a dedicated Mac, just as any other software can. I have been a customer of [MacMiniVault](https://macminivault.com/) for nearly six and a half years. GitHub hosts the runners today, and the programmable part travels with the script.
+I also try not to become dependent on any of it. The OxDock interpreter ships as [native binaries](https://github.com/jzombie/rust-oxdock/releases), so the same oxfiles could run a workflow on a dedicated Mac, just as any other software can. I have been a customer of [MacMiniVault](https://macminivault.com/) for nearly six and a half years. GitHub hosts the runners today, and the programmable part travels with the script.
 
 I have self-hosted runners several times in the past. I tend to keep that colocated machine's load predictable and its resources pretty tight, because it already runs a lot of my operations, mostly native code I compiled myself. Portable is insurance against dependency. It does not mean every burst belongs on that machine.
 
