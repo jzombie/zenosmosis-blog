@@ -64,12 +64,12 @@
       "title": "Two Banks Failed at Once. Neither Said a Word.",
       "url": "https://dev.to/jzombie/two-banks-failed-at-once-neither-said-a-word-4hfe"
     },
-    "content/posts/17-cover-image-test/index.md": {
-      "draft": true,
+    "content/posts/17-oxdock-compute-spike/index.md": {
+      "draft": false,
       "id": 5400005,
-      "main_image": "https://blog.zenosmosis.com/posts/17-cover-image-test/cover.png",
-      "sha": "8181547b4474bb53c8e81864258f7d69ecde5b1593f54c78e41807ad7cbdfa11",
-      "title": "[do-not-publish] Cover Image Test Draft",
+      "main_image": "https://blog.zenosmosis.com/posts/17-oxdock-compute-spike/cover.png",
+      "sha": "0f2911dcece7f9a073b1ca119053814e4d7bfdf875aa7bab0a0de2fbf19df33c",
+      "title": "How to burn $4,035/mo on a solo Rust project with one star",
       "url": "https://dev.to/jzombie/do-not-publish-cover-image-test-draft-65h-temp-slug-3419921"
     },
     "content/posts/2-a-new-set-of-tradeoffs.md": {
