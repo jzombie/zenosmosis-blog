@@ -39,7 +39,7 @@ To build good, well-rounded software, I think you should build native software t
 
 I do most of my work on macOS, with Linux secondary. I also compile for Windows, because on the days I ever have to use a Windows computer, I want my tools to run natively there as well. It also comes in handy for testing stuff out on older hardware running a Windows VM without screaming.
 
-Closer to the metal usually means cheaper compute, and with OxDock I can script together other programs I wrote natively in Rust instead of one huge gigantic binary that tries to do everything. I did consider that once, briefly.
+Closer to the metal usually means cheaper compute, and with OxDock I can script together other programs I wrote natively in Rust instead of one gigantic binary that tries to do everything. I did consider that once, briefly.
 
 The irony is that OxDock itself is an interpreted language, likely further from the metal than other interpreted DSLs, with none of an established language's years of optimizations to lean on. What saves it is uniformity: behavior is the same on Linux, macOS, and Windows, except `RUN`, which shells out to the host OS, with platform guards fencing the steps that must differ. When something genuinely needs to get closer to the metal, OxDock can call Rust functions directly from the DSL, acting much like FFI, without wrangling [PyO3](https://pyo3.rs/) to link Rust into Python. That partly rectifies the speed trade.
 
