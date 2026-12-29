@@ -21,6 +21,14 @@ Long story short: I am building a reusable CI release pipeline, learning new tri
 
 OxDock is not a self-hosted language. It plays an important part in deploying itself, so every language change triggers a real release of the tool across every OS and architecture target.
 
+A few years ago I was laid off from a crypto job. I spent a while asking myself how a person earns a living without convincing anyone of his skillset, and without trying to sell anybody anything. Investing looked like the only avenue that could possibly do that on its own terms.
+
+I had already been studying machine learning, so stock market research became my ML research. I put together a pile of Python scripts and Jupyter notebooks. It worked, mostly, until the whole thing became rudimentary spaghetti code I was too afraid to touch.
+
+So I started writing my tools in Rust instead. What I wanted next was a quick way to script them together. I considered adopting somebody else's tool for that, and decided I wanted the satisfaction of doing it myself.
+
+OxDock is the antithesis of the Python setup in a few ways. It has nowhere near the same tooling, and it runs about twice as slow at math operations. I accepted both trades to get a small language I understood end to end.
+
 I set out to stop writing release glue five times: bash for Linux, PowerShell for Windows, something apologetic for macOS, and a prayer that file permissions and line endings survived the trip. Every time a workflow hit friction, the glue grew a special case.
 
 Eventually the special cases grew a grammar. That grammar is OxDock, and the billing curve is what happens when the tool that ships your software also ships itself on five platforms, every time you touch it, a habit that started in November.
