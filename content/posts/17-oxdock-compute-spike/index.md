@@ -33,16 +33,9 @@ OxDock published its first binaries on 9 October 2026, version v0.24.0-alpha. In
 
 ## 93% of December was one repository
 
-| Period | Months | Total gross | Avg gross / mo | Total billed | Share of annual gross |
-| --- | --- | --- | --- | --- | --- |
-| Pre-OxDock (Jan to Sep 2026) | 9 | $1,236.29 | $137.37 | $2.78 | 11.89% |
-| Post-OxDock (Oct to Dec 2026) | 3 | $9,165.56 | $3,055.19 | $199.99 | 88.11% |
-| October 2026 | 1 | $1,749.29 | $1,749.29 | $19.96 | 16.82% |
-| November 2026 | 1 | $3,406.82 | $3,406.82 | $180.03 | 32.75% |
-| December 2026 | 1 | $4,009.45 | $4,009.45 | $0.00 | 38.55% |
-| Full year 2026 | 12 | $10,401.85 | $866.82 | $202.77 | 100% |
+![Pie chart of December gross usage totaling $4,035.14: rust-oxdock slice $3,752.88 (93.0%) and other 25 repositories slice $282.26 (7.0%), just above September's $282.04 account total](oxdock-december-concentration.svg "December gross by repository, December 1-29 summarized report.")
 
-Nearly nine tenths of the year's gross compute landed in the last three months. The table's December figure is the monthly export's $4,009.45 snapshot. December's summarized report reads $4,035.14 gross, $25.69 higher because December 29 finished after that snapshot was taken.
+Nearly nine tenths of the year's gross compute landed in the last three months. The ramp chart's December figure is the monthly export's $4,009.45 snapshot. December's summarized report reads $4,035.14 gross, $25.69 higher because December 29 finished after that snapshot was taken.
 
 ![Bar chart of gross monthly GitHub Actions usage in 2026: a 137 dollar monthly average from January to September, 282 dollars in September, then 1749, 3407, and 4009 dollars in October, November, and December](oxdock-2026-rampup.svg "Gross monthly usage against the nine month average. December is the spike.")
 
@@ -56,15 +49,7 @@ November's billed line also reconciles cleanly. The $180.03 billed in November i
 
 GitHub's 2026 standard rates, effective January 1, 2026 and including the $0.002 per minute platform charge, price one five-platform matrix minute like this:
 
-| Platform leg | Rate / min | Share of one $0.093 matrix minute |
-| --- | --- | --- |
-| Linux x64, 2-core | $0.006 | 6.5% |
-| Linux ARM64, 2-core | $0.005 | 5.4% |
-| Windows x64, 2-core | $0.010 | 10.8% |
-| Windows ARM64, 2-core | $0.010 | 10.8% |
-| macOS, 3 or 4-core | $0.062 | 66.7% |
-
-Shares are rounded, so they sum to a hair over 100%.
+![Pie chart of one $0.093 five-platform matrix minute: macOS $0.062/min (66.7%), Windows x64 $0.010/min (10.8%), Windows ARM64 $0.010/min (10.8%), Linux x64 $0.006/min (6.5%), and Linux ARM64 $0.005/min (5.4%)](oxdock-matrix-minute-pie.svg "2026 standard GitHub Actions rates by platform leg.")
 
 On an equal-runtime assumption, macOS would carry 66.7% of one matrix minute. December did not run equally. It ran 288,982 runner minutes in total: Linux x64 157,176, Windows x64 48,724, macOS 36,046, Windows ARM64 25,505, and Linux ARM64 21,531. macOS was 12.5% of minutes, yet at $0.062 per minute it produced 55.5% of December minute charges. Linux volume pulled the actual share well below the equal-runtime model.
 
