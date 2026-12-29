@@ -1,0 +1,22 @@
+{{- $page := . -}}
+{{- $url := "" -}}
+{{- $resource := "" -}}
+{{- $alt := "" -}}
+{{- with $page.Params.cover_image -}}
+  {{- $candidate := . -}}
+  {{- $alt = $page.Title -}}
+  {{- with $page.Params.cover_image_alt }}{{ $alt = . }}{{ end -}}
+  {{- with $page.Resources.GetMatch . -}}
+    {{- $resource = . -}}
+    {{- $url = .Permalink -}}
+  {{- else -}}
+    {{- if hasPrefix $candidate "http" -}}
+      {{- $url = $candidate -}}
+    {{- else if hasPrefix $candidate "/" -}}
+      {{- $url = $candidate | absURL -}}
+    {{- else -}}
+      {{- warnf "cover_image %q: no such page resource in bundle %s; og/feed image omitted" $candidate $page.RelPermalink -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return dict "url" $url "resource" $resource "alt" $alt -}}

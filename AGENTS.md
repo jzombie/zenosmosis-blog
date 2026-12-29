@@ -21,6 +21,8 @@ Hugo blog (`config.toml`, `content/`, `layouts/`, `assets/css/styles.css`). No e
 
 Required: `title`, `date` (ISO-8601 UTC), `description` (used as `.post__dek`), `tags` (lowercase, hyphenated).
 
+Optional: `cover_image` (bundle-relative filename, e.g. `cover.png`, in a leaf bundle) and `cover_image_alt`. The one field drives all of: the Hugo hero (`layouts/_default/single.html`), `og:image`/`twitter:image` (`baseof.html` via `layouts/partials/cover-image.html`), the dev.to cover (`main_image` in `scripts/devto_sync.py`), and the RSS/Atom/JSON feeds (`media:content`/enclosure, enclosure link, `image`). Use a 1200x630 JPG/PNG (for SVG art, point at the generated `.png` sibling from `npm run render-svg`). Do not also embed the cover as the first body image: it duplicates above the body on dev.to. Omitting `cover_image` leaves Hugo/feeds coverless and preserves any cover set manually on dev.to; removing it later does not clear a remote dev.to cover.
+
 ### Em-dashes: never (`—`, `--`, `&mdash;`)
 
 Do not use em-dashes anywhere in a post (body, headings, frontmatter). They read as machine-generated and are banned in published prose.

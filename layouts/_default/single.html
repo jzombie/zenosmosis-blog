@@ -18,6 +18,22 @@
       {{ end }}
     </header>
 
+    {{ $cover := partial "cover-image.html" . }}
+    {{ with $cover.resource }}
+      <figure class="post__cover">
+        {{ if not (in (slice "svg" "svg+xml") .MediaType.SubType) }}
+          {{ $small := .Resize "800x" }}
+          {{ $medium := .Resize "1200x" }}
+          {{ $large := .Resize "1600x" }}
+          <a href="{{ $large.RelPermalink }}" target="_blank" rel="noopener">
+            <img src="{{ $medium.RelPermalink }}" srcset="{{ $small.RelPermalink }} 800w, {{ $medium.RelPermalink }} 1200w, {{ $large.RelPermalink }} 1600w" sizes="(max-width: 800px) 100vw, 800px" alt="{{ $cover.alt }}" loading="eager" decoding="async" fetchpriority="high" />
+          </a>
+        {{ else }}
+          <img src="{{ .RelPermalink }}" alt="{{ $cover.alt }}" loading="eager" decoding="async" fetchpriority="high" />
+        {{ end }}
+      </figure>
+    {{ end }}
+
     {{ $toc := .TableOfContents }}
     {{ if gt (len (plainify $toc)) 0 }}
       <section class="toc">

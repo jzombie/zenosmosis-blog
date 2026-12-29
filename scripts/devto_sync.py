@@ -8,6 +8,9 @@ Behavior (per repo decision):
 - Deletes and draft:true transitions: PUT published:false to move remote
   back to draft (rename-safe: never unpublish an ID still active elsewhere).
 - Selection: all non-draft posts under content/posts.
+- Cover: bundle-relative `cover_image` frontmatter becomes the Forem
+  `main_image` (absolute URL, `.svg` -> `.png` sibling fallback like body
+  images). No cover: the field is omitted, preserving a manually set one.
 - Tracking: .devto.json state file + devto_id written back to frontmatter.
 
 Usage:
@@ -117,6 +120,9 @@ def parse_frontmatter(text: str) -> tuple[dict, str]:
                 fm["tags"] = [p.strip() for p in tags_val.split(",") if p.strip()]
             else:
                 fm["tags"] = []
+            for key in ("cover_image", "cover_image_alt"):
+                if data.get(key):
+                    fm[key] = str(data[key])
             for k, v in data.items():
                 if k not in fm:
                     fm[k] = v
@@ -186,7 +192,7 @@ def _parse_frontmatter_fallback(raw: str, body: str) -> tuple[dict, str]:
                 fm["devto_id"] = int(val.strip().strip("\"'"))
             except ValueError:
                 pass
-        elif key in ("title", "description", "date", "slug", "url"):
+        elif key in ("title", "description", "date", "slug", "url", "cover_image", "cover_image_alt"):
             fm[key] = strip_quotes(val)
         else:
             fm[key] = strip_quotes(val)
@@ -268,6 +274,47 @@ def canonical_for(slug: str, fm: dict) -> str:
     return f"{CANONICAL_BASE}/posts/{slug}/"
 
 
+def _svg_png_fallback(target: str, post_dir: Path | None) -> str:
+    """Swap a relative `.svg` target to its committed `.png` sibling on disk.
+
+    dev.to strips remote SVGs, so image references fall back to the PNG
+    sibling when one exists (see rewrite_relative_urls). Root-relative
+    targets are left alone: they do not resolve inside the post bundle.
+    """
+    if post_dir is None:
+        return target
+    path = target.split("?", 1)[0].split("#", 1)[0]
+    if not path.lower().endswith(".svg") or path.startswith("/"):
+        return target
+    rel_png = Path(path).with_suffix(".png")
+    png_disk = (post_dir / rel_png).resolve()
+    if png_disk.is_relative_to(CONTENT_DIR) and png_disk.exists():
+        return rel_png.as_posix() + target[len(path):]
+    return target
+
+
+def resolve_cover_image(raw: object, canonical: str, post_dir: Path | None = None) -> str:
+    """Resolve frontmatter `cover_image` to the absolute URL Forem wants.
+
+    Bundle-relative values resolve against the post canonical like body
+    images (with the `.svg` -> `.png` sibling fallback). Absolute
+    http(s) URLs pass through. Anything else (`data:`, fragments, empty)
+    cannot be a Forem `main_image`, so it resolves to "" (field omitted).
+    """
+    value = str(raw or "").strip()
+    if not value or value.startswith("#"):
+        return ""
+    if value.startswith(("http://", "https://")):
+        return value
+    if ABSOLUTE_URI_RE.match(value):
+        return ""
+    target = _svg_png_fallback(value, post_dir)
+    try:
+        return urllib.parse.urljoin(canonical, target)
+    except ValueError:
+        return ""
+
+
 def _should_skip_target(target: str) -> bool:
     """True for fragments, absolute URIs (http, mailto, tel, data, ...)."""
     if not target or target.startswith("#"):
@@ -301,17 +348,7 @@ def rewrite_relative_urls(body: str, canonical: str, post_dir: Path | None = Non
     """
 
     def svg_fallback(target: str) -> str:
-        if post_dir is None:
-            return target
-        # Split off query/fragment, swap .svg -> .png on the path part.
-        path = target.split("?", 1)[0].split("#", 1)[0]
-        if not path.lower().endswith(".svg") or path.startswith("/"):
-            return target
-        rel_png = Path(path).with_suffix(".png")
-        png_disk = (post_dir / rel_png).resolve()
-        if png_disk.is_relative_to(CONTENT_DIR) and png_disk.exists():
-            return rel_png.as_posix() + target[len(path):]
-        return target
+        return _svg_png_fallback(target, post_dir)
 
     def _resolve_target(target: str, use_svg_fallback: bool = False) -> str:
         """Resolve one URL target: skip rules, optional SVG fallback, urljoin."""
@@ -394,9 +431,21 @@ def build_body(body: str, canonical: str, post_dir: Path | None = None) -> str:
     return fixed + footer
 
 
-def sha_of(title: str, body_md: str, tags: list[str], description: str, canonical: str) -> str:
+def sha_of(
+    title: str,
+    body_md: str,
+    tags: list[str],
+    description: str,
+    canonical: str,
+    main_image: str = "",
+) -> str:
     h = hashlib.sha256()
-    h.update(json.dumps([title, body_md, tags, description, canonical], sort_keys=True).encode())
+    h.update(
+        json.dumps(
+            [title, body_md, tags, description, canonical, main_image],
+            sort_keys=True,
+        ).encode()
+    )
     return h.hexdigest()
 
 
@@ -582,7 +631,10 @@ def main() -> int:
         slug = slug_for(post_path, fm)
         canonical = canonical_for(slug, fm)
         body_md = build_body(body, canonical, post_path.parent)
-        digest = sha_of(title, body_md, tags, description, canonical)
+        main_image = resolve_cover_image(
+            fm.get("cover_image"), canonical, post_path.parent
+        )
+        digest = sha_of(title, body_md, tags, description, canonical, main_image)
 
         tracked = files_state.get(rel, {})
         article_id = fm.get("devto_id") or tracked.get("id")
@@ -603,10 +655,17 @@ def main() -> int:
         }
         if not tags:
             payload_article.pop("tags", None)
+        # Omitting main_image (rather than null) when no cover is set
+        # preserves a cover chosen manually on dev.to during draft
+        # review, mirroring the empty-tags handling above. Removing
+        # cover_image locally therefore does not clear a remote cover;
+        # clear that manually on dev.to.
+        if main_image:
+            payload_article["main_image"] = main_image
 
         if not article_id:
             payload_article["published"] = False
-            print(f"create (draft): {rel} tags={tags}")
+            print(f"create (draft): {rel} tags={tags} main_image={main_image or '-'}")
             created += 1
             if args.dry_run:
                 continue
@@ -622,12 +681,18 @@ def main() -> int:
                 failed += 1
                 continue
             active_ids.add(int(new_id))
-            files_state[rel] = {"id": new_id, "sha": digest, "url": new_url, "title": title}
+            files_state[rel] = {
+                "id": new_id,
+                "sha": digest,
+                "url": new_url,
+                "title": title,
+                "main_image": main_image or None,
+            }
             save_state(state_path, state)
             write_devto_id(post_path, new_id, new_url)
             time.sleep(WRITE_DELAY)
         else:
-            print(f"update: {rel} (id {article_id}) tags={tags}")
+            print(f"update: {rel} (id {article_id}) tags={tags} main_image={main_image or '-'}")
             updated += 1
             if args.dry_run:
                 continue
@@ -643,6 +708,7 @@ def main() -> int:
                 "sha": digest,
                 "url": resp.get("url", tracked.get("url", "")),
                 "title": title,
+                "main_image": main_image or None,
             }
             save_state(state_path, state)
             time.sleep(WRITE_DELAY)

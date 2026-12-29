@@ -431,6 +431,64 @@ class TestCanonicalFor(unittest.TestCase):
         )
 
 
+class TestCoverImage(unittest.TestCase):
+    def test_bundle_relative(self):
+        self.assertEqual(
+            devto_sync.resolve_cover_image("cover.png", CANON),
+            f"{BASE}/posts/slug/cover.png",
+        )
+
+    def test_root_relative(self):
+        self.assertEqual(
+            devto_sync.resolve_cover_image("/posts/x/cover.jpg", CANON),
+            f"{BASE}/posts/x/cover.jpg",
+        )
+
+    def test_absolute_passthrough(self):
+        url = "https://example.com/cover.png"
+        self.assertEqual(devto_sync.resolve_cover_image(url, CANON), url)
+
+    def test_unusable_values_omitted(self):
+        for value in ("", None, "  ", "#frag", "data:image/png;base64,xx"):
+            with self.subTest(value=value):
+                self.assertEqual(devto_sync.resolve_cover_image(value, CANON), "")
+
+    def _svg_case(self, png_exists):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name).resolve()
+        post_dir = root / "post"
+        post_dir.mkdir()
+        if png_exists:
+            (post_dir / "cover.png").write_bytes(b"x")
+        with mock.patch.object(devto_sync, "CONTENT_DIR", root):
+            return devto_sync.resolve_cover_image("cover.svg", CANON, post_dir)
+
+    def test_svg_falls_back_to_png_sibling(self):
+        self.assertEqual(self._svg_case(True), f"{BASE}/posts/slug/cover.png")
+
+    def test_svg_without_png_sibling_stays_svg(self):
+        self.assertEqual(self._svg_case(False), f"{BASE}/posts/slug/cover.svg")
+
+    def test_sha_includes_main_image(self):
+        without = devto_sync.sha_of("T", "B", [], "d", CANON, "")
+        with_cover = devto_sync.sha_of(
+            "T", "B", [], "d", CANON, f"{BASE}/posts/slug/cover.png"
+        )
+        same = devto_sync.sha_of(
+            "T", "B", [], "d", CANON, f"{BASE}/posts/slug/cover.png"
+        )
+        self.assertNotEqual(without, with_cover)
+        self.assertEqual(with_cover, same)
+
+    def test_fallback_parser_captures_cover_fields(self):
+        fm, _ = devto_sync._parse_frontmatter_fallback(
+            "cover_image: cover.png\ncover_image_alt: Alt text\n", "b"
+        )
+        self.assertEqual(fm["cover_image"], "cover.png")
+        self.assertEqual(fm["cover_image_alt"], "Alt text")
+
+
 class TestFrontmatterYaml(unittest.TestCase):
     SAMPLE = (
         "---\n"
@@ -694,6 +752,44 @@ class TestMainStateMachine(SiteCase):
         files = self.state_files()
         self.assertEqual(files["content/posts/a.md"]["id"], 111)
         self.assertNotIn("content/posts/b.md", files)
+
+    def test_cover_image_sent_on_create(self):
+        post = self.write_post(
+            "post/index.md",
+            "title: T\ndescription: d\ntags: [a]\ncover_image: cover.png",
+        )
+        (post.parent / "cover.png").write_bytes(b"x")
+        calls = []
+        with mock.patch.object(
+            devto_sync,
+            "api_request",
+            side_effect=lambda *a, **k: calls.append(a)
+            or {"id": 42, "url": "https://dev.to/x"},
+        ):
+            rc = self.run_main()
+        self.assertEqual(rc, 0)
+        payload = calls[0][3]["article"]
+        expected = f"{BASE}/posts/post/cover.png"
+        self.assertEqual(payload["main_image"], expected)
+        self.assertFalse(payload["published"])
+        entry = self.state_files()["content/posts/post/index.md"]
+        self.assertEqual(entry["main_image"], expected)
+
+    def test_no_cover_omits_main_image(self):
+        self.write_post("p.md", "title: T\ndescription: d\ntags: [a]")
+        calls = []
+        with mock.patch.object(
+            devto_sync,
+            "api_request",
+            side_effect=lambda *a, **k: calls.append(a)
+            or {"id": 43, "url": "https://dev.to/x"},
+        ):
+            rc = self.run_main()
+        self.assertEqual(rc, 0)
+        self.assertNotIn("main_image", calls[0][3]["article"])
+        self.assertIsNone(
+            self.state_files()["content/posts/p.md"]["main_image"]
+        )
 
     def test_corrupt_state_exits_without_overwrite(self):
         self.state.write_text("{nope")

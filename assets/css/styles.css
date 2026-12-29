@@ -624,11 +624,13 @@ a:hover {
 	border-radius: 0.75rem;
 }
 
-.post__figure {
+.post__figure,
+.post__cover {
 	margin: 1.75rem 0;
 }
 
-.post__figure img {
+.post__figure img,
+.post__cover img {
 	display: block;
 	width: 100%;
 	height: auto;
@@ -637,7 +639,8 @@ a:hover {
 	border-radius: 0.75rem;
 }
 
-.post__figure figcaption {
+.post__figure figcaption,
+.post__cover figcaption {
 	margin-top: 0.6rem;
 	font-size: 0.9rem;
 	line-height: 1.5;

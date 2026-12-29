@@ -19,6 +19,9 @@
         "url": {{ $post.Permalink | jsonify }},
         "title": {{ $post.Title | jsonify }},
         "content_html": {{ with $post.Description }}{{ . | jsonify }}{{ else }}{{ $post.Summary | jsonify }}{{ end }},
+        {{- $cover := partial "cover-image.html" $post -}}
+        {{- with $cover.url }}"image": {{ . | jsonify }},
+        {{- end -}}
         "date_published": {{ $post.Date.UTC.Format "2006-01-02T15:04:05Z" | jsonify }},
         "date_modified": {{ $post.Lastmod.UTC.Format "2006-01-02T15:04:05Z" | jsonify }},
         "tags": {{ with $post.Params.tags }}{{ . | jsonify }}{{ else }}[]{{ end }}

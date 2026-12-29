@@ -3,7 +3,7 @@
 {{- $items := first 20 ($posts.ByDate.Reverse) -}}
 {{- $base := strings.TrimSuffix "/" $site.BaseURL -}}
 <?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
   <channel>
     <title>{{ $site.Title }} – Activity</title>
     <link>{{ $base }}/</link>
@@ -12,12 +12,19 @@
     <lastBuildDate>{{ now.UTC.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</lastBuildDate>
     <atom:link rel="self" href="{{ $base }}/activity.xml" type="application/rss+xml" />
     {{ range $items }}
+    {{- $cover := partial "cover-image.html" . -}}
     <item>
       <title>{{ .Title }}</title>
       <link>{{ .Permalink }}</link>
       <guid>{{ .Permalink }}</guid>
       <pubDate>{{ .Date.UTC.Format "Mon, 02 Jan 2006 15:04:05 -0700" }}</pubDate>
       <description><![CDATA[{{ with .Description }}{{ . }}{{ else }}{{ .Summary }}{{ end }}]]></description>
+      {{- with $cover.url }}
+      <media:content url="{{ . }}" medium="image"{{ with $cover.resource }} type="{{ .MediaType.Type }}"{{ with .Width }} width="{{ . }}"{{ end }}{{ with .Height }} height="{{ . }}"{{ end }}{{ end }} />
+      {{- with $cover.resource }}
+      <enclosure url="{{ $cover.url }}" type="{{ .MediaType.Type }}" />
+      {{- end }}
+      {{- end }}
     </item>
     {{ end }}
   </channel>
