@@ -33,6 +33,8 @@ Streams are managed rather than improvised. Pipe handles materialize lazily on f
 
 It also provides declared types, checked before the first step runs, and utilities Bash and PowerShell do not ship: an ephemeral user-space SSH server and client, and an MCP server mode for exported functions.
 
+### Building cross-platform
+
 Behavior is the same on Linux, macOS, and Windows, except `RUN`, which shells out to the host OS. Platform guards fence the steps that must differ.
 
 I do not use Docker much any longer. On Linux Docker is fine, but I want cross-platform solutions I can run as natively as possible, the same workflow on any machine. That is a large part of why I developed the language.
@@ -86,6 +88,26 @@ The matrix is the mechanical multiplier. There will always be YAML, because GitH
 The install smoke suite is the honest exception. Its OS lists are YAML, repeated across 13 jobs at five operating systems each, while the steps themselves run as `shell: oxdock --script` DSL. Sixty-five legs of redundant testing per run is what the bill buys. Watching it stay green is also what convinced me the DSL was shaping into something usable.
 
 Small frictions kept the language, and therefore the matrix, moving. `APPEND_LINE` appends exactly one trailing LF, which killed a whole species of bug in GitHub output files and installer PATH updates. [ENV_CONTRACTS.md](https://github.com/jzombie/rust-oxdock/blob/main/ENV_CONTRACTS.md) generates from the engine's own environment policy, and scripts fail loudly at spawn naming the missing `INHERIT_ENV` declaration they need.
+
+## Where the December money went
+
+Pricing every completed December job in `rust-oxdock` at GitHub's 2026 standard rates attributes its $3,752.88 summarized gross by workflow. The job-timestamp estimate totals $3,877.78, within 3.3% of the summarized report, so read the dollars below as attribution estimates rather than ledger lines.
+
+| Workflow | December runs | Estimated gross |
+|---|---:|---:|
+| `install-smoke` | 414 | $2,144.10 |
+| `rust-checks` | 410 | $1,064.14 |
+| `miri-nightly` | 29 | $619.61 |
+| `release` | 24 | $30.48 |
+| Everything else | 319 | $19.45 |
+
+The release pipeline itself is not the burn. Its caller dispatches prepare: resolve, validate, and stage on Ubuntu, a build matrix of two bins (`oxdock` and `oxdock-render`) across five targets, then one Ubuntu finalize job. Full December releases summed to 79 to 99 runner minutes across legs and priced at $1.23 to $1.78 each. All 24 release runs cost $30.48 estimated.
+
+Repetition is the burn. `install-smoke` and `rust-checks` run on `pre-release` pushes and pull requests: 414 and 410 December runs. The install-smoke build leg alone estimated $262.88, and its eleven downstream install legs ran about $165 each. `rust-checks` spent $940.26 of its $1,064.14 on one test job, four OSes by two flag sets.
+
+`miri-nightly` is the opposite shape: 29 scheduled runs, 103,269 estimated minutes, $619.61 estimated. About 100 Ubuntu shards per night split a workspace Miri run that timed out at six hours unsharded. Linux x64 minutes are cheap at $0.006, so Miri produced 37.5% of estimated minutes for 16.0% of estimated gross.
+
+December bought repeated verification on every push and pull request, nightly Miri checks, and only incidentally releases.
 
 ## Free runners, portable scripts
 
