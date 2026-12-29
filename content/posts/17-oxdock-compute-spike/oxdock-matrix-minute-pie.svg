@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" role="img" aria-labelledby="title desc">
   <title id="title">Pie chart of one 9.3 cent five-platform GitHub Actions matrix minute by operating system</title>
-  <desc id="desc">Pie slices use exact 2026 rates totaling 9.3 cents per matrix minute. macOS is 6.2 cents, 66.7 percent. Windows x64 and Windows ARM64 are each 1.0 cent, 10.8 percent. Linux x64 is 0.6 cents, 6.5 percent. Linux ARM64 is 0.5 cents, 5.4 percent. Labels are rounded.</desc>
+  <desc id="desc">Pie slices use exact 2026 rates totaling 9.3 cents per matrix minute. macOS is 6.2 cents, 66.7 percent. Windows x64 and Windows ARM64 are each 1.0 cent, 10.8 percent. Linux x64 is 0.6 cents, 6.5 percent. Linux ARM64 is 0.5 cents, 5.4 percent. Labels are rounded to one decimal and sum to 100.2%.</desc>
   <style>
     text { font-family: Helvetica, Arial, sans-serif; }
     .note { fill: #767676; }
@@ -59,5 +59,5 @@
   <text x="692" y="470" font-size="25" font-weight="700" class="note">Linux ARM64</text>
   <text x="1152" y="470" font-size="23" text-anchor="end" class="note">$0.005/min · 5.4%</text>
 
-  <text x="48" y="602" font-size="17" class="note">Percent labels rounded; slices drawn from the exact rates above.</text>
+  <text x="48" y="602" font-size="17" class="note">Percent labels rounded to one decimal (they sum to 100.2%); slices drawn from the exact rates above.</text>
 </svg>

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title desc">
   <title id="title">2026 gross GitHub account usage ramp-up</title>
-  <desc id="desc">Bar chart of gross nominal GitHub account usage per month in 2026. The January to September average was 137 dollars per month. September was 282 dollars, October 1749 dollars, November 3407 dollars, and December 4035 dollars.</desc>
+  <desc id="desc">Bar chart of gross nominal GitHub account usage per month in 2026. The January to September average was 138 dollars per month. September was 282 dollars, October 1749 dollars, November 3407 dollars, and December 4035 dollars.</desc>
   <style>
     text { font-family: Helvetica, Arial, sans-serif; }
     .tick { font-size: 19px; fill: #767676; }
@@ -38,7 +38,7 @@
   <line x1="96" y1="560" x2="1140" y2="560" stroke="#767676" stroke-width="2"/>
 
   <g class="value" text-anchor="middle">
-    <text x="200" y="533">$137</text>
+    <text x="200" y="533">$138</text>
     <text x="409" y="518">$282</text>
     <text x="618" y="375">$1,749</text>
     <text x="827" y="213">$3,407</text>
