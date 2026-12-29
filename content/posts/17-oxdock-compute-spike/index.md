@@ -11,7 +11,7 @@ cover_image_alt: "Cover text reading How to burn $4,009/mo on a solo Rust projec
 
 My GitHub Actions usage hit $4,009 gross in December, almost all of it ($3,753) from [OxDock](https://github.com/jzombie/rust-oxdock), a 1-star scripting language I started releasing in October.
 
-Public-repository discounts made every Actions minute in the report through December 29 net $0.00, so the $4,009 is a retail shadow price rather than a bill. Across the full year, OxDock burned $8,390 of the $9,988 Actions gross across 31 repositories, 84%, while the $202.77 billed elsewhere in 2026 was Copilot and GHAS credits.
+Standard runners on public repositories are free, so the $4,009 is a retail shadow price. Across the full year, OxDock burned $8,390 of the $9,988 Actions gross across 31 repositories, 84%, while the $202.77 billed elsewhere in 2026 was Copilot and GHAS credits.
 
 ## How a research project grew a release treadmill
 
