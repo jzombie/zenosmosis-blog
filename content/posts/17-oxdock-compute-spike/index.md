@@ -55,6 +55,8 @@ When something needs to get closer to the metal, OxDock can call Rust functions 
 
 Behavior is the same on Linux, macOS, and Windows, except `RUN`, which shells out to the host OS. Platform guards fence the steps that must differ.
 
+### What a perfect pipeline language would be
+
 If Docker ran natively, sandboxed across multiple platforms, and had a sprinkle of scripting ability, it would be nearly the perfect language for my kind of pipeline development. I do still use Docker, and sometimes run OxDock inside it.
 
 OxDock can also talk to itself over a framed binary protocol carried by anything that provides stdio, such as SSH or a container exec session, so sealed `REMOTE` blocks can run on another machine. The interpreter is relatively lightweight, and I am still prototyping the full mechanics.
