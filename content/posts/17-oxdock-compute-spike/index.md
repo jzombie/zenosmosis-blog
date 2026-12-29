@@ -37,7 +37,15 @@ It also provides declared types, checked before the first step runs, and utiliti
 
 To build good, well-rounded software, I think you should build native software that runs cross-platform. One machine hides too much. Five machines expose the edge cases early. Those edge cases force refactors you would never have considered from a single platform.
 
+### Getting as close to the metal as possible
+
+The closer you get to the metal, the cheaper your compute costs will be.
+
 I do not use Docker much any longer. On Linux Docker is fine, but I want cross-platform solutions I can run as natively as possible, the same workflow on any machine. That is a large part of why I developed the language.
+
+With this language, I can script together other programs I wrote natively in Rust, instead of having one huge gigantic single binary that tries to do everything. I did consider that once.
+
+It's amazing how much stuff you can get running at once when you run closer to the metal.
 
 Behavior is the same on Linux, macOS, and Windows, except `RUN`, which shells out to the host OS. Platform guards fence the steps that must differ.
 
