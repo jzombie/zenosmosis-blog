@@ -3,11 +3,16 @@
 
 Behavior (per repo decision):
 - Draft-first: POST with published:false on create.
+- Local drafts (draft:true): sync as dev.to drafts, created or updated
+  with published:false and a "[do-not-publish] " title prefix, so they
+  can be previewed/tested on dev.to before the blog post goes live.
+  Flipping draft off strips the prefix on the next sync (the sent
+  title is hashed); publishing on dev.to remains a manual step.
 - Updates: PUT /api/articles/{id} without touching published status,
   so a draft you manually publish on dev.to stays published.
-- Deletes and draft:true transitions: PUT published:false to move remote
-  back to draft (rename-safe: never unpublish an ID still active elsewhere).
-- Selection: all non-draft posts under content/posts.
+- Deletes: PUT published:false to move remote back to draft
+  (rename-safe: never unpublish an ID still active elsewhere).
+- Selection: all posts under content/posts, drafts included.
 - Cover: bundle-relative `cover_image` frontmatter becomes the Forem
   `main_image` (absolute URL, `.svg` -> `.png` sibling fallback like body
   images). No cover: the field is omitted, preserving a manually set one.
@@ -274,6 +279,23 @@ def canonical_for(slug: str, fm: dict) -> str:
     return f"{CANONICAL_BASE}/posts/{slug}/"
 
 
+DRAFT_TITLE_PREFIX = "[do-not-publish] "
+
+
+def remote_title(title: str, is_draft: bool) -> str:
+    """Title sent to dev.to for a post.
+
+    Local drafts get a "[do-not-publish] " prefix so a synced draft is
+    obvious in the dev.to dashboard (defense in depth on top of
+    published:false). Non-drafts are sent verbatim, so flipping
+    draft:true -> false strips the prefix on the next sync: the sent
+    title feeds sha_of(), so the flip always registers as a change.
+    """
+    if not is_draft or title.startswith(DRAFT_TITLE_PREFIX):
+        return title
+    return f"{DRAFT_TITLE_PREFIX}{title}"
+
+
 def _svg_png_fallback(target: str, post_dir: Path | None) -> str:
     """Swap a relative `.svg` target to its committed `.png` sibling on disk.
 
@@ -438,11 +460,12 @@ def sha_of(
     description: str,
     canonical: str,
     main_image: str = "",
+    is_draft: bool = False,
 ) -> str:
     h = hashlib.sha256()
     h.update(
         json.dumps(
-            [title, body_md, tags, description, canonical, main_image],
+            [title, body_md, tags, description, canonical, main_image, is_draft],
             sort_keys=True,
         ).encode()
     )
@@ -613,14 +636,11 @@ def main() -> int:
             print(f"::warning ::{rel} uses TOML frontmatter, skipping (YAML only)")
             continue
 
-        if fm.get("draft") is True:
-            # Intentionally NOT added to seen/active_ids so the
-            # deletion pass below moves a previously synced article
-            # back to draft instead of leaving it live with no warning.
-            print(f"skip (draft): {rel}")
-            continue
-
+        # Local drafts sync too (as dev.to drafts, below): they are
+        # seen/active like any other post, so the deletion pass must
+        # not treat them as deleted.
         seen.add(rel)
+        is_draft = fm.get("draft") is True
 
         title = str(fm.get("title", "")).strip()
         if not title:
@@ -634,7 +654,11 @@ def main() -> int:
         main_image = resolve_cover_image(
             fm.get("cover_image"), canonical, post_path.parent
         )
-        digest = sha_of(title, body_md, tags, description, canonical, main_image)
+        sent_title = remote_title(title, is_draft)
+        # is_draft is hashed explicitly, not just via the title prefix:
+        # a title already starting with the prefix is unchanged by
+        # remote_title(), and the flip must still trigger an update.
+        digest = sha_of(sent_title, body_md, tags, description, canonical, main_image, is_draft)
 
         tracked = files_state.get(rel, {})
         article_id = fm.get("devto_id") or tracked.get("id")
@@ -647,7 +671,7 @@ def main() -> int:
             continue
 
         payload_article: dict = {
-            "title": title,
+            "title": sent_title,
             "body_markdown": body_md,
             "tags": tags,
             "description": description,
@@ -665,7 +689,7 @@ def main() -> int:
 
         if not article_id:
             payload_article["published"] = False
-            print(f"create (draft): {rel} tags={tags} main_image={main_image or '-'}")
+            print(f"create (draft): {rel} tags={tags} main_image={main_image or '-'} local_draft={is_draft}")
             created += 1
             if args.dry_run:
                 continue
@@ -685,19 +709,27 @@ def main() -> int:
                 "id": new_id,
                 "sha": digest,
                 "url": new_url,
-                "title": title,
+                "title": sent_title,
+                "draft": is_draft,
                 "main_image": main_image or None,
             }
             save_state(state_path, state)
             write_devto_id(post_path, new_id, new_url)
             time.sleep(WRITE_DELAY)
         else:
-            print(f"update: {rel} (id {article_id}) tags={tags} main_image={main_image or '-'}")
+            print(f"update: {rel} (id {article_id}) tags={tags} main_image={main_image or '-'} local_draft={is_draft}")
             updated += 1
             if args.dry_run:
                 continue
-            # NOTE: published is intentionally omitted so we never
-            # accidentally revert a manually published post to draft.
+            # Local drafts are forced to published:false (with the
+            # [do-not-publish] title prefix) so flipping draft:true
+            # also unpublishes a previously published remote article.
+            # For non-drafts, published is intentionally omitted so we
+            # never accidentally revert a manually published post to
+            # draft (flipping draft off only strips the title prefix;
+            # publishing on dev.to stays a manual step).
+            if is_draft:
+                payload_article["published"] = False
             try:
                 resp = api_request("PUT", f"/articles/{article_id}", api_key, {"article": payload_article})
             except Exception:
@@ -707,7 +739,8 @@ def main() -> int:
                 "id": article_id,
                 "sha": digest,
                 "url": resp.get("url", tracked.get("url", "")),
-                "title": title,
+                "title": sent_title,
+                "draft": is_draft,
                 "main_image": main_image or None,
             }
             save_state(state_path, state)
@@ -731,7 +764,7 @@ def main() -> int:
                 del files_state[rel]
                 save_state(state_path, state)
                 continue
-            print(f"unpublish (deleted locally or set to draft): {rel} (id {article_id})")
+            print(f"unpublish (deleted locally): {rel} (id {article_id})")
             if args.dry_run:
                 continue
             try:

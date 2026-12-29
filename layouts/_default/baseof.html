@@ -43,9 +43,9 @@
   {{ end }}
   {{ $cover := partial "cover-image.html" . }}
   {{ with $cover.url }}{{ $socialImage = . }}{{ end }}
-  {{ with $cover.resource }}
-    {{ with .Width }}{{ $socialImageWidth = . }}{{ end }}
-    {{ with .Height }}{{ $socialImageHeight = . }}{{ end }}
+  {{ if $cover.isRaster }}
+    {{ with $cover.width }}{{ $socialImageWidth = . }}{{ end }}
+    {{ with $cover.height }}{{ $socialImageHeight = . }}{{ end }}
   {{ end }}
   {{ with .Params.socialImage }}
     {{ if hasPrefix . "http" }}

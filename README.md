@@ -82,10 +82,11 @@ Hugo posts in `content/posts/` sync to dev.to via the Forem Articles API (`scrip
 Behavior:
 
 - Draft-first: creates use `published:false`. Publish manually on dev.to.
-- Updates use `PUT /api/articles/{id}` with no `published` field, so manual publish state is preserved.
-- Local delete or `draft:true` moves the remote back to draft (`published:false`). No hard delete exists in the user API.
+- Local drafts sync as dev.to drafts: a `draft:true` post is created/updated with `published:false` and its title prefixed `[do-not-publish] `, so it can be previewed on dev.to before going live (flipping a published article to `draft:true` likewise unpublishes it remotely). Flipping back to `draft:false` strips the prefix on the next sync (the sent title and the draft flag are both hashed, so the flip always triggers an update — the first sync after the draft flag joins the hash re-PUTs every synced article once); actually publishing on dev.to remains manual. Caveat: Hugo's production build excludes drafts, so a draft's canonical URL and bundle images are not live until it is published locally and deployed — the dev.to draft preview works for text/code, with images resolving only after that flip.
+- Updates use `PUT /api/articles/{id}` with no `published` field (non-draft locals), so manual publish state is preserved.
+- Local delete moves the remote back to draft (`published:false`). No hard delete exists in the user API.
 - Rename-safe: stale path keys are forgotten without touching an ID still active elsewhere.
-- Tracking: `.devto.json` (committed) + `devto_id` frontmatter. After the first real run they map all non-draft posts.
+- Tracking: `.devto.json` (committed) + `devto_id` frontmatter. After the first real run they map all posts, drafts included.
 - Local is source of truth: a later local edit overwrites remote-only edits. Remote delete is not auto-detected; remove its `devto_id` + state entry to re-create (otherwise the next edit 404s).
 - Tags: Forem alphanumeric only, max 4, 30 chars each (`systems-design` becomes `systemsdesign`).
 - Images: relative targets resolved with `urljoin` against the post canonical, so `url:` overrides work. Bodies are parsed with `marko` (CommonMark + GFM), so fenced code blocks and inline code spans are never rewritten. `[label][ref]` reference links round-trip as references (`doc.link_ref_defs` is updated in lockstep). Remote SVGs are stripped by dev.to, so a relative `.svg` referenced by an image falls back to a committed `.png` sibling when one exists (blog keeps the SVG); hyperlink references keep `.svg`. PNGs are rendered automatically, see below.

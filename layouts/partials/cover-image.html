@@ -2,13 +2,25 @@
 {{- $url := "" -}}
 {{- $resource := "" -}}
 {{- $alt := "" -}}
+{{- $isRaster := false -}}
+{{- $width := 0 -}}
+{{- $height := 0 -}}
 {{- with $page.Params.cover_image -}}
   {{- $candidate := . -}}
   {{- $alt = $page.Title -}}
   {{- with $page.Params.cover_image_alt }}{{ $alt = . }}{{ end -}}
-  {{- with $page.Resources.GetMatch . -}}
-    {{- $resource = . -}}
-    {{- $url = .Permalink -}}
+  {{- with $page.Resources.Get . -}}
+    {{- if eq .ResourceType "image" -}}
+      {{- $resource = . -}}
+      {{- $url = .Permalink -}}
+      {{- if not (in (slice "svg" "svg+xml") .MediaType.SubType) -}}
+        {{- $isRaster = true -}}
+        {{- $width = .Width -}}
+        {{- $height = .Height -}}
+      {{- end -}}
+    {{- else -}}
+      {{- warnf "cover_image %q: bundle resource %s in %s is not an image; og/feed image omitted" $candidate .Name $page.RelPermalink -}}
+    {{- end -}}
   {{- else -}}
     {{- if hasPrefix $candidate "http" -}}
       {{- $url = $candidate -}}
@@ -19,4 +31,4 @@
     {{- end -}}
   {{- end -}}
 {{- end -}}
-{{- return dict "url" $url "resource" $resource "alt" $alt -}}
+{{- return dict "url" $url "resource" $resource "alt" $alt "isRaster" $isRaster "width" $width "height" $height -}}
