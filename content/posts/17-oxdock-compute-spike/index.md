@@ -21,7 +21,9 @@ I had already been studying machine learning, so stock market research became my
 
 So I started writing my tools in Rust instead, including [rust-sec-fetcher](https://github.com/jzombie/rust-sec-fetcher) for pulling fundamental data directly from the SEC. What I wanted next was a quick way to script those tools together. I considered adopting somebody else's tool, and decided I wanted the satisfaction of doing it myself.
 
-That became OxDock, a small native Rust scripting and release language. It is the antithesis of the Python setup: nowhere near the same tooling, and about twice as slow at math operations. I accepted both trades to get a small language I understood end to end.
+That became OxDock, a small native Rust scripting and release language. It is more intended as a cross-platform orchestration language than a replacement programming language. For the orchestration work it replaces, it runs about twice as fast as Bash.
+
+It is the antithesis of the Python setup in other ways: nowhere near the same tooling, and about twice as slow at math operations. I accepted both trades to get a small language I understood end to end.
 
 I started shipping my own Rust binaries around mid-2024. I built them locally and published only code to crates.io. GitHub Actions pipelines, mostly LLM-assisted and hand-written, handled testing and linting, while releases were manual pushes.
 
