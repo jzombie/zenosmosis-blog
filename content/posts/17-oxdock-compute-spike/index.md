@@ -89,6 +89,8 @@ The redundancy is real, and mostly earned. The same installer steps run on every
 
 The payoff is peace of mind. I built this CI for my own needs first. Downstream crates adopt the same tools and reusable workflows, so proving them here on every OS leg proves them there too. Watching the smoke legs stay green is also what convinced me the DSL was shaping into something usable.
 
+The complexity is paid up front, here, so downstream repos stay thin. A crate declares its release bins, targets, and installer variant in a `[workspace.metadata.release.github]` table in its root `Cargo.toml`, calls the reusable pipeline, and inherits staging, matrix resolution, archives, checksums, and installer generation.
+
 Elsewhere I keep the programmable aspect of CI in code. There will always be YAML for GitHub to fan jobs out, and the release caller stays code first at 143 lines with zero `run:` blocks, with OxDock resolving the build matrix as JSON for YAML to consume.
 
 The smoke suite is the one YAML-heavy exception. Its OS lists stay in YAML, repeated job by job. The steps themselves run through one mechanism worth naming: GitHub Actions lets a step declare a custom shell instead of Bash or PowerShell, writing the step text to a temp file and running a named program against it. There the named program is the OxDock engine itself, invoked as `shell: oxdock --script`, so the DSL steps execute directly inside the pipeline testing that engine.
