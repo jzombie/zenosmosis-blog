@@ -31,7 +31,19 @@ OxDock is the antithesis of the Python setup in a few ways. It has nowhere near 
 
 I set out to stop writing release glue five times: bash for Linux, PowerShell for Windows, something apologetic for macOS, and a prayer that file permissions and line endings survived the trip. Every time a workflow hit friction, the glue grew a special case.
 
-Eventually the special cases grew a grammar. That grammar is OxDock, and the billing curve is what happens when the tool that ships your software also ships itself on five platforms, every time you touch it, a habit that started in November.
+Eventually the special cases grew a grammar. That grammar is OxDock, and the billing curve is what happens when the tool that ships your software also ships itself on five platforms, every time you touch it, a habit that started in October.
+
+## October was the bootstrap
+
+I started shipping my own Rust binaries around mid-2024. I built them locally and published only code to crates.io. GitHub Actions pipelines, mostly LLM-assisted and hand-written, handled testing and linting. Releases themselves were manual pushes.
+
+The first binaries I actually published were for lab-qemu-portable, starting 22 September 2026. I wanted portable archives covering most modern platforms, still no FreeBSD or OpenBSD. Each release carried BUILD-INFO files and SHA256SUMS, which became habits the generalized pipeline kept.
+
+OxDock published its first binaries on 9 October 2026, version v0.24.0-alpha. Installer smoke steps migrated to native OxDock DSL on October 10. On October 11 the language grew INSTALL and ARCHIVE commands because the release pipeline needed them that day. By October 15 a pinned earlier release was driving CI.
+
+There will always be YAML. GitHub depends on it to make anything happen. I keep the programmable aspect of CI in code instead. The release caller workflow is 143 lines with zero run blocks. It names an oxfile, and OxDock code resolves the build matrix as JSON for YAML to fan out.
+
+The install smoke suite is the honest exception. Its OS lists are YAML, repeated across 13 jobs at five operating systems each, while the steps themselves run as `shell: oxdock --script` DSL. Sixty-five legs of redundant testing per run is what the bill buys. Watching it stay green is also what convinced me the DSL was shaping into something usable.
 
 ## From $137 a month to $3,055
 
@@ -39,7 +51,7 @@ From January to September 2026 my gross usage averaged $137.37 a month. The trou
 
 December alone, at a provisional $4,009.45 through the 29th, is 29 times that nine month average and 74 times the June trough. The percentage growth rate is falling while the monthly level stays near $4,000. The elbow between September and October is about when I started pushing regular commits to OxDock.
 
-October's jump was commit and test volume on the engine itself, before any release routing began. Routing release pipelines through OxDock started in November, and the five-platform release matrices compounded on that development baseline through December.
+October's jump was commit and test volume on the engine itself, plus the bootstrap week: first OxDock binaries on October 9, DSL steps running installer smoke checks by October 11. November compounded on that base as five-platform release matrices repeated across every change.
 
 | Period | Months | Total gross | Avg gross / mo | Total billed | Share of annual gross |
 | --- | --- | --- | --- | --- | --- |
