@@ -1,5 +1,5 @@
 ---
-title: "How to burn $4,009/mo on a solo Rust project"
+title: "How to burn $4,009/mo on a solo Rust project with one star"
 date: 2026-12-29T00:00:00Z
 description: "My December GitHub Actions tab read $4,009 in gross compute and $0 billed. Both numbers are true. This is how a homegrown five platform release plane in Rust got me there."
 tags: ["oxdock", "rust", "github-actions", "ci-cd"]
@@ -32,6 +32,18 @@ OxDock is the antithesis of the Python setup in a few ways. It has nowhere near 
 I set out to stop writing release glue five times: bash for Linux, PowerShell for Windows, something apologetic for macOS, and a prayer that file permissions and line endings survived the trip. Every time a workflow hit friction, the glue grew a special case.
 
 Eventually the special cases grew a grammar. That grammar is OxDock, and the billing curve is what happens when the tool that ships your software also ships itself on five platforms, every time you touch it, a habit that started in October.
+
+To build good, well-rounded software, I think you should build native software that runs cross-platform. One machine hides too much. Five machines expose the edge cases early.
+
+Those edge cases force refactors you would never have considered from a single platform. That is the uncomfortable benefit underneath the bill: the matrix is expensive, and it is also a forcing function for better software.
+
+I also try to use the free allowances cloud providers offer. There is far more there than a solo project can consume, and I think that is a good thing. The headroom makes ambitious experiments possible without paying retail for every minute.
+
+I also try not to become dependent on any of it. OxDock is native software, so the same oxfiles could run a workflow on a dedicated Mac, just as any other software can. I have been a customer of [MacMiniVault](https://macminivault.com/) for nearly six and a half years. GitHub hosts the runners today, and the programmable part travels with the script.
+
+I have self-hosted runners several times in the past. I tend to keep that colocated machine's load predictable and its resources pretty tight, because it already runs a lot of my operations, mostly native code I compiled myself. Portable is insurance against dependency. It does not mean every burst belongs on that machine.
+
+I also think companies burn a lot more money than I do hosting inefficient software that requires a lot of machines to scale. My burn is basically my education and the cost of building something new.
 
 ## October was the bootstrap
 
