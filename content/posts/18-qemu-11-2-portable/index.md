@@ -4,11 +4,13 @@ date: 2027-01-01T00:00:00Z
 description: "Extract-and-run QEMU 11.2.0 archives for Linux (x64/ARM64), macOS (Apple Silicon), and Windows (x64/ARM64) are live under qemu-v11.2.0 with SHA-256 verification, and windows-headless 0.4.0-alpha is released against the new pins."
 tags: ["qemu", "virtualization", "windows-headless", "wimlib", "virtio", "windows", "macos", "linux", "ci-cd", "automation"]
 draft: true
+cover_image: cover.png
+cover_image_alt: "Cover graphic displaying the QEMU mascot logo beside a terminal window verifying QEMU emulator version 11.2.0 from lab-qemu-portable and an active SSH PowerShell session into a headless Windows 11 guest."
 ---
 
-> Portable **QEMU 11.2.0** builds are live on [lab-qemu-portable](https://github.com/jzombie/lab-qemu-portable) across all five host legs, with refreshed **wimlib** and **virtio-win** pins. [windows-headless](https://github.com/jzombie/windows-headless) `0.4.0-alpha` is [released on crates.io](https://crates.io/crates/windows-headless) against them, with proven installs on macOS and Linux.
+> Portable **QEMU 11.2.0** builds are live on [lab-qemu-portable](https://github.com/jzombie/lab-qemu-portable) across all five host legs, with refreshed **wimlib** and **virtio-win** pins. [windows-headless](https://github.com/jzombie/windows-headless) `0.4.0-alpha` is [released on crates.io](https://crates.io/crates/windows-headless) against them, proven on macOS/Linux.
 
-Getting QEMU 11.2.0 onto a machine without Homebrew, MSYS2, or an admin installer shouldn't require building from source. `lab-qemu-portable` now publishes extract-and-run `qemu-v11.2.0` archives across all five host legs, with the x86_64 UEFI firmware regression from early 11.2 builds already caught and patched in CI. New here? The [lab-qemu-portable README](https://github.com/jzombie/lab-qemu-portable#downloads) has the live filename matrix, verification, and layout (background in the [GA announcement](/posts/10-lab-qemu-portable-ga/)).
+Getting QEMU 11.2.0 onto a machine without Homebrew, MSYS2, or an admin installer shouldn't require building from source. `lab-qemu-portable` now publishes extract-and-run `qemu-v11.2.0` archives across all five host legs, with the early-11.2 x86_64 UEFI regression already caught and patched in CI. New here? The [lab-qemu-portable README](https://github.com/jzombie/lab-qemu-portable#downloads) has the live filename matrix, verification, and layout (background in the [GA announcement](/posts/10-lab-qemu-portable-ga/)).
 
 ## Current release pins
 
@@ -36,7 +38,7 @@ Early 11.2 builds broke x86_64 UEFI boot: upstream dropped 32-bit EDK2 firmware,
 
 ## Consuming `qemu-v11.2.0` in your own tool
 
-Pin the tag, verify `SHA256SUMS.txt`, extract, invoke. macOS Apple Silicon shown; swap archive/binary (`qemu-system-x86_64` on x64) per the [README](https://github.com/jzombie/lab-qemu-portable#downloads); on Linux use `sha256sum -c` for `shasum -a 256 -c`:
+Pin, verify `SHA256SUMS.txt`, extract, invoke. macOS Apple Silicon shown; swap archive/binary (`qemu-system-x86_64` on x64) per the [README](https://github.com/jzombie/lab-qemu-portable#downloads); on Linux use `sha256sum -c` for `shasum -a 256 -c`:
 
 ```bash
 set -euo pipefail
@@ -67,6 +69,6 @@ Third-party tools already pin these archives: [Podplane](https://podplane.dev/do
 
 ---
 
-*Artifacts and checksums: [qemu-v11.2.0](https://github.com/jzombie/lab-qemu-portable/releases/tag/qemu-v11.2.0) · Filename table: [README](https://github.com/jzombie/lab-qemu-portable#downloads) · Downstream: [windows-headless](/posts/13-windows-headless-alpha/) · Issues and Windows reports: [github.com/jzombie/lab-qemu-portable/issues](https://github.com/jzombie/lab-qemu-portable/issues)*
+*Artifacts and checksums: [qemu-v11.2.0](https://github.com/jzombie/lab-qemu-portable/releases/tag/qemu-v11.2.0) · Filename table: [README](https://github.com/jzombie/lab-qemu-portable#downloads) · Downstream: [windows-headless](/posts/13-windows-headless-alpha/) · Issues: [github.com/jzombie/lab-qemu-portable/issues](https://github.com/jzombie/lab-qemu-portable/issues)*
 
-*Independent packaging effort, not endorsed by QEMU (Software Freedom Conservancy / Fabrice Bellard) or Microsoft.*
+*Cover mascot ("Kew the Angry Emu") by Benoît Canet, licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), unmodified. Independent packaging effort, not endorsed by QEMU (Software Freedom Conservancy / Fabrice Bellard) or Microsoft.*
