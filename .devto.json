@@ -76,9 +76,9 @@
       "draft": false,
       "id": 5435063,
       "main_image": "https://blog.zenosmosis.com/posts/18-qemu-11-2-portable/cover.png",
-      "sha": "87673c0ae097bb650311354298b177999600bdd9055110607f72b32502791146",
+      "sha": "3e257ba6dc85fb56a0e8e8c32a130310365d267aba154ff28a9765cc31552496",
       "title": "QEMU 11.2.0 Portable Builds Are Live on lab-qemu-portable (and in windows-headless 0.4.0-alpha)",
-      "url": "https://dev.to/jzombie/qemu-1120-portable-builds-are-live-on-lab-qemu-portable-and-in-windows-headless-040-alpha-5fd3-temp-slug-607405"
+      "url": "https://dev.to/jzombie/qemu-1120-portable-builds-are-live-on-lab-qemu-portable-and-in-windows-headless-040-alpha-19b5"
     },
     "content/posts/2-a-new-set-of-tradeoffs.md": {
       "draft": false,
