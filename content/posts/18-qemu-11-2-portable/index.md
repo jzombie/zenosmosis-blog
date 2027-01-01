@@ -59,7 +59,7 @@ Windows zips keep exes/DLLs at the root: no installer, admin prompt, or MSYS2.
 
 [`windows-headless`](https://github.com/jzombie/windows-headless) `0.4.0-alpha` is released on [crates.io](https://crates.io/crates/windows-headless) (`cargo install windows-headless`, or [prebuilt binaries](https://github.com/jzombie/windows-headless/releases/tag/v0.4.0-alpha) for macOS/Linux/Windows). `src/pins.rs` pins [`qemu-v11.2.0`](https://github.com/jzombie/lab-qemu-portable/releases/tag/qemu-v11.2.0) (from `qemu-v11.1.3`), [`wimlib-v1.14.5-67`](https://github.com/jzombie/lab-qemu-portable/releases/tag/wimlib-v1.14.5-67), and [`drivers-20261228`](https://github.com/jzombie/lab-qemu-portable/releases/tag/drivers-20261228) (tag-only bump, identical ISO bytes).
 
-Proven installs on these pins, logged in [`tested-isos.jsonl`](https://github.com/jzombie/windows-headless/blob/main/tested-isos.jsonl), 2027-01-01: macOS `aarch64`/HVF with an ARM64 guest, Linux `x86_64`/KVM (Ubuntu 26.04.1 LTS) with an amd64 guest, both to SSH. The full loop holds (see the [README](https://github.com/jzombie/windows-headless)): install, NetKVM injection, SSH, golden snapshot, rewind.
+Proven installs on these pins, logged in [`tested-isos.jsonl`](https://github.com/jzombie/windows-headless/blob/main/tested-isos.jsonl), 2027-01-01: macOS `aarch64`/HVF with an ARM64 guest, Linux `x86_64`/KVM (Ubuntu 26.04.1 LTS) with an amd64 guest, both to SSH. The full loop holds (see the [source](https://github.com/jzombie/windows-headless)): install, NetKVM injection, SSH, golden snapshot, rewind.
 
 Caveats unchanged: Windows zips are CI smoke-tested only and Windows hosts untested; validated path stays macOS/Linux hosts driving Windows 11 guests over SSH. Windows reports welcome.
 
