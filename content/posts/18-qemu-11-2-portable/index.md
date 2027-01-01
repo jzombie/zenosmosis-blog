@@ -3,7 +3,7 @@ title: "QEMU 11.2.0 Portable Builds Are Live on lab-qemu-portable (and in window
 date: 2027-01-01T00:00:00Z
 description: "Extract-and-run QEMU 11.2.0 archives for Linux (x64/ARM64), macOS (Apple Silicon), and Windows (x64/ARM64) are live under qemu-v11.2.0 with SHA-256 verification, and windows-headless 0.4.0-alpha is released against the new pins."
 tags: ["qemu", "virtualization", "windows-headless", "wimlib", "virtio", "windows", "macos", "linux", "ci-cd", "automation"]
-draft: true
+draft: false
 cover_image: cover.png
 cover_image_alt: "Cover graphic displaying the QEMU mascot logo beside a terminal window verifying QEMU emulator version 11.2.0 from lab-qemu-portable and an active SSH PowerShell session into a headless Windows 11 guest."
 ---
