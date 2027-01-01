@@ -6,8 +6,8 @@ tags: ["qemu", "virtualization", "windows-headless", "wimlib", "virtio", "window
 draft: false
 cover_image: cover.png
 cover_image_alt: "Cover graphic displaying the QEMU mascot logo beside a terminal window verifying QEMU emulator version 11.2.0 from lab-qemu-portable and an active SSH PowerShell session into a headless Windows 11 guest."
+devto_id: 5435063
 ---
-
 > Portable **QEMU 11.2.0** builds are live on [lab-qemu-portable](https://github.com/jzombie/lab-qemu-portable) across five host legs, with refreshed **wimlib**/**virtio-win** pins. [windows-headless](https://github.com/jzombie/windows-headless) `0.4.0-alpha` is [released on crates.io](https://crates.io/crates/windows-headless) against them, proven on macOS/Linux.
 
 Getting QEMU 11.2.0 onto a machine without Homebrew, MSYS2, or an admin installer shouldn't require building from source. `lab-qemu-portable` now publishes extract-and-run `qemu-v11.2.0` archives across five host legs, with the early-11.2 x86_64 UEFI regression already caught and patched in CI. New here? The [lab-qemu-portable README](https://github.com/jzombie/lab-qemu-portable#downloads) has the live filename matrix, verification, and layout (background in the [GA announcement](/posts/10-lab-qemu-portable-ga/)).
