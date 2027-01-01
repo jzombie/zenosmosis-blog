@@ -8,9 +8,9 @@ cover_image: cover.png
 cover_image_alt: "Cover graphic displaying the QEMU mascot logo beside a terminal window verifying QEMU emulator version 11.2.0 from lab-qemu-portable and an active SSH PowerShell session into a headless Windows 11 guest."
 ---
 
-> Portable **QEMU 11.2.0** builds are live on [lab-qemu-portable](https://github.com/jzombie/lab-qemu-portable) across all five host legs, with refreshed **wimlib** and **virtio-win** pins. [windows-headless](https://github.com/jzombie/windows-headless) `0.4.0-alpha` is [released on crates.io](https://crates.io/crates/windows-headless) against them, proven on macOS/Linux.
+> Portable **QEMU 11.2.0** builds are live on [lab-qemu-portable](https://github.com/jzombie/lab-qemu-portable) across five host legs, with refreshed **wimlib**/**virtio-win** pins. [windows-headless](https://github.com/jzombie/windows-headless) `0.4.0-alpha` is [released on crates.io](https://crates.io/crates/windows-headless) against them, proven on macOS/Linux.
 
-Getting QEMU 11.2.0 onto a machine without Homebrew, MSYS2, or an admin installer shouldn't require building from source. `lab-qemu-portable` now publishes extract-and-run `qemu-v11.2.0` archives across all five host legs, with the early-11.2 x86_64 UEFI regression already caught and patched in CI. New here? The [lab-qemu-portable README](https://github.com/jzombie/lab-qemu-portable#downloads) has the live filename matrix, verification, and layout (background in the [GA announcement](/posts/10-lab-qemu-portable-ga/)).
+Getting QEMU 11.2.0 onto a machine without Homebrew, MSYS2, or an admin installer shouldn't require building from source. `lab-qemu-portable` now publishes extract-and-run `qemu-v11.2.0` archives across five host legs, with the early-11.2 x86_64 UEFI regression already caught and patched in CI. New here? The [lab-qemu-portable README](https://github.com/jzombie/lab-qemu-portable#downloads) has the live filename matrix, verification, and layout (background in the [GA announcement](/posts/10-lab-qemu-portable-ga/)).
 
 ## Current release pins
 
@@ -24,7 +24,7 @@ Legs: Linux `x86_64`/`aarch64`, macOS Apple Silicon, Windows x64 (`UCRT64`), Win
 
 Each release passes `smoke-qemu.sh`: version, accelerators (KVM, HVF, WHPX, TCG fallback), `qemu-img`, firmware, headless TCG probe, live VNC/RFB handshake. Tags never move; rebuilds take `qemu-v11.2.0-<run>`.
 
-Early 11.2 builds broke x86_64 UEFI boot: upstream dropped 32-bit EDK2 firmware, but x86_64 descriptors still reference `edk2-i386-vars.fd` as NVRAM template. The fix backfills `edk2-i386-vars.fd` from `qemu-v11.1.4`, landed in the tagged commit, so published archives ship working. Smoke tests now fail closed on missing firmware and probe EDK2 CODE/VARS on x86_64, not only SeaBIOS.
+Early 11.2 builds broke x86_64 UEFI boot: upstream dropped 32-bit EDK2 firmware, but x86_64 descriptors still reference `edk2-i386-vars.fd` as NVRAM template. The fix backfills `edk2-i386-vars.fd` from `qemu-v11.1.4`, landed in the tagged commit, so published archives ship working. Smoke tests now fail closed on missing firmware and probe EDK2 CODE/VARS on x86_64, beyond SeaBIOS.
 
 ## What matters in QEMU 11.2.0 for portable and headless use
 
@@ -57,7 +57,7 @@ Windows zips keep exes/DLLs at the root: no installer, admin prompt, or MSYS2.
 
 ## windows-headless 0.4.0-alpha: released against the new pins
 
-[`windows-headless`](/posts/13-windows-headless-alpha/) `0.4.0-alpha` is released on [crates.io](https://crates.io/crates/windows-headless) (`cargo install windows-headless`). `src/pins.rs` pins `qemu-v11.2.0` (from `qemu-v11.1.3`), `wimlib-v1.14.5-67`, and `drivers-20261228` (tag-only bump, identical ISO bytes).
+[`windows-headless`](/posts/13-windows-headless-alpha/) `0.4.0-alpha` is released on [crates.io](https://crates.io/crates/windows-headless) (`cargo install windows-headless`, or [prebuilt binaries](https://github.com/jzombie/windows-headless/releases/tag/v0.4.0-alpha) for macOS/Linux/Windows). `src/pins.rs` pins [`qemu-v11.2.0`](https://github.com/jzombie/lab-qemu-portable/releases/tag/qemu-v11.2.0) (from `qemu-v11.1.3`), [`wimlib-v1.14.5-67`](https://github.com/jzombie/lab-qemu-portable/releases/tag/wimlib-v1.14.5-67), and [`drivers-20261228`](https://github.com/jzombie/lab-qemu-portable/releases/tag/drivers-20261228) (tag-only bump, identical ISO bytes).
 
 Proven installs on these pins, logged in [`tested-isos.jsonl`](https://github.com/jzombie/windows-headless/blob/main/tested-isos.jsonl), 2027-01-01: macOS `aarch64`/HVF with an ARM64 guest, Linux `x86_64`/KVM (Ubuntu 26.04.1 LTS) with an amd64 guest, both to SSH. The full loop holds (see the [alpha post](/posts/13-windows-headless-alpha/)): install, NetKVM injection, SSH, golden snapshot, rewind.
 
@@ -65,7 +65,7 @@ Caveats unchanged: Windows zips are CI smoke-tested only and Windows hosts untes
 
 ## Why five-leg parity matters
 
-Third-party tools already pin these archives: [Podplane](https://podplane.dev/docs/reference/cli/commands/deps-bundle) bundles `jzombie/lab-qemu-portable` for zero-Homebrew QEMU on Apple Silicon and takes Linux from Linux-only `hermeticbuild/qemu-prebuilt`. On Windows, the widely used [Weil installers](https://qemu.weilnetz.de) had missing-DLL regressions throughout the 11.2.0 release candidates before switching to `CLANG64`. Neither covers all five legs. One immutable pin does: no installer, no package manager, same contract on every host.
+Third-party tools already pin these archives: [Podplane](https://podplane.dev/docs/reference/cli/commands/deps-bundle) bundles `jzombie/lab-qemu-portable` for zero-Homebrew QEMU on Apple Silicon and takes Linux from Linux-only `hermeticbuild/qemu-prebuilt`. On Windows, the widely used [Weil installers](https://qemu.weilnetz.de) had missing-DLL regressions throughout the 11.2.0 release candidates before switching to `CLANG64`. Neither covers five legs. One immutable pin does: no installer, no package manager, same contract on every host.
 
 ---
 
